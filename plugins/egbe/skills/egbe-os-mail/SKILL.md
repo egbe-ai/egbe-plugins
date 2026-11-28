@@ -173,6 +173,14 @@ OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart
 Returns the most recent messages (`uid`, `from`, `to`, `delivered_to`, `subject`, `date`, `received_at`, `unread`). Use `limit` (1–50), `since=YYYY-MM-DD` (server arrival date) and `to=<address or alias>` (a substring of To or Delivered-To, e.g. a plus-addressed alias of your mailbox such as `you+tag@egbe.app`); the filters run on the server, so an older message to an alias is found even when newer mail fills the last `limit` messages.
 The `uid` is a stable handle — pass it to read the full message.
 
+The founder can read this same mailbox without you, in the Dashboard's **Business
+inbox** (`/businesses/<ref>/inbox`, "Inbox" in the project sidebar). It
+lists the same messages and opens each one, read-only: there is no reply or
+compose control, so replies and sends still go through this skill. When you tell a
+founder who reads customer or support mail, say they can read it there, and ask
+before you send a reply on their behalf. Do not tell them the mailbox is
+unreadable to them.
+
 ## Read one message in full
 
 ```bash
