@@ -207,6 +207,10 @@ authorization and budget; report only an observed redacted
 auth/provisioning/network/build error. Verify status, deployed revision and
 public URL after deploy.
 
+Run each Egbe call as its own command. If the harness rejects a command before
+it runs, none of it ran: follow
+[harness-rejected commands](https://os.hz.egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
+
 ## Publish without a terminal
 
 Through the Egbe connector alone (for example in claude.ai, Cowork or ChatGPT),
