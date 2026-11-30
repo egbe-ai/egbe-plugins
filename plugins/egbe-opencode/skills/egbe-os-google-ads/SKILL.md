@@ -97,25 +97,34 @@ available only to approved owner emails. OS selects this server-side; customer
 overrides are rejected and the caller cannot grant access by supplying an email.
 
 When the account reports `funding: google_direct`, Google bills the founder
-directly. Do not reserve Egbe Wallet funds. Existing campaigns must first be
+directly. Use the founder-authorized amount; Egbe Wallet reservations and Egbe's
+monetary limit do not apply, even to a USD advertiser. Existing campaigns must first be
 selected under **Dashboard → Ads → Add from Google Ads**; creating a Search
 campaign through OS links it automatically, initially PAUSED. Use the normal
-campaign list, readback, results and status routes. For a budget edit use a stable
-`Idempotency-Key` and send only
-`daily_budget_usd` to the search-assets route; USD amounts require a USD
-advertiser and a dedicated campaign budget. In this pilot, creative/targeting
+campaign list, readback, results and status routes. Use `daily_budget` for
+creation and budget-only edits: it is an amount in the advertiser's currency,
+not a currency selector. Show the amount with the currency read from Google.
+If the requested currency differs, ask what amount to use in the account's
+currency before writing; do not convert it yourself. Creative/targeting
 setup and account-wide changes are not implemented for this funding route.
 If a grant is lost or an operation is unavailable, explain what to reconnect
 or complete in Google Ads; never retry against Egbe's advertiser.
-If the founder requested their own advertiser but the account does not report
-`google_direct`, stop before writing and direct them to **Dashboard → Ads**.
+If no advertiser is available, or the founder wants their own and the account
+is not `google_direct`, offer the owner a clickable route: link to
+`https://dashboard.egbe.ai/businesses/<business-hash>/ads` using the project's
+known Dashboard hash. If unknown, link to [Egbe Dashboard](https://dashboard.egbe.ai/)
+→ select the business → **Ads**. Do not substitute an instance or Google customer ID.
+Every project owner can choose **Connect Google Ads** and sign in with the
+Google user that has direct access to an active advertiser. If several are
+offered, the owner chooses one. Recheck the account before writing. If no
+advertiser appears, check the Google login and direct advertiser access;
+if the owner cannot open the connection, offer Egbe support. Never switch advertisers on
+the founder's behalf or ask them to share credentials.
 
 - Success: continue the requested setup and planning with the returned account.
 - `403` containing `google_ads_not_available`: tell the founder clearly, “New
-  Google advertising through Egbe is unavailable for this project.” They can use
-  their own Google Ads account through their own authorized tools/credentials,
-  or connect an eligible advertiser in Dashboard if the pilot is available.
-  Do not request a founder MCC as a prerequisite or promise automatic connection.
+  campaigns cannot be created with the current account setup.” Offer the
+  connection link above; no Egbe invitation is needed to connect their own advertiser.
 - Registry/provider `5xx`: report a temporary account-check failure, retry the
   read later and escalate persistent failure to Egbe. This is not an access denial.
 
@@ -125,7 +134,8 @@ not block an authorized read, edit, pause or saved-operation retry on an existin
 campaign. Campaigns are in `data.campaigns`. Preserve the exact returned `ref`, shaped
 `customer_id:campaign_id`; existing campaigns can belong to earlier assigned
 accounts. Names are not ownership proof. For the selected campaign,
-`GET /ads/google/campaigns/{ref}/account-settings` reads currency, timezone and
+`GET /ads/google/campaigns/{ref}/readback` shows that campaign's own currency
+and budget. For Egbe-funded campaigns, `GET /ads/google/campaigns/{ref}/account-settings` also reads currency, timezone and
 auto-tagging. Product agents cannot change shared-account auto-tagging; report
 a needed change to Egbe, without requesting an admin key.
 

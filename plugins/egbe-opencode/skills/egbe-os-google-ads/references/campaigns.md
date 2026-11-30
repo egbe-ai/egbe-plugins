@@ -2,7 +2,7 @@
 
 All paths use `/ads/google`. For a new campaign, first check `/account` as
 described in the skill. For existing campaigns, use their saved refs and
-campaign-specific account settings; a denied new-account check does not block
+campaign-specific readback; a denied new-account check does not block
 them. Keep settings changes scoped to the user's actual request.
 
 ## Create a paused Search shell
@@ -23,9 +23,14 @@ Content-Type: application/json
 }
 ```
 
-The amount is illustrative, not spending authorization. Creation requires a USD
-account, configured mutation quota and wallet admission; no FX conversion is
-performed. Use the stable campaign slug chosen for attribution. The provider creates Search with Manual CPC,
+The example is for an Egbe-funded USD account; the amount isn't spending authorization.
+For a founder-connected advertiser, replace `daily_budget_usd` with
+`daily_budget`: e.g. `5` means 5 EUR if Google reports EUR. Never send both
+fields or a currency override. Google bills that account directly. Creation
+uses one atomic operation for a dedicated budget and a PAUSED campaign.
+
+For Egbe-funded creation, the USD account, configured mutation quota and Wallet
+admission are required. Use the stable campaign slug chosen for attribution. The provider creates Search with Manual CPC,
 Google Search enabled and search-partner/display networks disabled. It creates
 the budget and campaign separately, not as one atomic transaction. OS's generic
 status field can echo the request; the actual shell is PAUSED. Verify provider
@@ -144,12 +149,17 @@ exactly one campaign. `explicitly_shared=true` alone is not proof of multiple
 current users. Concurrent provider-side reassignments cannot be made atomic
 by this API.
 
-Current writes require USD, an explicit mutation quota, configured amount limits
+For a founder-connected campaign, send only `{"daily_budget":4.5}` with a
+stable key. Use the currency of this exact campaign, a dedicated non-shared
+budget and no Wallet reservation. The receipt is durable: one key per intentional
+change. Verify the amount, currency and unchanged delivery state with `/readback`.
+
+Egbe-funded writes require USD, an explicit mutation quota, configured amount limits
 and wallet admission. The wallet reserves twice the requested daily budget
 using the existing budget asset key; even a reduction can fail admission.
 This is not a top-up or permission to spend more.
 
-The successful-response cache is temporary (default 15 minutes), process-local
+The Egbe-funded successful-response cache is temporary (default 15 minutes), process-local
 and keyed by key AND payload; changed payload is a cache miss, not a durable
 conflict check. Concurrent calls, expiry, restart or failure after mutation can
 escape it. Do not send parallel copies or replay an old budget instruction.
