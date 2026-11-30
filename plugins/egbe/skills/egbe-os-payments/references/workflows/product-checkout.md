@@ -176,6 +176,19 @@ only inside the validate-only branch; requiring a receipt in the ordinary flow
 makes every real purchase fail with a validation error before Stripe is reached,
 while validate-only probes still pass.
 
+An app-bound runtime differs for the product server's own call.
+`POST /payments/app/checkout-sessions/validate` requires both probe headers on
+every request and answers 422 (`X-Egbe-Payment-Probe: Field required`) without
+them. That includes the validation the product server runs before creating a
+session for an ordinary customer, even though the customer's own request to the
+product carries neither header. On that call, send both headers with a fresh
+server-generated probe id and handle the response as
+[Checkout and status through OS](../security/server-integration.md#checkout-and-status-through-os)
+describes. Then create the session through
+`POST /payments/app/checkout-sessions` with both headers omitted. A product that
+leaves them out still passes its validate-only branch but shows every real
+customer a failed checkout; this was observed in two independent builds.
+
 Read provider fields from the decoded envelope's `data`, not from the top-level
 envelope. If the HTTP client itself wraps the decoded body in `response.data`,
 the receipt is therefore `response.data.data.validation_receipt`, not
