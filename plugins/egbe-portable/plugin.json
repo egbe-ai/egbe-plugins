@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "egbe",
-  "version": "0.1.72",
+  "version": "0.1.73",
   "description": "Give your agent your Egbe business stack: hosting, databases, email, analytics, payments, ads, research, search and more for the business you build with Egbe.",
   "author": {
     "name": "Egbe",
@@ -23,7 +23,7 @@
       "interface": {
         "displayName": "Egbe",
         "shortDescription": "Build and run your business",
-        "longDescription": "Egbe gives your AI agent the business stack of a company you build with Egbe: hosting and databases for your app, an email mailbox, product analytics, Stripe payments for your customers, advertising on Google, Meta, Reddit and LinkedIn, market research, web and local business search, web scraping and an LLM.\n\nAsk it to set up Egbe, publish a landing page, check signups and revenue, research competitors, or prepare an ad campaign. It works only for the Egbe businesses you connect, within your Egbe wallet and limits, and asks before it publishes, sends, spends or launches anything.\n\nYou need an Egbe account. Some steps, such as running a project's scripts, need an agent with a project folder on your computer; in a chat without one the agent tells you which step needs it.",
+        "longDescription": "Egbe gives your AI agent the business stack of a company you build with Egbe: hosting and databases for your app, an email mailbox, product analytics, Stripe payments for your customers, advertising on Google, Meta, Reddit and LinkedIn, market research, web and local business search, web scraping and an LLM.\n\nAsk it to set up Egbe, publish a landing page, check signups and revenue, research competitors, or prepare an ad campaign. It works only for the Egbe businesses you connect, within your Egbe wallet and limits, and asks before it publishes, sends, spends or launches anything.\n\nIf you don't have an Egbe account yet, signing in creates one. Some steps, such as running a project's scripts, need an agent with a project folder on your computer; in a chat without one the agent tells you which step needs it.",
         "developerName": "Egbe",
         "category": "Productivity",
         "capabilities": [

@@ -35,7 +35,7 @@ sites. Steps that run there and reach Egbe directly, such as publishing your app
 with Git, need `os.hz.egbe.dev` allowed in Claude's network settings; Claude
 tells you when this applies.
 
-You need an Egbe account. Manage or disconnect connected assistants at
+If you don't have an Egbe account yet, signing in creates one. Manage or disconnect connected assistants at
 <https://dashboard.egbe.ai/settings/connections>.
 
 ## What the plugin contains

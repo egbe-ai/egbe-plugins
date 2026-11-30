@@ -22,7 +22,7 @@ their own Egbe plugins in the same repository,
    Egbe and approve the connection. It covers all your Egbe businesses; in each
    conversation the agent works on the business you name.
 
-You need an Egbe account. Manage or disconnect connected assistants at
+If you don't have an Egbe account yet, signing in creates one. Manage or disconnect connected assistants at
 <https://dashboard.egbe.ai/settings/connections>.
 
 ## What the plugin contains

@@ -35,7 +35,7 @@ It works with OpenCode 1.x (1.18.29 or later) and OpenCode 2.x.
    select **Connect**. Then restart OpenCode.
 3. Ask OpenCode to set up Egbe.
 
-You need an Egbe account. The sign-in covers all your Egbe businesses; in each
+If you don't have an Egbe account yet, signing in creates one. The sign-in covers all your Egbe businesses; in each
 conversation OpenCode works on the business you name. Manage or disconnect
 connected assistants at <https://dashboard.egbe.ai/settings/connections>.
 
