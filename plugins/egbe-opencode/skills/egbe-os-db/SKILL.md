@@ -85,6 +85,10 @@ etc. for values. SELECT, joins, aggregates and read-only CTEs work; other keys
 have narrower limits (see Read-only keys). Supply SQL without a trailing comment
 after its final semicolon.
 
+In the Egbe connector, call `egbe_write` with `method: "POST"` and
+`path: "/db/query"`. Put `sql` and any `params` in the JSON body. OS enforces
+read-only SQL for this route.
+
 ```bash
 OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/db/query" -s  \
  -H 'Content-Type: application/json' \
