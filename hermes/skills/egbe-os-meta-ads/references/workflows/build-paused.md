@@ -17,8 +17,10 @@ copy changes before apply reserves funds. If an approved copy change arrives
 after the paused build, use the existing ad's [update operation](../runtime/api-reference.md#update-existing-ad)
 and verify its creative; do not recreate the campaign merely to change a headline.
 
-1. `POST /ads/meta/plan` validates without Meta writes, quota consumption or a
-   wallet hold. Resolve returned blockers, not by probing creates.
+1. Send the `CampaignSpec` directly as the JSON body of `POST /ads/meta/plan`.
+   In MCP `egbe_write`, put `name`, `objective`, `creatives` and the other
+   campaign fields directly under `body`. Validation consumes no quota, places
+   no wallet hold and makes no Meta writes. Resolve the blockers it reports.
 2. Preserve the exact clean spec, returned plan and token. Check targeting,
    assets and budget against the authorized inputs. The token does not
    establish consent. A clean plan verifies configuration; its conversion
