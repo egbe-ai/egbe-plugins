@@ -319,7 +319,12 @@ OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart
 OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/deploy/my-app/logs?lines=200" -s  # logs
 ```
 
-`status` returns `{host, runtime, lastDeploy}`. To tell a healthy app from one
+Without a deploy ticket, use `GET /deploy/<slug>` for the app's current status
+and release history. Track a build with `GET /deploy/<slug>/deploys/<deployId>`
+using the `deployId` returned by `POST /deploy`. A release ID cannot be used as a
+deploy ticket. There is no `GET /deploy/<slug>/deploys` collection.
+
+App status returns `{host, runtime, lastDeploy}`. To tell a healthy app from one
 whose latest deploy silently failed, compare the two revision fields:
 
 - `runtime.running` — the newest revision is Ready (also `healthStatus`).
@@ -342,9 +347,9 @@ provenance, not a server-filesystem attestation or a substitute for deployed
 behavior and configuration checks. Never infer missing provenance from the
 current branch tip or backfill an old release.
 
-So if `latestRevisionLive` is `false` / `outcome` is `not_live`, your last build
-never went live even though the URL works — pull
-`GET /deploy/<slug>/deploys/<deployId>` for the readiness failure and redeploy.
+If `latestRevisionLive` is `false` or `outcome` is `not_live`, the last build
+never went live even though the URL works. Use the build ticket if available,
+or read `lastDeploy` and the app logs to diagnose the failure before redeploying.
 
 `logs` returns `{runtime, build, lines}` — `runtime` is the container's recent
 stdout/stderr, `build` is the last build's output. Tail more with `?lines=N`
