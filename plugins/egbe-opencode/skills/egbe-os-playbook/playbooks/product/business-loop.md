@@ -6,6 +6,11 @@ resumes decisions and work; it does not start a new audit. Proposing the path to
 a goal does not itself authorize every stage. For a bounded request, keep that
 scope rather than turning it into management of the whole business.
 
+An unsuccessful catalog check or update does not end the turn. Follow
+quickstart's `references/skill-updates.md`: report a failed or denied sync once
+and continue the Loop with the usable installed skills and current project
+playbooks.
+
 ## Establish what we are trying to achieve
 
 Recover the existing product, research, plans, results and founder decisions.
@@ -91,10 +96,6 @@ refusal, a certificate error or a timeout before Egbe answers) is an environment
 blocker, not a failed Loop. Handle it by the "Resume unfinished work" rule in
 `EGBE.md`, continue independent work, and end the turn with a reply stating what
 finished, what waits on the permission and what you will retry once it is granted.
-This includes the catalog check or update at the start of the turn: a failed or
-denied sync does not end the turn. Handle it as quickstart's
-`references/skill-updates.md` describes and continue the Loop with the usable
-installed skills and the current project playbooks.
 
 ## Observe what can change the next decision
 
