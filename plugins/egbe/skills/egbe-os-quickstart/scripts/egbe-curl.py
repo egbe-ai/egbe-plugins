@@ -230,11 +230,21 @@ UNREACHED_EXITS = {5: "proxy name not resolved", 6: "host name not resolved", 7:
 # These can also stop after Egbe received the request.
 INTERRUPTED_EXITS = {28: "timed out", 56: "connection or proxy tunnel failed"}
 NETWORK_EXITS = UNREACHED_EXITS | INTERRUPTED_EXITS
+# Shell conventions when curl itself cannot run: 126 refused to start (EPERM/EACCES), 127 not found.
+LAUNCH_REFUSED, LAUNCH_MISSING = 126, 127
 ENVIRONMENT_GUIDE = "See the Egbe quickstart's references/environment.md."
 
 
 def transport_failure(code, host):
     """Why curl's exit code ended a request to host without a complete Egbe response, or None."""
+    if code in (LAUNCH_REFUSED, LAUNCH_MISSING):
+        if code == LAUNCH_MISSING:
+            cause, action = "not found", "ask for curl to be installed or put on PATH"
+        else:
+            cause, action = "refused to start", f"ask for this command, and network access to {host}, to be allowed"
+        return (f"curl could not be started by this environment ({cause}, exit {code}), so no request reached "
+                f"{host}. A sandbox or missing program, not an Egbe outage or a key problem: {action}. "
+                f"{ENVIRONMENT_GUIDE}")
     if code in CERTIFICATE_EXITS:
         return (f"certificate or TLS failure reaching {host} (curl exit {code}: {CERTIFICATE_EXITS[code]}), "
                 "so no Egbe response arrived. Usually a sandbox or intercepting proxy, not an Egbe outage "
@@ -250,6 +260,11 @@ def transport_failure(code, host):
                 "repeating a write. If this recurs before any response, this environment's network or proxy "
                 f"setting may need to allow {host}. {ENVIRONMENT_GUIDE}")
     return None
+
+
+def launch_failure(error):
+    """The exit code when this environment could not start curl: 127 not found, else 126 (shell conventions)."""
+    return LAUNCH_MISSING if isinstance(error, FileNotFoundError) else LAUNCH_REFUSED
 
 
 def request_method(arguments):
@@ -309,7 +324,10 @@ def run_traced(args, arguments, url):
     os.close(descriptor)
     try:
         start = 2 if args[1:2] == ["--disable"] else 1
-        code = subprocess.run(args[:start] + ["-D", dump] + args[start:]).returncode
+        try:
+            code = subprocess.run(args[:start] + ["-D", dump] + args[start:]).returncode
+        except OSError as error:
+            code = launch_failure(error)
         with open(dump, errors="replace") as stream:
             final = responses(stream.read())
     finally:
@@ -436,7 +454,13 @@ def main():
         # A dump of several transfers cannot be attributed to their URLs once
         # retries or a proxy add responses, so only single requests are traced.
         return run_traced(args, arguments, destinations[0])
-    return subprocess.run(args).returncode
+    try:
+        return subprocess.run(args).returncode
+    except OSError as error:
+        hosts = sorted({urlsplit(url).hostname or "-" for url in destinations}) or ["the requested host"]
+        code = launch_failure(error)
+        print("egbe-curl: " + transport_failure(code, ", ".join(hosts)), file=sys.stderr)
+        return code
 
 
 if __name__ == "__main__":
