@@ -155,6 +155,36 @@ OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart
 OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/scrape/apify/datasets/<dataset_id>?limit=50" -s
 ```
 
+## Run limits
+
+Every run stops after one hour and carries a $2 charge cap. The provider
+enforces the cap for pay-per-event actors. An actor billed for compute, such
+as `apify/website-content-crawler`, is bounded by the timeout instead. A run
+that reaches a limit ends early (`TIMED-OUT`, `ABORTED`, or `SUCCEEDED` with
+fewer rows) and keeps the rows collected so far: poll the run for its
+`dataset_id` and read that dataset.
+
+Tighten either limit for one run with `timeout_seconds` and `max_charge_usd`
+(at least 0.01):
+
+```bash
+OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/scrape/apify/run" -s -X POST  \
+  -H 'Idempotency-Key: places-ramen-tokyo-v2' \
+  -H 'Content-Type: application/json' \
+  -d '{"actor":"compass/crawler-google-places","input":{"searchStringsArray":["ramen Tokyo"],"maxCrawledPlacesPerSearch":50},"sync":false,"timeout_seconds":600,"max_charge_usd":0.75}'
+```
+
+A value above a limit is refused with 400 before anything is spent: split a
+larger job into several runs. Some actors refuse a cap below their own minimum
+(for example $0.50) and say so in the error. The one-hour timeout replaces the
+actor's own default even when that default is shorter, so pass
+`timeout_seconds` for a job that should stop sooner. Still set the actor's own
+cap field in `input`: it is what keeps a small job small.
+
+The limits are not part of a run's retry identity: the same `Idempotency-Key`
+returns the run already started, with the limits it started with. Send a new
+key to try again with other limits.
+
 ## Passthrough — the native API
 
 Anything the normalized verbs don't cover reaches the provider's own API:
@@ -173,3 +203,5 @@ Body and query string are forwarded as-is.
 - A non-empty result isn't proof of relevance — check the rows actually match the
   requested place/topic/geography before trusting them.
 - Actor ids accept both `user/actor` and `user~actor` forms.
+
+Run limit fields must be numbers, not JSON booleans. Invalid limits return 422 before the gateway is called.

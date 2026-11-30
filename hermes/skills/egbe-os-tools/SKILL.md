@@ -127,8 +127,12 @@ OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart
 ```bash
 OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/tools/apify/run-sync" -s -X POST  \
  -H 'Content-Type: application/json' \
-  -d '{"actor":"apify/web-scraper","input":{"startUrls":[{"url":"https://example.com"}]}}'
+  -d '{"actorId":"apify/web-scraper","input":{"startUrls":[{"url":"https://example.com"}]}}'
 ```
+
+This passthrough takes the gateway's own field names: `actorId`, and
+optionally `timeoutSecs` and `maxTotalChargeUsd`. The run limits described in
+`/scrape/skill` apply here too.
 
 ## Meta Ad Library
 
