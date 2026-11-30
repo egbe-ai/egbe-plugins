@@ -70,3 +70,9 @@ product outcomes. Preserve request windows, observation times and limitations.
 These are read operations. For an explicitly requested change use its write
 endpoint and save the response/readback. A metrics read does not establish a new
 activation timestamp. Preserve missing metrics as unavailable, not zero.
+
+Use a common reporting period for channel comparisons, label each metric's
+source and keep lifetime totals separate. Include metrics you retrieved.
+A request to compare channels calls for findings and a recommendation. Pause
+only with an explicit founder request or approval, or under an approved
+standing rule that covers the campaign and trigger.

@@ -9,6 +9,11 @@ and separately attributed product analytics as relevant. Preserve query bounds,
 report timezone, pagination and observation times. Configured ACTIVE, provider
 approval and actual reported traffic are separate observations.
 
+When comparing channels, use the same reporting period and label it. Keep
+lifetime totals separate from date-range totals. Report the metrics you
+retrieved and their sources. Use attributed site outcomes when the ad platform
+has no conversion tracking.
+
 ## Destination availability
 
 Make a direct HTTP GET to the recorded URL including UTMs, without OS credentials.
@@ -46,6 +51,10 @@ Diagnostic access does not authorize budget changes, toggles, replacements or
 restarting a recorded stop.
 
 ## Pause
+
+For a comparison request, report your recommendation first. Pause when the
+founder explicitly requests or approves it, or when an approved standing rule
+already authorizes that campaign and trigger. Ask before pausing in other cases.
 
 Use `POST /ads/reddit/campaigns/{campaign_id}/pause` for an authorized campaign
 stop. Pause selected groups/ads via their status routes when that is the requested
