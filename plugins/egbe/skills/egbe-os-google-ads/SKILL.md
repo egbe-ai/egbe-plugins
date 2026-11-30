@@ -96,12 +96,25 @@ Registry assignment takes priority. Without one, the shared Egbe account is
 available only to approved owner emails. OS selects this server-side; customer
 overrides are rejected and the caller cannot grant access by supplying an email.
 
+When the account reports `funding: google_direct`, Google bills the founder
+directly. Do not reserve Egbe Wallet funds. Existing campaigns must first be
+selected under **Dashboard → Ads → Add from Google Ads**; creating a Search
+campaign through OS links it automatically, initially PAUSED. Use the normal
+campaign list, readback, results and status routes. For a budget edit use a stable
+`Idempotency-Key` and send only
+`daily_budget_usd` to the search-assets route; USD amounts require a USD
+advertiser and a dedicated campaign budget. In this pilot, creative/targeting
+setup and account-wide changes are not implemented for this funding route.
+If a grant is lost or an operation is unavailable, explain what to reconnect
+or complete in Google Ads; never retry against Egbe's advertiser.
+If the founder requested their own advertiser but the account does not report
+`google_direct`, stop before writing and direct them to **Dashboard → Ads**.
+
 - Success: continue the requested setup and planning with the returned account.
 - `403` containing `google_ads_not_available`: tell the founder clearly, “New
   Google advertising through Egbe is unavailable for this project.” They can use
   their own Google Ads account through their own authorized tools/credentials,
-  or agree a manual account connection/assignment with Egbe. Having an MCC or
-  completing the Dashboard OAuth pilot alone does not assign an OS account.
+  or connect an eligible advertiser in Dashboard if the pilot is available.
   Do not request a founder MCC as a prerequisite or promise automatic connection.
 - Registry/provider `5xx`: report a temporary account-check failure, retry the
   read later and escalate persistent failure to Egbe. This is not an access denial.
