@@ -425,12 +425,15 @@ the native Convex CLI, the project owner can explicitly request
 locally configured Convex keys still work. Clients that used the key from the
 old provisioning or metadata response should use this explicit endpoint.
 
-Use the returned values in a private workspace:
+Use the returned values in a private workspace. Run each command on its own and
+start the next only after the previous one succeeds:
 
 ```bash
 export CONVEX_SELF_HOSTED_URL='<deploymentUrl>'
 export CONVEX_SELF_HOSTED_ADMIN_KEY='<adminKey>'
-npx convex deploy -y && npm run build && npx @convex-dev/static-hosting upload -d dist
+npx convex deploy -y
+npm run build
+npx @convex-dev/static-hosting upload -d dist
 ```
 
 Keep the admin key out of the repository and logs; it contains a `|`, so quote
