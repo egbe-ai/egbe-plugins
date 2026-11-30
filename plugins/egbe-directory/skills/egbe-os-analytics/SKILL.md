@@ -134,6 +134,11 @@ incomplete scan is not proof that no other payments exist. Use
 `GET /payments/evidence` when provider objects or test/live metadata are needed;
 the Payments skill owns that provider-readback contract.
 
+The metrics read has a 55-second upstream budget. If its 504 message says the
+aggregation is too slow, retry with a narrower `from`/`to` window; reducing
+`limit` does not shorten the underlying scan. Reconcile the smaller windows
+without gaps or duplicate payment rows, and keep any unread window unknown.
+
 `data.payment_summary.byCampaign` provides exact `paymentCount` values by the
 returned `appSlug` and UTM tuple, deduplicated by checkout session. Use those
 counts instead of counting a long response mentally, and reconcile them with
