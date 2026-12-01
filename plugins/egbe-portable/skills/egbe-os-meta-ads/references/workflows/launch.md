@@ -24,3 +24,6 @@ before build/apply is stale even when the ad remains in review and has no spend.
 After an ambiguous response read first. Do not recreate or toggle to clear
 uncertainty. Report unconfirmed state and the required recovery read.
 Activation does not install a monitoring job or scheduled pause.
+For a later checkpoint or recurring oversight, offer a Business Loop or scheduled
+check through `egbe-os-product-routines` rather than only asking the founder to
+come back.

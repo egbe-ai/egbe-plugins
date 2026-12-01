@@ -178,3 +178,7 @@ operation and its saved recovery key; never include credentials or customer data
 No raw provider passthrough, lifetime budgets, product feeds, custom audiences,
 automatic payment-gateway events, fleet scheduling or Dashboard integration.
 Scheduling is external to these API operations.
+
+For a later checkpoint or recurring oversight, offer a Business Loop or scheduled
+check through `egbe-os-product-routines` rather than only asking the founder to
+come back.

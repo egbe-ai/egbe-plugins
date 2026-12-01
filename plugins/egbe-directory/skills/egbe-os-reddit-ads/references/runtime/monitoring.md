@@ -70,4 +70,6 @@ Missing results, research or reports never block stopping spend.
 
 These operations do not install a monitoring job or scheduled pause. Use
 [launch](../workflows/launch.md) for pending activation confirmation without
-repeating accepted writes.
+repeating accepted writes. For a later checkpoint or recurring oversight, offer
+a Business Loop or scheduled check through `egbe-os-product-routines` rather
+than only asking the founder to come back.

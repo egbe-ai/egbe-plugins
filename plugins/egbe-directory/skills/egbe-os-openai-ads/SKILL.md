@@ -168,6 +168,10 @@ No raw provider passthrough, lifetime budgets, product feeds, custom audiences,
 automatic payment-gateway events, fleet scheduling or Dashboard integration.
 Scheduling is external to these API operations.
 
+For a later checkpoint or recurring oversight, offer a Business Loop or scheduled
+check through `egbe-os-product-routines` rather than only asking the founder to
+come back.
+
 ## Scripts and templates from Egbe
 
 This skill's scripts and code templates are not bundled with the Egbe plugin

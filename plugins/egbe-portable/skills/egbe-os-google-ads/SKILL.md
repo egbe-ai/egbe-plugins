@@ -212,3 +212,6 @@ facts for continuation. Simple reads need no new artifacts; missing historical
 research must not prevent an explicitly requested pause. Scheduling belongs to
 the caller's runtime mechanism, not to this skill; do not claim monitoring or
 a future stop is installed unless that mechanism confirms it.
+For a later checkpoint or recurring oversight, offer a Business Loop or scheduled
+check through `egbe-os-product-routines` rather than only asking the founder to
+come back.

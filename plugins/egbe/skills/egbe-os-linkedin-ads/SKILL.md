@@ -116,7 +116,9 @@ Exact schemas are at `$OS_URL/openapi.json`.
   ACTIVE does not prove impressions; account access does not prove Page posting
   permission; an empty report does not prove zero spend.
 - These API operations do not install recurring jobs. Read access alone does not
-  authorize campaign changes.
+  authorize campaign changes. For a later checkpoint or recurring oversight,
+  offer a Business Loop or scheduled check through `egbe-os-product-routines`
+  rather than only asking the founder to come back.
 
 Return the campaign folder/IDs, actual changes, observed state/time, unresolved
 operations and recovery instructions. Do not commit/push artifacts solely because the skill ran.
