@@ -101,7 +101,8 @@ to check what the bundled monitor supports and what its state actually proves.
 
 Through the connector alone, observe without changing anything: the reads in
 [campaign operations](references/instantly-ops.md#paginated-and-date-filtered-reads)
-with their cursor rules, `GET /outreach/instantly/campaigns/{id}`,
+(campaigns, accounts, a campaign's leads and emails) with their cursor rules,
+`GET /outreach/instantly/campaigns/{id}`,
 `/campaigns/{id}/analytics`, `/campaigns/{id}/sending-status`, and the
 assigned-sender and exclusion reads, all below `/outreach/instantly`. Report
 them as provider observations at their read time; they are not the run's

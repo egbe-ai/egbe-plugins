@@ -34,9 +34,13 @@ Paths below are relative to `$OS_URL/outreach/instantly`. The bundled
 | `/accounts` | `limit` (default 100), `starting_after`, `status_filter` | `listAccounts(limit, {starting_after, status_filter})` |
 | `/campaigns/{id}/senders` | None | `campaignSenders(id)` |
 | `/campaigns/{id}/analytics/overview` | `start_date`, `end_date` | `analyticsOverview([id], {start_date, end_date})` |
+| `/leads` | `campaign_id` (required), `limit` (default 100), `starting_after` | `listLeads(campaignId, {limit, starting_after})` |
+| `/emails` | `campaign_id` (required), `email_type`, `is_unread`, `limit` (default 100), `starting_after` | `listEmails(query)` |
 
-For lists, pass the response's `next_starting_after` unchanged as
-`starting_after` on the next read. Campaign pages are filtered to this project
+Read a campaign's leads and emails through these lists with its
+`campaign_id`; there is no `/campaigns/{id}/leads` list. For lists, pass
+the response's `next_starting_after` unchanged as `starting_after` on the
+next read. Campaign pages are filtered to this project
 after provider pagination: even an empty `items` array can have a next cursor.
 Continue until the cursor is absent; stop and report a repeated cursor or read
 failure instead of claiming the list is complete. For account-list filtering,
