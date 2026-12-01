@@ -138,7 +138,10 @@ targeting, creative or destination needs the founder's fresh approval.
 Use `POST /ads/meta/plan` for no-write validation, then `POST /ads/meta/apply`
 with the unchanged spec, signed `plan_token` and `approved: true`.
 The current declarative API supports one ad set because ads have no per-ad
-ad-set mapping. The configured per-operation budget guard and wallet hold are
+ad-set mapping. For several audiences or budgets, explain this limit and
+build one paused campaign per audience through its own plan/apply, as in
+[build paused](references/workflows/build-paused.md); raw creates are not a
+fallback. The configured per-operation budget guard and wallet hold are
 server contracts, not recommended spending amounts.
 
 Apply can hold wallet funds even while the tree is paused. After building and

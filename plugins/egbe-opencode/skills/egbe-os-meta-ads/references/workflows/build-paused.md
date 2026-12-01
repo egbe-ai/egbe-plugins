@@ -32,7 +32,13 @@ and verify its creative; do not recreate the campaign merely to change a headlin
    send `POST /ads/meta/apply` with
    `{"spec": {...}, "plan_token": "...", "approved": true}`.
    OS derives the retry key from this token. Exactly one ad set is supported
-   because there is no per-ad ad-set mapping.
+   because there is no per-ad ad-set mapping. To test several audiences or
+   budgets, tell the founder about this limit and propose one paused campaign
+   per audience at its stated budget; plan, approve and apply each spec
+   separately. Do not use raw campaign or ad-set creates instead. Each apply
+   uses the monthly `meta-ads:campaign_creates`, `meta-ads:adset_creates` and
+   `meta-ads:ad_creates` quotas; if apply reports any of them exhausted or not
+   configured, stop and report which campaigns were built.
 4. Save campaign/ad-set/ad IDs immediately. Apply contains campaign-level
    readback only. Read `/ads/meta/campaigns/{id}/state?expect=PAUSED` plus
    raw configuration to verify parent IDs, budget, media and destination.

@@ -132,6 +132,9 @@ and ad-set budgets. The declarative spec uses `budget_level` to select one.
 
 ## Create Ad Set
 
+Raw ad-set create uses the same `meta-ads:adset_creates` quota as apply. It is
+not a fallback for plan/apply; for another audience, apply another campaign.
+
 ```bash
 POST $OS_URL/ads/meta/raw/adsets
 {
