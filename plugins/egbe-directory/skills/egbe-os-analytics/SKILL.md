@@ -494,6 +494,15 @@ midnights. A rolling `period=24h` is not either calendar-day window.
 Stats are for reporting and real channel iteration decisions. Do not send
 synthetic product events just to make stats pass a readiness check.
 
+Add `include=external` to also get `externalVisitSeries`: per series bucket,
+visits that came from outside. The visit's first page was referred by another
+site (not this site, Egbe or localhost), or the visit carries a campaign tag or
+ad click ID. Visits tagged `utm_source=smoke`, `test`, `qa` or `agent` never
+count, so tag your own checks. It leaves out the founder's own direct,
+dashboard and agent checks, and also direct visits by real people, so treat it
+as a floor on outside interest. Buckets without outside visits are omitted
+(read them as 0); `null` means the count could not be read, not zero.
+
 For individual event rows, read `/analytics/<appSlug>/events` and
 `/analytics/<appSlug>/event-data` with `startAt` / `endAt` (inclusive UTC Unix
 milliseconds), `page` (from 1) and `pageSize` (up to 500). Each envelope's `data`
