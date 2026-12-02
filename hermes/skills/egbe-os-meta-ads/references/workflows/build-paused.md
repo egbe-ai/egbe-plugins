@@ -28,11 +28,17 @@ and verify its creative; do not recreate the campaign merely to change a headlin
    [pixel checks](../runtime/pixel-install.md#verification) for tracking evidence.
 3. Stop before apply: show the founder this clean plan (spec, daily budget,
    targeting, creatives, destination) and wait for their explicit approval of
-   it, unless a recorded project approval covers these exact values. Say that
-   apply holds Wallet funds while the tree is paused: the gateway reserves 1.75
-   times the daily budget and the Wallet adds the 15% usage fee on that reserve,
-   so the hold is about 2.01 times the daily budget ($10/day: about $20.13;
-   $12/day: about $24.15). Budget plus fee is not the hold. Present it as a reservation, not spend, and
+   it, unless a recorded project approval covers these exact values. Show any
+   headline or primary text you drafted or changed verbatim and get its
+   approval before apply; approval of earlier or different copy does not cover
+   it. Before quoting any cost, read `GET /wallet/policy` and
+   `GET /wallet/balance` (`egbe-os-wallet`, "Read the operating policy")
+   and take the usage fee from `commercial_pricing`; state daily spend
+   including that fee, never the bare budget. Say that apply holds Wallet funds
+   while the tree is paused: the gateway reserves 1.75 times the daily budget
+   and the Wallet adds the usage fee on that reserve; at the 15% fee the hold
+   is about 2.01 times the daily budget ($10/day: about $20.13; $12/day: about
+   $24.15). Budget plus fee is not the hold. Present it as a reservation, not spend, and
    confirm the actual amount in step 5. Only then send `POST /ads/meta/apply` with
    `{"spec": {...}, "plan_token": "...", "approved": true}`.
    OS derives the retry key from this token. Exactly one ad set is supported

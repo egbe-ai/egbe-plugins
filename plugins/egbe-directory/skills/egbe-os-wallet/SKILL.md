@@ -131,7 +131,9 @@ and the periodic business fee do not incur the usage markup. Promotional funds
 pay the same usage prices as purchased funds. Underlying prices can be
 provider-reported costs or configured rates/estimates, not exact invoice costs.
 
-Quote budgets including the usage fee before approval. Provider campaign
+Before quoting any cost or budget for approval, read `/wallet/policy` and
+include its `commercial_pricing` usage fee; a budget without the fee is not
+the founder's cost. Provider campaign
 budgets and hold API amounts remain underlying-service amounts: a $10 hold
 reserves $11.50 including the fee. An ad hold is not the daily budget plus fee:
 each ads capability sets its base, which can exceed one day's budget (a paused
