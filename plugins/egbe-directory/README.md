@@ -96,6 +96,7 @@ Egbe settings.
 - `egbe-os-product-auth`: 8 files from https://os.hz.egbe.dev/skills/egbe-os-product-auth
 - `egbe-os-product-build`: 1 file from https://os.hz.egbe.dev/skills/egbe-os-product-build
 - `egbe-os-product-market-research`: 50 files from https://os.hz.egbe.dev/skills/egbe-os-product-market-research
+- `egbe-os-product-routines`: 1 file from https://os.hz.egbe.dev/skills/egbe-os-product-routines
 - `egbe-os-quiz-funnel`: 15 files from https://os.hz.egbe.dev/skills/egbe-os-quiz-funnel
 - `egbe-os-reddit-ads`: 7 files from https://os.hz.egbe.dev/skills/egbe-os-reddit-ads
 - `egbe-os-report-ui`: 4 files from https://os.hz.egbe.dev/skills/egbe-os-report-ui

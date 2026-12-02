@@ -34,6 +34,22 @@ Any synthetic inputs belong in an isolated check, not production metrics.
   or a lower frequency, with how to resume, at the third unchanged run and not
   again at the fourth, without changing the schedule itself. Then present the
   cleared condition and confirm work resumes from the checkpoint.
+- Present overlapping runs: two runs of the routine resuming together and
+  acquiring the claim in an isolated workspace. Confirm exactly one holds it and
+  the other ends at once and quietly, without synchronizing, auditing, reporting
+  or changing the checkpoint; that the holder checks the claim before each write
+  and releases it after saving; and that a later run whose occurrence is already
+  done releases and ends quietly. Present a run cut off after its checkpoint
+  without releasing: confirm the next run within 60 minutes ends quietly, a later
+  one takes the claim over and continues from the checkpoint, and the old run's
+  check then fails before any write. A leftover sync lock file with no holder
+  does not stop the run.
+- Present a locked machine for work that needs native access, such as browser
+  verification. Confirm the continuation checks that access before the work,
+  records the locked machine as the open blocker with its unblocking step, tells
+  the founder once, skips only that work quietly and keeps the rest of the run
+  going. Then present an unlocked run and a second locked night: confirm the
+  work runs while unlocked and the founder is not told again.
 
 Record what the check actually established and any unavailable operation.
 Successful reads, resumed actions and saved outputs do not establish that a

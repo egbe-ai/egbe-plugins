@@ -125,6 +125,13 @@ that is the agreed timing; do not replace it with frequent empty polls. Verify
 whether quiet runs still create chats or notifications: suppressing report text
 does not prove they are suppressed. Preserve requested digests and required safety checks.
 
+On a desktop harness, runs need the machine awake, and native steps such as
+browser verification need it unlocked. From saved choices or the founder, ask for
+or infer the hours the machine is awake and unlocked and schedule runs inside them.
+Say that runs outside these hours can hang until the machine wakes and then resume
+together, or stop on locked native access; keeping the machine awake and unlocked
+is the founder's choice.
+
 The scheduled task needs the project context, relevant skill, purpose, sources,
 allowed actions, budget or stopping conditions where applicable, and notification
 rules. Keep credentials in the project's credential store, not in the task prompt.
@@ -159,10 +166,10 @@ change it. Never describe a proposed task as active.
 
 ## Continue without repeating work
 
-At each run, first synchronize stored project work as `EGBE.md` describes, then read
-the prior checkpoint and current state before acting. Apply the
-project's current method, concrete plan and existing authorization for product or marketing
-judgments; domain skills supply evidence and operational constraints. For other
+At each run, first make the overlap check below, then synchronize stored project
+work as `EGBE.md` describes, then read the prior checkpoint and current state
+before acting. Apply the project's current method, concrete plan and existing
+authorization for product or marketing judgments; domain skills supply evidence and operational constraints. For other
 work, follow the relevant domain contract. Do not rerun an entire audit or reread
 the whole repository when a bounded change check answers the question. Reconcile an uncertain
 previous write before retrying it, and avoid duplicate reports or fixes. Retain the
@@ -170,6 +177,59 @@ agreed scope when proposing a new task; return decisions outside it to the found
 
 When the caller changes the checkpoint or ends this responsibility, update or
 disable its existing native job and saved record, then verify the actual state.
+
+### Overlapping runs
+
+Runs held while the machine sleeps resume together, and only one may act. Where
+the scheduler can skip or queue a run while the previous one is active, use that.
+Otherwise claim the run before synchronizing, from the project workspace root:
+
+```bash
+python3 <skill-root>/scripts/routine-claim.py acquire --routine <routine>
+```
+
+Name this skill, not an installed path, in the scheduled task prompt: installed
+paths change with updates. Each run resolves `<skill-root>` to the installed
+directory containing this skill's `SKILL.md`. If the plugin lists the helper as
+an on-demand file, first follow its download or whole-bundle instructions and
+verify the advertised SHA-256. Use that verified copy for acquire, check and
+release, keeping downloads in the project's Git-ignored local files. If no
+verified helper is available,
+record it as an open blocker under Same blocker again; do not run the routine
+without the claim.
+
+The claim is one directory that a single run can create, under the Git-ignored
+`.local/routines/`. Exit 3 means another run holds it: end at once and quietly,
+with no synchronization, audit, report or checkpoint change. Exit 0 prints this
+run's `run_id`; keep it. If the checkpoint shows this occurrence already done,
+release and end quietly. Before each external write and before saving the
+checkpoint, and right before and after any step that may run long, run
+`check --routine <routine> --run-id <run_id>`; it keeps the claim fresh. Split
+work so no step runs past 30 minutes without a check. Exit 4 means another run has
+taken the claim over: end at once and quietly, with no write, checkpoint, report
+or `release`. Save the checkpoint, finish its verification, then `release` with the
+same arguments; release on every other stop after acquiring too, including before
+the harness turn limit.
+
+Never delete another run's claim. A claim not checked for 60 minutes was left by
+a run that was cut off, crashed or hung, and `acquire` takes it over for exactly
+one run, reported as `taken-over` with the previous owner; continue from the
+checkpoint as usual. The old run's next `check` fails, so it stops before its
+next write. A write that run had already started is uncertain: confirm it from
+the external system before repeating it. The workspace's sync and catalog-update
+locks are short-lived and shared by every session: wait or retry them as their
+helpers describe; they are not this routine's claim.
+
+### Locked machine
+
+Work that needs native access, such as browser verification or a local preview, is
+unavailable while the machine is locked: check that access before the work. If the
+machine is locked, record it as the open blocker under Same blocker again, with
+keeping the machine awake and unlocked during the routine's hours, or moving the
+schedule inside them, as the unblocking step; tell the founder once and skip that
+work quietly. The lock recurs with the schedule, so an unlocked run does that work
+but keeps this blocker and its count; remove it once the schedule or the machine's
+hours change.
 
 ### Same blocker again
 
@@ -190,3 +250,30 @@ unreachable source is a coverage gap, not proof of either state; run the normal
 bounded check, without repeating the blocker report if it confirms the same blocker.
 Work that does not depend on the blocker, required safety checks and requested
 digests keep running as before; a digest may restate the open blocker briefly.
+
+## Scripts and templates from Egbe
+
+This skill's scripts and code templates are not bundled with the Egbe plugin
+from Claude's directory. They need a persistent project folder set up for Egbe;
+without one, tell the founder that the step needs it and continue with the rest
+of the work.
+
+In a set-up project folder, before a step that runs or copies one of them, get
+this skill's whole bundle into `.egbe/skills/egbe-os-product-routines/` as
+`egbe_workspace_files(group="scripts")` describes: write that group's files,
+which include Egbe's request helper, then download this skill's listed archive,
+check its SHA-256 and extract it. Never download single files: scripts import
+their sibling files and some use other skills' bundles, which come the same way.
+When the `scripts` release changes, refresh the bundles already there.
+
+Wherever this skill names a file by its path in the skill (for example `scripts/...`
+or `assets/...`), use `.egbe/skills/egbe-os-product-routines/<file>`; where it writes `<skills-directory>`, use
+`.egbe/skills`. Run scripts from the project root with
+`OS_AGENT_NAME="<your agent name>"` set inline. Where this skill says a script needs
+`OS_URL` or `OS_API_KEY` in its environment, start it as
+`python3 .egbe/skills/egbe-os-quickstart/scripts/egbe-curl.py --egbe-run <command>`, which loads `.env.local` without
+executing it. Keep `.egbe/skills/` out of Git.
+
+Files in the bundle that this plugin leaves out:
+
+- `scripts/routine-claim.py`

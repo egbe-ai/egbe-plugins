@@ -112,6 +112,7 @@ SHA-256:
 - `egbe-os-design-landing-page/assets/lockfiles/accounts/package-lock.json` from https://os.hz.egbe.dev/skills/egbe-os-design-landing-page/resources/assets/lockfiles/accounts/package-lock.json
 - `egbe-os-design-landing-page/assets/lockfiles/auth-db/package-lock.json` from https://os.hz.egbe.dev/skills/egbe-os-design-landing-page/resources/assets/lockfiles/auth-db/package-lock.json
 - `egbe-os-design-landing-page/assets/scaffold/package-lock.json` from https://os.hz.egbe.dev/skills/egbe-os-design-landing-page/resources/assets/scaffold/package-lock.json
+- `egbe-os-product-routines/scripts/routine-claim.py` from https://os.hz.egbe.dev/skills/egbe-os-product-routines/resources/scripts/routine-claim.py
 
 ## Support
 

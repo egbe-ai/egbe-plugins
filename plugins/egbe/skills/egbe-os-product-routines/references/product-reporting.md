@@ -19,7 +19,9 @@ founder, in the known project/user timezone; disclose the harness timezone if
 unknown. Anchor a checkpoint to the event that produces its evidence. For a
 review three days after a launch, a date-only scheduler needs the actual launch
 date; keep the check pending until then. Daily is an option, not a fixed interval.
-Agree the supported schedule, destination and any quiet hours. Default new schedules to material updates unless
+Agree the supported schedule, destination and any quiet hours. On a desktop
+harness, schedule runs inside the hours the machine is awake and unlocked, as the
+skill's setup in `SKILL.md` describes. Default new schedules to material updates unless
 the founder wants an unchanged-state digest. Reuse saved choices. Execution timing
 and notification frequency are separate; the founder can change either or stop.
 
@@ -113,12 +115,14 @@ native job; it neither creates the job nor proves that it is active in this clon
 
 ## Run and deliver
 
-Read saved settings and reconcile the last execution before starting. Determine
+First make the overlap check in `SKILL.md` ("Overlapping runs"): use the
+scheduler's supported non-overlap mechanism or the routine's claim. A held claim
+ends the run quietly; a claim taken over from a run that stopped checking
+continues from the checkpoint. Then read saved settings and reconcile the last execution. Determine
 which responsibility and occurrence are due from the agreed schedule. Return
 quietly when disabled, not due, or when that occurrence is complete and its
-notification is delivered or not required. Use
-the scheduler's supported non-overlap mechanism; do not execute a second run of
-the same responsibility while its predecessor is active or uncertain.
+notification is delivered or not required. Native steps on a locked machine
+follow the "Locked machine" rule there.
 
 For a due `business_loop` checkpoint, run the project's current method from
 saved work state, using domain capabilities only within existing
