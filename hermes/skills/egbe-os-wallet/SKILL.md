@@ -132,9 +132,13 @@ pay the same usage prices as purchased funds. Underlying prices can be
 provider-reported costs or configured rates/estimates, not exact invoice costs.
 
 Quote budgets including the usage fee before approval. Provider campaign
-budgets and hold API amounts remain underlying-service amounts: a $10 provider
-budget reserves $11.50 including the fee. For an approved total Wallet budget,
-fit the provider budget and fee inside it. Unused reservations are released
+budgets and hold API amounts remain underlying-service amounts: a $10 hold
+reserves $11.50 including the fee. An ad hold is not the daily budget plus fee:
+each ads capability sets its base, which can exceed one day's budget (a paused
+Meta build holds 1.75 times its daily budget, plus the fee). Take the amount
+from that capability's build workflow, state it as a reservation before
+approval and read `held_cents` after the build. For an approved total Wallet
+budget, fit the provider budget and fee inside it. Unused reservations are released
 without a fee. Fractional cents carry forward; do not round up each request.
 Wallet journal metadata records `usage_base_cents`, `egbe_usage_fee_cents` and
 `usage_total_cents` for itemized charges; Egbe OS has no route that lists

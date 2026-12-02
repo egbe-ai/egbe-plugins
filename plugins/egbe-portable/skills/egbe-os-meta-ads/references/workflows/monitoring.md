@@ -76,3 +76,7 @@ source and keep lifetime totals separate. Include metrics you retrieved.
 A request to compare channels calls for findings and a recommendation. Pause
 only with an explicit founder request or approval, or under an approved
 standing rule that covers the campaign and trigger.
+
+Before recommending ongoing checks, an extension or scaling after a verified
+result, read **egbe-os-product-routines** → `references/run-preset.md`, "Offer a
+Business Loop", and end that reply as it says.

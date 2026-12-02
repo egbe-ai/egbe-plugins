@@ -151,6 +151,9 @@ counts and inherited limitations; `unavailable` is not a zero.
 Briefly state the source, reporting period, excluded test counts and evidence,
 and any unresolved activity or coverage gaps. Filter the report, not the source
 records; use existing data rather than adding instrumentation for this answer.
+When the report shows the first signups or sales, a milestone, its next step is
+the offer from **egbe-os-product-routines** → `references/run-preset.md`, "Offer
+a Business Loop": read that section before writing the reply.
 
 ## Canonical Event Contract
 

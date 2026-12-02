@@ -157,6 +157,12 @@ OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart
 
 ## Run limits
 
+Each run is paid from the Wallet: up to its charge cap, plus the usage fee
+(`egbe-os-wallet`). Start one only within spending the founder authorized for
+this work; otherwise state the actor, the cap and why, and ask first. A small
+cap is not approval, and a failed research or search call is no reason to
+skip asking.
+
 Every run stops after one hour and carries a $2 charge cap. The provider
 enforces the cap for pay-per-event actors. An actor billed for compute, such
 as `apify/website-content-crawler`, is bounded by the timeout instead. A run

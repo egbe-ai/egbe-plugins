@@ -144,7 +144,8 @@ build one paused campaign per audience through its own plan/apply, as in
 fallback. The configured per-operation budget guard and wallet hold are
 server contracts, not recommended spending amounts.
 
-Apply can hold wallet funds even while the tree is paused. After building and
+Apply holds wallet funds even while the tree is paused, about twice the daily
+budget ([build paused](references/workflows/build-paused.md)). After building and
 any launch, refresh `GET /wallet/balance` before reporting funds. Distinguish
 settled balance, held reserves and available-to-spend funds; a top-up or
 pre-build balance is not the final available amount. If the read fails, report

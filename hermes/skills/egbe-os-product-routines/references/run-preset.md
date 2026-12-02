@@ -31,10 +31,12 @@ plan for the next conversation instead.
 
 ### Check what already exists
 
-Read this business's `loop_offers` record in the project's
+Before every offer, read this business's `loop_offers` record in the project's
 `egbe-docs/routines.json`, the plans in `egbe-docs/loops/` and, when the
-business has a connected OS, its saved loops with `GET /loops`. A good saved
-match already has a command and Dashboard link.
+business has a connected OS, its saved loops with `GET /loops` (through MCP,
+`egbe_read` with the selected `business`). A missing file or an empty list
+is a result; a skipped read is not. A good saved match already has a command
+and Dashboard link.
 
 Make no offer when the founder asked you to stop suggesting things, declined or
 paused recurring work in general, or declined two offers in a row, or when the
@@ -84,12 +86,19 @@ its next step.
 1. If the founder has not used a loop before, explain in one sentence what it
    is: a repeating cycle in which I do the work, check one concrete result, and
    choose the next step from what happened. Its diagram is in the Dashboard.
-2. Explain why now: connect it to what was just done and the observation behind
-   the choice.
+2. Explain why now, in a sentence of its own that names the result just
+   verified (for example, "the campaign is built and paused at $10/day") and
+   the observation behind the choice.
 3. Describe what I would do in each cycle, what the founder gets and when the
-   first result can be checked.
+   first result can be checked: a date or an event, such as "after 3 days of
+   delivery" or "on Monday, a week of sales".
 4. Name what stays with the founder: decisions, spending, publishing, outreach.
 5. Link the diagram and ask one direct question, such as "Shall I set it up?"
+
+A one-off follow-up, such as a summary, a reminder email or a later look at the
+results, does not replace this offer; it can be the loop's first cycle.
+Record the offer as `offered` when you make it, and the founder's answer as
+soon as they give it, a no included (see [Record the outcome](#record-the-outcome)).
 
 Offer one loop. Name an alternative in the same message only when it serves a
 clearly different need, and say in one line what it would do instead. Record
@@ -146,7 +155,9 @@ the connector's artifact exchange when it is available.
 - **Yes to a custom loop.** Save it, or its agreed limits, with
   **egbe-os-loop-engineering**, then continue with
   [Start or resume a Dashboard loop](#start-or-resume-a-dashboard-loop).
-- **No.** Record `declined` with the founder's reason, if they gave one, and
+- **No.** Before you reply, record `declined` under `loop_offers` in
+  `egbe-docs/routines.json` with the founder's reason, if they gave one, as
+  [Record the outcome](#record-the-outcome) says; a decline kept only in the chat is lost to the next offer's check. Then
   continue the product work. A custom loop that loop-engineering saved earlier
   stays in the Dashboard unless the founder asks to remove it.
 

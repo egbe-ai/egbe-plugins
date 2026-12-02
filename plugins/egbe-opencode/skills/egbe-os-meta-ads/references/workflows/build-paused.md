@@ -28,8 +28,12 @@ and verify its creative; do not recreate the campaign merely to change a headlin
    [pixel checks](../runtime/pixel-install.md#verification) for tracking evidence.
 3. Stop before apply: show the founder this clean plan (spec, daily budget,
    targeting, creatives, destination) and wait for their explicit approval of
-   it, unless a recorded project approval covers these exact values. Only then
-   send `POST /ads/meta/apply` with
+   it, unless a recorded project approval covers these exact values. Say that
+   apply holds Wallet funds while the tree is paused: the gateway reserves 1.75
+   times the daily budget and the Wallet adds the 15% usage fee on that reserve,
+   so the hold is about 2.01 times the daily budget ($10/day: about $20.13;
+   $12/day: about $24.15). Budget plus fee is not the hold. Present it as a reservation, not spend, and
+   confirm the actual amount in step 5. Only then send `POST /ads/meta/apply` with
    `{"spec": {...}, "plan_token": "...", "approved": true}`.
    OS derives the retry key from this token. Exactly one ad set is supported
    because there is no per-ad ad-set mapping. To test several audiences or
@@ -47,7 +51,11 @@ and verify its creative; do not recreate the campaign merely to change a headlin
    Report the returned settled, held and available amounts separately; a hold
    is neither ad spend nor money still available. Refresh again after any launch
    or budget mutation before the final handoff. Do not reuse the pre-build or
-   top-up balance as current availability.
+   top-up balance as current availability. If the hold differs from what you
+   stated, say so with the amount read.
+6. A verified paused build is a milestone. Before writing the reply that
+   reports it, read **egbe-os-product-routines** → `references/run-preset.md`,
+   "Offer a Business Loop", and end that reply as it says.
 
 Per-operation budget guards and wallet reserves are server-owned. Do not impose
 a local daily cap or bypass a rejected budget via raw calls.

@@ -213,6 +213,11 @@ Evidence is scoped to the current instance and intentionally omits customer
 email values. Use it to verify provider objects; do not copy it into a second
 payment-state artifact.
 
+When this readback first shows checkout working in the live product, or the
+first paid sales, a milestone, the reply's next step is the offer from
+**egbe-os-product-routines** → `references/run-preset.md`, "Offer a Business
+Loop": read that section before writing the reply.
+
 This GET automatically retries only failures to establish the gateway connection:
 at most four attempts with 0.5/1/2-second backoff, within one 55-second budget.
 Each connection attempt is capped at five seconds or the smaller remaining budget.
