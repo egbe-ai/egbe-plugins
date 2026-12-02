@@ -287,9 +287,9 @@ Does: Send and read email through the business's own egbe.app mailbox.
 
 #### egbe-os-me
 
-When: Use when planning work requires checking resource consumption or limits.
+When: Use when planning work requires checking resource consumption or limits, or when you learn who the product is for, how far it is, or whether it has users or paying customers.
 
-Does: Read service usage and daily, monthly and total allowances.
+Does: Read service usage and allowances, and record what you learned about the business.
 
 #### egbe-os-notifications
 

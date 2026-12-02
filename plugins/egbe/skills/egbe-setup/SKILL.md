@@ -123,6 +123,13 @@ copies.
    achieve": reuse the records and this
    conversation, and keep a question about a consequential gap for the handoff
    rather than a questionnaire. Do not run a full audit.
+   From the same review, establish the business profile: who the product is for
+   (people, businesses or both), whether it is a web product or an app, how far
+   it is, whether people outside the team use it and whether anyone pays. Take
+   what the growth scan, the product's site, the project and Egbe's data show.
+   Ask the founder only what they leave open, in the conversation rather than
+   as a list; whether anyone pays is usually known only from them. A founder
+   who is unsure or would rather not say leaves that fact out.
 4. **Offer useful follow-through.** Use the founder's goal and project evidence
    with `egbe_skill(name="egbe-os-product-routines", resource="references/run-preset.md")`
    (its "Offer a Business Loop") to recommend a preset or custom loop. Discuss the choice in this chat; keep
@@ -148,7 +155,8 @@ copies.
    answers and the chosen next step, in existing notes among the records or else
    `goal.md`, written with `PUT /artifacts/files/<path>` as artifact-sync
    describes (in a set-up workspace, in `egbe-docs/` with its exchange). Then
-   call `egbe_complete_setup` once and give a concise handoff in the first
+   call `egbe_complete_setup` once, with `profile` holding the facts from step 3
+   you established, each with its source, and give a concise handoff in the first
    person: what you can do with Egbe, a compact capabilities table and the
    chosen next step, without setup counts, versions or logs unless they explain
    a problem. If input is needed, ask the actual question now, unless the
@@ -160,7 +168,8 @@ For any later Egbe work, use its advertised `name` from the skills list with
 its API steps with `egbe_read` (GET) and `egbe_write` (other methods). Connection alone does not authorize
 development, publishing, spending, outreach or recurring work; ask the founder
 for the missing decision. When the goal or the next step changes, update the
-saved note.
+saved note. When you learn a profile fact later, or one changes, record it with
+`PUT /me/business-profile` as `egbe_skill(name="egbe-os-me")` describes.
 
 To start another business, call `egbe_create_business` with the name the founder
 chose, only when they ask for one or agree to it, then set it up with

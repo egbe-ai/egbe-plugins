@@ -1,8 +1,8 @@
 ---
 name: egbe-os-me
-description: Read service usage and daily, monthly and total allowances.
+description: Read service usage and allowances, and record what you learned about the business.
 metadata:
-  egbe-when: "Use when planning work requires checking resource consumption or limits."
+  egbe-when: "Use when planning work requires checking resource consumption or limits, or when you learn who the product is for, how far it is, or whether it has users or paying customers."
   egbe-category: "Business operations"
   egbe-visible: "true"
   egbe-title: "Usage & allowances"
@@ -132,3 +132,33 @@ OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart
 
 Call the tool (e.g. `POST /search/web/perplexity`), then hit `/me/limits?resource=perplexity`
 again — `current` goes up by one and `remaining` drops.
+
+## Record the business profile
+
+Egbe keeps a short profile of each business: facts only, each with where it
+came from. Record a fact when you learn it during setup or later, and correct it
+when it changes. Send only what you know; a fact left out stays as it was, and
+`null` removes one that turned out wrong.
+
+```bash
+OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/me/business-profile" -s \
+  -X PUT -H "Content-Type: application/json" \
+  -d '{"facts": {"audience": {"value": "b2c", "source": "site"}, "paying": {"value": "no", "source": "founder"}}}'
+```
+
+Through the Egbe connector: `egbe_write("PUT", "/me/business-profile", body={"facts": {...}})`.
+`GET /me/business-profile` returns the recorded facts.
+
+| Fact | Values |
+| --- | --- |
+| `audience` | `b2c` (people), `b2b` (businesses), `both` |
+| `product` | `web`, `app` (mobile), `web_and_app`, `none` (nothing built yet) |
+| `stage` | `idea`, `building` (not yet open to users), `launched` (people can use or buy it) |
+| `users` | `yes`, `no`: people outside the founder's team use it |
+| `paying` | `yes`, `no`: at least one customer pays |
+
+`source` is `founder` (the founder said so), `site` (seen on the product's public
+pages), `project` (seen in the project's files) or `egbe` (Egbe's own data, such
+as visits, sign-ups or payments in an app hosted on Egbe). Prefer what you can
+see over what you assume: leave a fact out rather than guess. Whether the founder
+has paying customers is usually known only from them.
