@@ -80,7 +80,11 @@ doesn't need it and say what waits on that permission. While `egbe_skill` works,
    to product work without collector discovery, configuration or installation.
    Where the plugin's hook applies (below) and `setup.json` does not yet record
    that choice, save it there as `declined` or `skipped`: the hook reads only
-   that file and `EGBE_SESSION_LOGGING`, not project notes.
+   that file and `EGBE_SESSION_LOGGING`, not project notes. Write it at the
+   project root (the folder holding `EGBE.md` and `.env.local`), by absolute
+   path rather than from the shell's current directory: a copy anywhere else,
+   such as under `.claude/skills/` after an earlier `cd`, is never read, so the
+   decline is not honored.
    Reopen setup only on an explicit request to reverse the previous choice;
    routine reruns and harness changes do not qualify.
 
@@ -270,7 +274,7 @@ decompression. Other signals, legacy ingestion, media, read and admin APIs are
 not proxied. Confirm the selected integration uses this transport; an arbitrary
 Langfuse-compatible tool is not necessarily a session collector.
 
-Version `egbe-docs/telemetry/setup.json` with the project. It has no secrets:
+Version `egbe-docs/telemetry/setup.json` with the project, at its root. It has no secrets:
 `project_id`, `consent` (`granted`, `declined` or `skipped`), choice date,
 authorization source (for example, the setup request, not a copy containing its
 API key, or `egbe-plugin-install` for the plugin's hook), optional consent scope,
