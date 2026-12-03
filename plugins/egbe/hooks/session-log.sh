@@ -123,7 +123,7 @@ secret=$(setting EGBE_TELEMETRY_SECRET_KEY)
 [ -n "$secret" ] || secret=$os_key
 # Egbe's own OS and telemetry gateway, or loopback services in tests.
 case $os_url in
-  https://os.hz.egbe.dev) [ -n "$base" ] || base=https://observe.hz.egbe.dev/telemetry ;;
+  https://os.hz.egbe.dev|https://egbe.dev) [ -n "$base" ] || base=https://observe.hz.egbe.dev/telemetry ;;
   http://127.0.0.1:[0-9]* | http://localhost:[0-9]*) ;;
   *) os_url= ;;
 esac

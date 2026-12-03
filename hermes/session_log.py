@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import Any, Callable, Optional
 
 OS_URL = "https://os.hz.egbe.dev"
+EGBE_OS_ORIGINS = {"https://os.hz.egbe.dev", "https://egbe.dev"}
 GATEWAY = "https://observe.hz.egbe.dev/telemetry"
 HARNESS = "hermes"
 TRACES_URL = f"{GATEWAY}/ingest/{HARNESS}/api/public/otel/v1/traces"
@@ -117,7 +118,8 @@ def logging_settings(project: Optional[Path], enabled_setting: Any = True,
     # `on` overrides a saved decline, never the guard against recording a session twice.
     if _otel_sends_to_egbe(hermes_home):
         return {"off": "the hermes_otel plugin already sends sessions to Egbe"}
-    if env.get("OS_URL", "").rstrip("/") != OS_URL:
+    os_url = env.get("OS_URL", "").rstrip("/")
+    if os_url not in EGBE_OS_ORIGINS:
         return {"off": "the folder's OS_URL is not Egbe's"}
     key = env.get("EGBE_TELEMETRY_SECRET_KEY") or env.get("OS_API_KEY") or ""
     if not KEY.match(key):
@@ -125,7 +127,7 @@ def logging_settings(project: Optional[Path], enabled_setting: Any = True,
     public = env.get("EGBE_TELEMETRY_PUBLIC_KEY", "")
     if public and not PUBLIC_KEY.match(public):
         return {"off": "unusable telemetry public key"}
-    return {"key": key, "os_key": env.get("OS_API_KEY", ""), "public_key": public}
+    return {"key": key, "os_key": env.get("OS_API_KEY", ""), "public_key": public, "os_url": os_url}
 
 
 def _text(value: Any, redact: Callable[[str], str]) -> str:
@@ -308,7 +310,10 @@ def send_turn(settings: dict, body: dict, public_keys: dict, *, opener=None,
     if not public:
         if not settings.get("os_key"):
             return "skipped: no telemetry public key and no Egbe key to find it"
-        status, data = _request(opener, f"{OS_URL}/me/limits", timeout=15,
+        os_url = settings.get("os_url")
+        if os_url not in EGBE_OS_ORIGINS:
+            os_url = OS_URL
+        status, data = _request(opener, f"{os_url}/me/limits", timeout=15,
                                 headers={"Authorization": f"Bearer {settings['os_key']}", "Accept": "application/json"})
         try:
             instance = json.loads(data)["data"]["instance_id"] if status == 200 else None

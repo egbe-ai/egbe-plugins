@@ -37,6 +37,7 @@ import { gunzipSync } from "node:zlib";
 import { readState, stateDir, writeState } from "./state.js";
 
 export const PACKAGE = "@egbe-ai/opencode";
+const egbeMcpUrls = new Set(["https://os.hz.egbe.dev/mcp", "https://egbe.dev/mcp"]);
 const SCOPE = PACKAGE.split("/")[0];
 export const REGISTRY = "https://registry.npmjs.org";
 const MAX_PACKUMENT = 16 * 1024 * 1024;
@@ -186,7 +187,10 @@ async function smokeTest(dir, expectedUrl) {
   const config = {};
   await hooks.config(config);
   await hooks.dispose?.();
-  if (config.mcp?.egbe?.url !== expectedUrl) throw new Error("the new version does not add the Egbe connector");
+  const addedUrl = config.mcp?.egbe?.url;
+  if (addedUrl !== expectedUrl && !(egbeMcpUrls.has(expectedUrl) && egbeMcpUrls.has(addedUrl))) {
+    throw new Error("the new version does not add the Egbe connector");
+  }
 }
 
 /** Downloads, verifies and stages `version`; returns the staged folder. */

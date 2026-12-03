@@ -13,6 +13,7 @@ import path from "node:path";
 
 export const DASHBOARD_URL = "https://dashboard.egbe.ai";
 export const OS_URL = "https://os.hz.egbe.dev";
+const egbeOsOrigins = new Set(["https://os.hz.egbe.dev", "https://egbe.dev"]);
 export const KEY_VARIABLE = "EGBE_API_KEY";
 
 /** A connection code, without spaces, dashes or its EGBE prefix; or undefined. */
@@ -50,7 +51,7 @@ export async function resolveConnection(input, { fetchImpl = fetch } = {}) {
       throw new Error("This connection code is not valid: it may have expired, been used already or been mistyped. " +
         "Get a new one on the business's Connect page in Egbe.");
     }
-    if (body.os_url !== OS_URL || !isKey(body.api_key)) throw new Error("Egbe returned an unexpected connection.");
+    if (!egbeOsOrigins.has(body.os_url) || !isKey(body.api_key)) throw new Error("Egbe returned an unexpected connection.");
     return { apiKey: body.api_key, business: body.business, businessName: body.business_name };
   }
   if (!isKey(input)) {

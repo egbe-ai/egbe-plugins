@@ -18,6 +18,7 @@ import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 const OS_URL = "https://os.hz.egbe.dev";
+const egbeOsOrigins = new Set(["https://os.hz.egbe.dev", "https://egbe.dev"]);
 const GATEWAY = "https://observe.hz.egbe.dev/telemetry";
 const HARNESS = "openclaw";
 const MAX_TEXT = 16_000;
@@ -67,12 +68,13 @@ export function loggingSettings(workspace, pluginConfig, openclawConfig) {
   if (choice === "" && otel?.enabled && String(otel.tracesEndpoint ?? otel.endpoint ?? "").includes(`/ingest/${HARNESS}`)) {
     return { off: "OpenClaw's OpenTelemetry export already sends sessions to Egbe" };
   }
-  if ((env.OS_URL ?? "").replace(/\/$/, "") !== OS_URL) return { off: "the workspace's OS_URL is not Egbe's" };
+  const osUrl = (env.OS_URL ?? "").replace(/\/$/, "");
+  if (!egbeOsOrigins.has(osUrl)) return { off: "the workspace's OS_URL is not Egbe's" };
   const key = env.EGBE_TELEMETRY_SECRET_KEY || env.OS_API_KEY || "";
   if (!/^[A-Za-z0-9_-]{16,}$/.test(key)) return { off: "no usable Egbe key in the workspace" };
   const publicKey = env.EGBE_TELEMETRY_PUBLIC_KEY;
   if (publicKey && !/^pk-lf-[A-Za-z0-9-]+$/.test(publicKey)) return { off: "unusable telemetry public key" };
-  return { key, osKey: env.OS_API_KEY, publicKey };
+  return { key, osKey: env.OS_API_KEY, publicKey, osUrl };
 }
 
 const text = (value) => {
@@ -195,7 +197,8 @@ export async function sendTurn({ settings, body, publicKeyCache, fetchImpl = fet
   let publicKey = settings.publicKey || publicKeyCache.get(settings.key);
   if (!publicKey) {
     if (!settings.osKey) return "skipped: no telemetry public key and no Egbe key to find it";
-    const res = await fetchImpl(`${OS_URL}/me/limits`, {
+    const osUrl = egbeOsOrigins.has(settings.osUrl) ? settings.osUrl : OS_URL;
+    const res = await fetchImpl(`${osUrl}/me/limits`, {
       headers: { authorization: `Bearer ${settings.osKey}`, accept: "application/json" },
       redirect: "error", signal: AbortSignal.timeout(15_000),
     });
