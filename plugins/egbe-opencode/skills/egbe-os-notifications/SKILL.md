@@ -70,7 +70,20 @@ lists these cases.
 
 # Notifications
 
-Your inbox of system and Egbe team notices (deploys, limits, capability updates).
+Wallet notices cover low spendable balance, balance recovery and automatic pauses of campaigns or other advertising assets. Check for unread notices at the start of each turn with the founder about a connected business. They stay available while the wallet is paused.
+
+```text
+egbe_read(path="/notifications/wallet", query={"unread": true}, business="<business id>")
+egbe_write(method="POST", path="/notifications/wallet/123/read", business="<business id>")
+```
+
+The REST equivalents are `GET /notifications/wallet?unread=true` and `POST /notifications/wallet/123/read`. For a founder-wide connection, pass the business through `X-Egbe-Business`. To read older pages, pass the returned `data.before` as the `before` query parameter.
+
+Share each new alert with the founder, including the observed time, amount and available action. Explain that reserved funds can change and check the current balance before recommending a campaign restart. On a later turn, acknowledge only alerts shown in an earlier message. If the client blocks acknowledgment, avoid repeating alerts already shown in that conversation.
+
+## Project inbox
+
+The separate project inbox covers system and Egbe team notices such as deploys, limits and capability updates.
 Authenticate with `Authorization: Bearer $OS_API_KEY`. Base URL: `https://os.hz.egbe.dev`.
 
 ## Read your inbox

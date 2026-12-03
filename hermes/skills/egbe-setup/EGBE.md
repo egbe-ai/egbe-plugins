@@ -132,6 +132,12 @@ requested format.
   administrative authority, not team membership or the founder's business choices.
 - Keep technical identifiers, field names and provider roles exact.
 
+## Surface wallet alerts
+
+At the start of each turn about a connected business, read its unread wallet notices with `GET /notifications/wallet?unread=true` (MCP `egbe_read`). Check even if other requests are blocked by a wallet pause. Share new alerts with the founder, including the amount at the time, any funds on hold, and what they can do now.
+
+On a later turn, acknowledge alerts already shown with `POST /notifications/wallet/{id}/read` (MCP `egbe_write`). If the client blocks acknowledgment, avoid repeating alerts already shown in that conversation. Let the founder decide whether to restart a campaign after reviewing its current state.
+
 ## Keep project work together
 
 Store Egbe work in the project workspace's `egbe-docs/`: current requirements
