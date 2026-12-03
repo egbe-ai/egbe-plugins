@@ -216,7 +216,10 @@ payment-state artifact.
 When this readback first shows checkout working in the live product, or the
 first paid sales, a milestone, the reply's next step is the offer from
 **egbe-os-product-routines** → `references/run-preset.md`, "Offer a Business
-Loop": read that section before writing the reply.
+Loop": read that section before writing the reply. `GET /payments/evidence`
+carries a `next_step` for live paid sales. `GET /payments/metrics` carries it for
+any paid record, because its rows have no mode: confirm live mode in evidence
+before treating a sale as the milestone.
 
 This GET automatically retries only failures to establish the gateway connection:
 at most four attempts with 0.5/1/2-second backoff, within one 55-second budget.
