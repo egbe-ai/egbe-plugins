@@ -98,8 +98,11 @@ Use the project's configured `OS_URL` and authenticate every call with
 `Authorization: Bearer $OS_API_KEY`.
 
 ## App requirements
-- **Listen on `0.0.0.0`** on the port your `Dockerfile` `EXPOSE`s (the runtime
-  auto-detects it; default 8080). Don't bind to `127.0.0.1`.
+- **Listen on `0.0.0.0`**. The gateway uses the first port advertised by the
+  final image, or 8080 if the image exposes none. When using `EXPOSE`, advertise
+  only the TCP port your app uses. Adding `EXPOSE` leaves inherited ports in the
+  image. If the base image advertises a different port, use a final base with no
+  exposed ports or with only the intended port exposed.
 - **Need a database? Pass `"db": true`** (see below) — do NOT try to reach an
   external Postgres host. Your app runs on an isolated network and can only
   reach a database provisioned for it on this platform.
@@ -350,6 +353,10 @@ current branch tip or backfill an old release.
 If `latestRevisionLive` is `false` or `outcome` is `not_live`, the last build
 never went live even though the URL works. Use the build ticket if available,
 or read `lastDeploy` and the app logs to diagnose the failure before redeploying.
+If the build succeeded but readiness timed out, compare the app's listening port
+with the final image's exposed ports before retrying. With a local image,
+`docker image inspect --format '{{json .Config.ExposedPorts}}' <image>` shows
+those ports, including any inherited from the base image.
 
 `logs` returns `{runtime, build, lines}` — `runtime` is the container's recent
 stdout/stderr, `build` is the last build's output. Tail more with `?lines=N`
