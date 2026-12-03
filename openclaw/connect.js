@@ -12,8 +12,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 export const DASHBOARD_URL = "https://dashboard.egbe.ai";
-export const OS_URL = "https://os.hz.egbe.dev";
-const egbeOsOrigins = new Set(["https://os.hz.egbe.dev", "https://egbe.dev"]);
+export const OS_URL = "https://egbe.dev";
+const egbeOsOrigins = new Set([OS_URL, "https://os.hz.egbe.dev"]);
 export const KEY_VARIABLE = "EGBE_API_KEY";
 
 /** A connection code, without spaces, dashes or its EGBE prefix; or undefined. */

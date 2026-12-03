@@ -2,7 +2,7 @@
   "mcpServers": {
     "egbe": {
       "type": "http",
-      "url": "https://os.hz.egbe.dev/mcp"
+      "url": "https://egbe.dev/mcp"
     }
   }
 }

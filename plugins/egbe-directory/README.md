@@ -32,7 +32,7 @@ web search and scraping, and an LLM, all billed to your Egbe wallet.
 
 Claude's code execution in claude.ai, Cowork and cloud sessions may block other
 sites. Steps that run there and reach Egbe directly, such as publishing your app
-with Git, need `os.hz.egbe.dev` allowed in Claude's network settings; Claude
+with Git, need `egbe.dev` allowed in Claude's network settings; Claude
 tells you when this applies.
 
 If you don't have an Egbe account yet, signing in creates one. Manage or disconnect connected assistants at
@@ -41,7 +41,7 @@ If you don't have an Egbe account yet, signing in creates one. Manage or disconn
 ## What the plugin contains
 
 - **Skills** that teach Claude how to use each Egbe capability.
-- **The Egbe connector** (`https://os.hz.egbe.dev/mcp`), a remote MCP server that
+- **The Egbe connector** (`https://egbe.dev/mcp`), a remote MCP server that
   Claude calls to read your project and perform the work you ask for.
 
 **In a project folder** in Claude Code, Claude also sets the project up for
@@ -53,7 +53,7 @@ project. Egbe's skills stay in the plugin and update with it.
 ## What it sends and where
 
 Claude sends the requests it makes on your behalf, such as a page to publish, an
-email to send or a search to run, to Egbe at `https://os.hz.egbe.dev` over the
+email to send or a search to run, to Egbe at `https://egbe.dev` over the
 connector. Egbe acts only for the business you approved, within your wallet
 limits, and records these requests so you can review activity and spending in
 Egbe's dashboard. The authorized Egbe team can also read each connector call,
@@ -84,24 +84,24 @@ the SHA-256 the connector gives and extracts it. The connector also supplies
 Egbe's request helper, which the scripts use to read the folder's saved
 Egbe settings.
 
-- `egbe-os-analytics`: 1 file from https://os.hz.egbe.dev/skills/egbe-os-analytics
-- `egbe-os-apollo-lead-finder`: 13 files from https://os.hz.egbe.dev/skills/egbe-os-apollo-lead-finder
-- `egbe-os-design-landing-page`: 23 files from https://os.hz.egbe.dev/skills/egbe-os-design-landing-page
-- `egbe-os-instantly-campaign-launcher`: 22 files from https://os.hz.egbe.dev/skills/egbe-os-instantly-campaign-launcher
-- `egbe-os-meta-ads`: 2 files from https://os.hz.egbe.dev/skills/egbe-os-meta-ads
-- `egbe-os-openai-ads`: 1 file from https://os.hz.egbe.dev/skills/egbe-os-openai-ads
-- `egbe-os-organic-trend-watch`: 15 files from https://os.hz.egbe.dev/skills/egbe-os-organic-trend-watch
-- `egbe-os-payments`: 21 files from https://os.hz.egbe.dev/skills/egbe-os-payments
-- `egbe-os-playbook`: 7 files from https://os.hz.egbe.dev/skills/egbe-os-playbook
-- `egbe-os-product-auth`: 8 files from https://os.hz.egbe.dev/skills/egbe-os-product-auth
-- `egbe-os-product-build`: 1 file from https://os.hz.egbe.dev/skills/egbe-os-product-build
-- `egbe-os-product-market-research`: 50 files from https://os.hz.egbe.dev/skills/egbe-os-product-market-research
-- `egbe-os-product-routines`: 1 file from https://os.hz.egbe.dev/skills/egbe-os-product-routines
-- `egbe-os-quiz-funnel`: 15 files from https://os.hz.egbe.dev/skills/egbe-os-quiz-funnel
-- `egbe-os-reddit-ads`: 7 files from https://os.hz.egbe.dev/skills/egbe-os-reddit-ads
-- `egbe-os-report-ui`: 4 files from https://os.hz.egbe.dev/skills/egbe-os-report-ui
+- `egbe-os-analytics`: 1 file from https://egbe.dev/skills/egbe-os-analytics
+- `egbe-os-apollo-lead-finder`: 13 files from https://egbe.dev/skills/egbe-os-apollo-lead-finder
+- `egbe-os-design-landing-page`: 23 files from https://egbe.dev/skills/egbe-os-design-landing-page
+- `egbe-os-instantly-campaign-launcher`: 22 files from https://egbe.dev/skills/egbe-os-instantly-campaign-launcher
+- `egbe-os-meta-ads`: 2 files from https://egbe.dev/skills/egbe-os-meta-ads
+- `egbe-os-openai-ads`: 1 file from https://egbe.dev/skills/egbe-os-openai-ads
+- `egbe-os-organic-trend-watch`: 15 files from https://egbe.dev/skills/egbe-os-organic-trend-watch
+- `egbe-os-payments`: 21 files from https://egbe.dev/skills/egbe-os-payments
+- `egbe-os-playbook`: 7 files from https://egbe.dev/skills/egbe-os-playbook
+- `egbe-os-product-auth`: 8 files from https://egbe.dev/skills/egbe-os-product-auth
+- `egbe-os-product-build`: 1 file from https://egbe.dev/skills/egbe-os-product-build
+- `egbe-os-product-market-research`: 50 files from https://egbe.dev/skills/egbe-os-product-market-research
+- `egbe-os-product-routines`: 1 file from https://egbe.dev/skills/egbe-os-product-routines
+- `egbe-os-quiz-funnel`: 15 files from https://egbe.dev/skills/egbe-os-quiz-funnel
+- `egbe-os-reddit-ads`: 7 files from https://egbe.dev/skills/egbe-os-reddit-ads
+- `egbe-os-report-ui`: 4 files from https://egbe.dev/skills/egbe-os-report-ui
 
 ## Support
 
 Questions and problems: ask Claude to open an Egbe support ticket, or see
-<https://os.hz.egbe.dev/plugins/egbe/support>.
+<https://egbe.dev/plugins/egbe/support>.

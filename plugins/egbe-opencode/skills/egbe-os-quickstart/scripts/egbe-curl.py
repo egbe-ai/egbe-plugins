@@ -155,7 +155,7 @@ def curl_destinations(arguments):
 
 
 def egbe_base(environment):
-    return urlsplit(environment.get("OS_URL", "https://os.hz.egbe.dev").rstrip("/"))
+    return urlsplit(environment.get("OS_URL", "https://egbe.dev").rstrip("/"))
 
 
 def is_egbe_url(url, base):

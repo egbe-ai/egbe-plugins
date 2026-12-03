@@ -41,7 +41,7 @@ connected assistants at <https://dashboard.egbe.ai/settings/connections>.
 
 ## What the plugin contains
 
-- **The Egbe connector** (`https://os.hz.egbe.dev/mcp`), a remote MCP server
+- **The Egbe connector** (`https://egbe.dev/mcp`), a remote MCP server
   named `egbe` that OpenCode calls to read your project and perform the work you
   ask for. It signs in through your Egbe account with OpenCode's own MCP sign-in;
   the plugin holds no key. If your configuration already defines an `egbe` MCP
@@ -63,7 +63,7 @@ stay in the plugin and update with it.
 ## What it sends and where
 
 OpenCode sends the requests it makes on your behalf, such as a page to publish,
-an email to send or a search to run, to Egbe at `https://os.hz.egbe.dev` over
+an email to send or a search to run, to Egbe at `https://egbe.dev` over
 the connector. Egbe acts only for the business you approved, within your wallet
 limits, and records these requests so you can review activity and spending in
 Egbe's dashboard. The authorized Egbe team can also read each connector call,
@@ -110,9 +110,11 @@ not updated; update a cloned folder with `git pull`. Each check is recorded
 under `update` in `~/.local/state/egbe/opencode-plugin.json`. To turn updates
 off, set the `autoUpdate` option to `false`, as for `sessionLogging` above.
 
-If an older version reports changed capabilities immediately after a published
-update, use the manual update above. The updated plugin compares capability
-values and accepts the different order in which npm reports their fields.
+Automatic updates across the switch to `egbe.dev` need `@egbe-ai/opencode`
+0.1.89 or later. If an earlier installed version reports changed capabilities
+or rejects the new address, use the manual update above or update the pin in
+your OpenCode settings. If OpenCode asks you to sign in again for the new
+connector address, run `opencode mcp auth egbe`.
 
 ## What it downloads
 
@@ -123,11 +125,11 @@ Files that exceed the plugin directory's size limits are listed in their
 skill; OpenCode downloads one from Egbe only when a step needs it and checks its
 SHA-256:
 
-- `egbe-os-design-landing-page/assets/lockfiles/accounts/package-lock.json` from https://os.hz.egbe.dev/skills/egbe-os-design-landing-page/resources/assets/lockfiles/accounts/package-lock.json
-- `egbe-os-design-landing-page/assets/lockfiles/auth-db/package-lock.json` from https://os.hz.egbe.dev/skills/egbe-os-design-landing-page/resources/assets/lockfiles/auth-db/package-lock.json
-- `egbe-os-design-landing-page/assets/scaffold/package-lock.json` from https://os.hz.egbe.dev/skills/egbe-os-design-landing-page/resources/assets/scaffold/package-lock.json
-- `egbe-os-product-routines/scripts/routine-claim.py` from https://os.hz.egbe.dev/skills/egbe-os-product-routines/resources/scripts/routine-claim.py
-- `egbe-os-design-landing-page/assets/scaffold/.gitignore` from https://os.hz.egbe.dev/skills/egbe-os-design-landing-page/resources/assets/scaffold/.gitignore
+- `egbe-os-design-landing-page/assets/lockfiles/accounts/package-lock.json` from https://egbe.dev/skills/egbe-os-design-landing-page/resources/assets/lockfiles/accounts/package-lock.json
+- `egbe-os-design-landing-page/assets/lockfiles/auth-db/package-lock.json` from https://egbe.dev/skills/egbe-os-design-landing-page/resources/assets/lockfiles/auth-db/package-lock.json
+- `egbe-os-design-landing-page/assets/scaffold/package-lock.json` from https://egbe.dev/skills/egbe-os-design-landing-page/resources/assets/scaffold/package-lock.json
+- `egbe-os-product-routines/scripts/routine-claim.py` from https://egbe.dev/skills/egbe-os-product-routines/resources/scripts/routine-claim.py
+- `egbe-os-design-landing-page/assets/scaffold/.gitignore` from https://egbe.dev/skills/egbe-os-design-landing-page/resources/assets/scaffold/.gitignore
 
 ## Support
 

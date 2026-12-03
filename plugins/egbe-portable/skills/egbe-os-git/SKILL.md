@@ -43,13 +43,13 @@ The connector's tools work even where this environment's shell cannot reach
 Egbe: their calls travel through this agent's connection, not through the
 shell's network. A step that runs in the shell, such as a bundled script, a `git
 push` to Egbe's Git endpoint or a deploy upload, needs the shell to reach the
-Egbe host (`os.hz.egbe.dev`). If a proxy or allowlist refuses that request
-before Egbe answers, for example HTTP 403 on CONNECT or curl status `000`, tell
-the founder: they allow that host in this agent's network settings or continue
-with an agent on their own computer. Code can also be published without the
-shell by committing through the connector (`egbe-os-git`, "Without a terminal").
-Until the shell step or that commit and its deploy succeed, do not report the
-work as published: a preview in this agent or on this computer is not an Egbe
+Egbe host (`egbe.dev`). If a proxy or allowlist refuses that request before Egbe
+answers, for example HTTP 403 on CONNECT or curl status `000`, tell the founder:
+they allow that host in this agent's network settings or continue with an agent
+on their own computer. Code can also be published without the shell by
+committing through the connector (`egbe-os-git`, "Without a terminal"). Until
+the shell step or that commit and its deploy succeed, do not report the work as
+published: a preview in this agent or on this computer is not an Egbe
 deployment.
 
 The harness can also refuse a step before Egbe answers: a denied file read or
@@ -70,7 +70,7 @@ lists these cases.
 
 # Git
 
-Native Git can push, fetch and clone through `https://os.hz.egbe.dev/git/http/<repo>.git`
+Native Git can push, fetch and clone through `https://egbe.dev/git/http/<repo>.git`
 using `Authorization: Bearer $OS_API_KEY` with the `git` scope. OS resolves your
 account's Forgejo owner and credential internally. The remote contains no secret;
 no Forgejo token export or credential helper is required for this transport.
@@ -180,7 +180,7 @@ a direct Forgejo URL or send the OS key to Forgejo. Internal credentials stay on
 the server. Existing repositories and saved remotes are not deleted or revoked.
 
 If a shell network policy blocks OS, follow quickstart’s environment recovery for
-`os.hz.egbe.dev` (or the configured OS host), or commit through the API below.
+`egbe.dev` (or the configured OS host), or commit through the API below.
 Direct Forgejo access is not required and is not the recovery path. MCP cannot
 carry Git smart HTTP bytes, but it carries every repository, issue and commit
 operation in this skill.

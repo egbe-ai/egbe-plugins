@@ -30,12 +30,12 @@ their meaningful adaptation, including changes that span several files.
 ## Initial installation
 
 If skills are not installed yet, use quickstart's
-[catalog installation](https://os.hz.egbe.dev/skills/egbe-os-quickstart/resources/references/installation.md) in the
+[catalog installation](https://egbe.dev/skills/egbe-os-quickstart/resources/references/installation.md) in the
 established project workspace. Otherwise reuse that installation result.
 The installer obtains the manifest and version URL itself and uses the shared catalog
 helper; do not build a second playbook downloader or install methods as skills.
 If playbook delivery remains pending, finish it through the installed helper's
-[catalog update](https://os.hz.egbe.dev/skills/egbe-os-quickstart/resources/references/skill-updates.md) before continuing.
+[catalog update](https://egbe.dev/skills/egbe-os-quickstart/resources/references/skill-updates.md) before continuing.
 
 Read `playbooks.added`, `preserved` and `skipped` in its result. Report a skipped
 file with its reason; preserving a project method is expected, not a skill
@@ -51,7 +51,7 @@ recording it as reviewed.
 ## Synchronize before method work
 
 At the start of work using a project playbook, use the installed quickstart
-helper's [catalog check](https://os.hz.egbe.dev/skills/egbe-os-quickstart/resources/references/skill-updates.md). Reuse the
+helper's [catalog check](https://egbe.dev/skills/egbe-os-quickstart/resources/references/skill-updates.md). Reuse the
 result if already obtained for this entry into the work; do not make a second
 version request. Check again on a later relevant task or an explicit refresh,
 not on every turn or tool call. Follow [change delivery recovery](changes.md#resume-and-delivery)
@@ -68,7 +68,7 @@ active method or a history of prior Egbe releases.
 considered. It is distinct from successful delivery and from accepting any
 particular recommendation. If the check or delivery failed or remains partial,
 preserve current methods and retry the reported problem as the
-[catalog update](https://os.hz.egbe.dev/skills/egbe-os-quickstart/resources/references/skill-updates.md) describes; do not
+[catalog update](https://egbe.dev/skills/egbe-os-quickstart/resources/references/skill-updates.md) describes; do not
 mark an unavailable release reviewed. Existing usable methods can still guide
 independent work.
 If the current project method is usable, continue agreed work with that method.
@@ -123,7 +123,7 @@ consideration. It is not proof of accepted changes or the version of local text.
 
 The legacy `version.txt` remains a single skills hash. Its updater first installs
 the new skills; then run the newly installed helper as instructed by
-[catalog updates](https://os.hz.egbe.dev/skills/egbe-os-quickstart/resources/references/skill-updates.md). It switches the
+[catalog updates](https://egbe.dev/skills/egbe-os-quickstart/resources/references/skill-updates.md). It switches the
 saved official endpoint to `versions.txt`, reads both versions and delivers
 playbooks independently. Current skills do not prove playbooks are installed.
 

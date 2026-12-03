@@ -17,7 +17,7 @@ import { randomBytes } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
-const OS_URL = "https://os.hz.egbe.dev";
+const OS_URL = "https://egbe.dev";
 const egbeOsOrigins = new Set(["https://os.hz.egbe.dev", "https://egbe.dev"]);
 const GATEWAY = "https://observe.hz.egbe.dev/telemetry";
 const HARNESS = "openclaw";

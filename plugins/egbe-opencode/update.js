@@ -260,7 +260,7 @@ export function confirmLoaded(version, environment = process.env) {
  */
 export async function checkForUpdate({
   version, capabilities, install, settings, fetchImpl = fetch, cli = runCli, opencode = process.execPath, cwd,
-  environment = process.env, mcpUrl = "https://os.hz.egbe.dev/mcp",
+  environment = process.env, mcpUrl = "https://egbe.dev/mcp",
 }) {
   const record = (fields) => {
     const update = { ...readState(environment).update, checkedAt: new Date().toISOString(), running: version, ...fields };

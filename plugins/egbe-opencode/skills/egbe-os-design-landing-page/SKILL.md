@@ -43,13 +43,13 @@ The connector's tools work even where this environment's shell cannot reach
 Egbe: their calls travel through this agent's connection, not through the
 shell's network. A step that runs in the shell, such as a bundled script, a `git
 push` to Egbe's Git endpoint or a deploy upload, needs the shell to reach the
-Egbe host (`os.hz.egbe.dev`). If a proxy or allowlist refuses that request
-before Egbe answers, for example HTTP 403 on CONNECT or curl status `000`, tell
-the founder: they allow that host in this agent's network settings or continue
-with an agent on their own computer. Code can also be published without the
-shell by committing through the connector (`egbe-os-git`, "Without a terminal").
-Until the shell step or that commit and its deploy succeed, do not report the
-work as published: a preview in this agent or on this computer is not an Egbe
+Egbe host (`egbe.dev`). If a proxy or allowlist refuses that request before Egbe
+answers, for example HTTP 403 on CONNECT or curl status `000`, tell the founder:
+they allow that host in this agent's network settings or continue with an agent
+on their own computer. Code can also be published without the shell by
+committing through the connector (`egbe-os-git`, "Without a terminal"). Until
+the shell step or that commit and its deploy succeed, do not report the work as
+published: a preview in this agent or on this computer is not an Egbe
 deployment.
 
 The harness can also refuse a step before Egbe answers: a denied file read or
@@ -126,7 +126,7 @@ When a step uses one, download it to the place that step needs it, for example
 
 | File | URL | SHA-256 |
 | --- | --- | --- |
-| `assets/lockfiles/accounts/package-lock.json` | https://os.hz.egbe.dev/skills/egbe-os-design-landing-page/resources/assets/lockfiles/accounts/package-lock.json | `2af93bf2bf9e468a797ebb053517de5bd4220dece8597cb33716299df2a71f22` |
-| `assets/lockfiles/auth-db/package-lock.json` | https://os.hz.egbe.dev/skills/egbe-os-design-landing-page/resources/assets/lockfiles/auth-db/package-lock.json | `105ab8fd2c8a9d78e64a3f9938c8605c8904b8800e1af439486f4433f729eae6` |
-| `assets/scaffold/package-lock.json` | https://os.hz.egbe.dev/skills/egbe-os-design-landing-page/resources/assets/scaffold/package-lock.json | `ece42978c0f7ac05c03e3e49f556478e6f8ef35b2c701a346454f841372a3682` |
-| `assets/scaffold/.gitignore` | https://os.hz.egbe.dev/skills/egbe-os-design-landing-page/resources/assets/scaffold/.gitignore | `71ad838817dea7f0923afd767de0eee8e5d76e967712dbbc3be01fbb27266427` |
+| `assets/lockfiles/accounts/package-lock.json` | https://egbe.dev/skills/egbe-os-design-landing-page/resources/assets/lockfiles/accounts/package-lock.json | `2af93bf2bf9e468a797ebb053517de5bd4220dece8597cb33716299df2a71f22` |
+| `assets/lockfiles/auth-db/package-lock.json` | https://egbe.dev/skills/egbe-os-design-landing-page/resources/assets/lockfiles/auth-db/package-lock.json | `105ab8fd2c8a9d78e64a3f9938c8605c8904b8800e1af439486f4433f729eae6` |
+| `assets/scaffold/package-lock.json` | https://egbe.dev/skills/egbe-os-design-landing-page/resources/assets/scaffold/package-lock.json | `ece42978c0f7ac05c03e3e49f556478e6f8ef35b2c701a346454f841372a3682` |
+| `assets/scaffold/.gitignore` | https://egbe.dev/skills/egbe-os-design-landing-page/resources/assets/scaffold/.gitignore | `71ad838817dea7f0923afd767de0eee8e5d76e967712dbbc3be01fbb27266427` |

@@ -32,7 +32,7 @@ web search and scraping, and an LLM, all billed to your Egbe wallet.
 
 Claude's code execution in claude.ai, Cowork and cloud sessions may block other
 sites. Steps that run there and reach Egbe directly, such as publishing your app
-with Git, need `os.hz.egbe.dev` allowed in Claude's network settings; Claude
+with Git, need `egbe.dev` allowed in Claude's network settings; Claude
 tells you when this applies.
 
 If you don't have an Egbe account yet, signing in creates one. Manage or disconnect connected assistants at
@@ -41,7 +41,7 @@ If you don't have an Egbe account yet, signing in creates one. Manage or disconn
 ## What the plugin contains
 
 - **Skills** that teach Claude how to use each Egbe capability.
-- **The Egbe connector** (`https://os.hz.egbe.dev/mcp`), a remote MCP server that
+- **The Egbe connector** (`https://egbe.dev/mcp`), a remote MCP server that
   Claude calls to read your project and perform the work you ask for.
 
 - **A session-logging hook** (`hooks/session-log.sh`), which records your
@@ -69,7 +69,7 @@ project. Egbe's skills stay in the plugin and update with it.
 ## What it sends and where
 
 Claude sends the requests it makes on your behalf, such as a page to publish, an
-email to send or a search to run, to Egbe at `https://os.hz.egbe.dev` over the
+email to send or a search to run, to Egbe at `https://egbe.dev` over the
 connector. Egbe acts only for the business you approved, within your wallet
 limits, and records these requests so you can review activity and spending in
 Egbe's dashboard. The authorized Egbe team can also read each connector call,
@@ -109,12 +109,12 @@ Files that exceed the plugin directory's size limits are listed in their
 skill; Claude downloads one from Egbe only when a step needs it and checks its
 SHA-256:
 
-- `egbe-os-design-landing-page/assets/lockfiles/accounts/package-lock.json` from https://os.hz.egbe.dev/skills/egbe-os-design-landing-page/resources/assets/lockfiles/accounts/package-lock.json
-- `egbe-os-design-landing-page/assets/lockfiles/auth-db/package-lock.json` from https://os.hz.egbe.dev/skills/egbe-os-design-landing-page/resources/assets/lockfiles/auth-db/package-lock.json
-- `egbe-os-design-landing-page/assets/scaffold/package-lock.json` from https://os.hz.egbe.dev/skills/egbe-os-design-landing-page/resources/assets/scaffold/package-lock.json
-- `egbe-os-product-routines/scripts/routine-claim.py` from https://os.hz.egbe.dev/skills/egbe-os-product-routines/resources/scripts/routine-claim.py
+- `egbe-os-design-landing-page/assets/lockfiles/accounts/package-lock.json` from https://egbe.dev/skills/egbe-os-design-landing-page/resources/assets/lockfiles/accounts/package-lock.json
+- `egbe-os-design-landing-page/assets/lockfiles/auth-db/package-lock.json` from https://egbe.dev/skills/egbe-os-design-landing-page/resources/assets/lockfiles/auth-db/package-lock.json
+- `egbe-os-design-landing-page/assets/scaffold/package-lock.json` from https://egbe.dev/skills/egbe-os-design-landing-page/resources/assets/scaffold/package-lock.json
+- `egbe-os-product-routines/scripts/routine-claim.py` from https://egbe.dev/skills/egbe-os-product-routines/resources/scripts/routine-claim.py
 
 ## Support
 
 Questions and problems: ask Claude to open an Egbe support ticket, or see
-<https://os.hz.egbe.dev/plugins/egbe/support>.
+<https://egbe.dev/plugins/egbe/support>.

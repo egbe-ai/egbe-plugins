@@ -3,7 +3,7 @@
   "mcpServers": {
     "egbe": {
       "type": "streamable-http",
-      "url": "https://os.hz.egbe.dev/mcp"
+      "url": "https://egbe.dev/mcp"
     }
   }
 }

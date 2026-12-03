@@ -7,7 +7,7 @@ type EgbeEnvelope<T> = {
 };
 
 function credentials(): { baseUrl: string; apiKey: string } {
-  const baseUrl = (process.env.OS_URL || "https://os.hz.egbe.dev").replace(/\/$/, "");
+  const baseUrl = (process.env.OS_URL || "https://egbe.dev").replace(/\/$/, "");
   const apiKey = process.env.OS_API_KEY;
   if (!apiKey) throw new Error("OS_API_KEY is required by the billing foundation");
   return { baseUrl, apiKey };

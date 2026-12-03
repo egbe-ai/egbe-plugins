@@ -43,7 +43,7 @@ The connector's tools work even where this environment's shell cannot reach
 Egbe: their calls travel through Claude, not through the shell's network. A step
 that runs in the shell, such as a bundled script, a `git push` to Egbe's Git
 endpoint or a deploy upload, needs the shell to reach the Egbe host
-(`os.hz.egbe.dev`). If a proxy or allowlist refuses that request before Egbe
+(`egbe.dev`). If a proxy or allowlist refuses that request before Egbe
 answers, for example HTTP 403 on CONNECT or curl status `000`, follow the Claude
 network recovery in
 `egbe_skill(name="egbe-os-quickstart", resource="references/environment.md")`:
@@ -73,7 +73,7 @@ doesn't need it and say what waits on that permission. While `egbe_skill` works,
 Structured web scraping behind one shape. Address everything as
 `/scrape/{source}/...` where `source` is `apify` (the only source today; more drop
 in later). Authenticate with `Authorization: Bearer $OS_API_KEY`.
-Base URL: `https://os.hz.egbe.dev`.
+Base URL: `https://egbe.dev`.
 
 Use only the `OS_URL` and `OS_API_KEY` supplied to the current workload. Product
 server code reads those same names; the Site Gateway injects a separate product
@@ -204,7 +204,7 @@ Body and query string are forwarded as-is.
 
 ## Notes
 
-- Set `$OS_URL` to `https://os.hz.egbe.dev` (or your local gateway).
+- Set `$OS_URL` to `https://egbe.dev` (or your local gateway).
 - Always cap results: a `limit` on the call **and** the actor's own cap field in `input`.
 - A non-empty result isn't proof of relevance — check the rows actually match the
   requested place/topic/geography before trusting them.

@@ -8,7 +8,7 @@ OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart
 curl -fsS "${OS_URL}<instruction_url-from-catalog>"
 ```
 
-Use the configured OS_URL, normally https://os.hz.egbe.dev. Do not substitute a
+Use the configured OS_URL, normally https://egbe.dev. Do not substitute a
 guessed endpoint, provider host, copied stale schema or canned local result for
 an unclear capability. Establish a credible implementation or report the exact
 missing contract.

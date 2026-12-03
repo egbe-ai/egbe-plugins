@@ -43,7 +43,7 @@ The connector's tools work even where this environment's shell cannot reach
 Egbe: their calls travel through Claude, not through the shell's network. A step
 that runs in the shell, such as a bundled script, a `git push` to Egbe's Git
 endpoint or a deploy upload, needs the shell to reach the Egbe host
-(`os.hz.egbe.dev`). If a proxy or allowlist refuses that request before Egbe
+(`egbe.dev`). If a proxy or allowlist refuses that request before Egbe
 answers, for example HTTP 403 on CONNECT or curl status `000`, follow the Claude
 network recovery in
 `egbe_skill(name="egbe-os-quickstart", resource="references/environment.md")`:
@@ -82,7 +82,7 @@ Prefer higher-level OS capabilities when they exist:
 - `/ads/google/skill`, `/ads/meta/skill`, or `/ads/reddit/skill` for the selected ad channel
 - `/outreach/skill` for Apollo lead sourcing and Instantly campaigns
 
-Base URL: `https://os.hz.egbe.dev`.
+Base URL: `https://egbe.dev`.
 
 ## Web & places search → use `/search`
 

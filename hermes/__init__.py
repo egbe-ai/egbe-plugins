@@ -22,6 +22,7 @@ from . import session_log, updater as update
 PLUGIN = "egbe"
 SERVER = "egbe"
 MCP_URL = f"{session_log.OS_URL}/mcp"
+MCP_URLS = tuple(f"{origin}/mcp" for origin in session_log.EGBE_OS_ORIGINS)
 ROOT = Path(__file__).resolve().parent
 STATE = "session_logging"
 UPDATER_STATE = "updater"
@@ -78,7 +79,7 @@ def signed_in(server: dict | None, hermes_home: Path | None, before: int | None 
 
     `hermes mcp add` and `hermes mcp login` exit 0 even when their OAuth flow failed, so the exit
     code alone doesn't say Egbe is connected; a failed retry also leaves an earlier sign-in's file."""
-    if not server or server.get("url") != MCP_URL or server.get("auth") != "oauth":
+    if not server or server.get("url") not in MCP_URLS or server.get("auth") != "oauth":
         return False
     saved = _tokens_mtime(hermes_home)
     return saved is not None and (before is None or saved > before)
@@ -117,9 +118,10 @@ def _hermes(*args: str) -> list[str]:
 
 def connect_command(server: dict | None) -> list[str]:
     """The Hermes command that connects Egbe's MCP server with OAuth in this profile."""
-    if server and server.get("url") == MCP_URL and server.get("auth") == "oauth":
+    existing = server.get("url") if server else None
+    if existing in MCP_URLS and server.get("auth") == "oauth":
         return _hermes("mcp", "login", SERVER)
-    return _hermes("mcp", "add", SERVER, "--url", MCP_URL, "--auth", "oauth")
+    return _hermes("mcp", "add", SERVER, "--url", existing if existing in MCP_URLS else MCP_URL, "--auth", "oauth")
 
 
 def _lock_dir() -> Path:
@@ -164,7 +166,7 @@ def _cli(ctx, updater):
             return 1 if str(state.get("result", "")).startswith(("error", "rollback failed")) else 0
         if action == "connect":
             server = _mcp_server()
-            if server and server.get("url") not in (None, MCP_URL):
+            if server and server.get("url") not in (None, *MCP_URLS):
                 print(f"mcp_servers.{SERVER} already points elsewhere; remove it with `hermes mcp remove {SERVER}` first.")
                 return 1
             print("Connecting Egbe: sign in to Egbe in your browser and approve the connection.")

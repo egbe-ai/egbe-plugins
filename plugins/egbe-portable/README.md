@@ -28,7 +28,7 @@ If you don't have an Egbe account yet, signing in creates one. Manage or disconn
 ## What the plugin contains
 
 - **Skills** that teach your agent how to use each Egbe capability.
-- **The Egbe connector** (`https://os.hz.egbe.dev/mcp`), a remote MCP server that
+- **The Egbe connector** (`https://egbe.dev/mcp`), a remote MCP server that
   your agent calls to read your project and perform the work you ask for. It
   signs in through your Egbe account; the plugin holds no key.
 
@@ -45,7 +45,7 @@ stay in the plugin and update with it.
 
 Your agent sends the requests it makes on your behalf, such as a page to
 publish, an email to send or a search to run, to Egbe at
-`https://os.hz.egbe.dev` over the connector. Egbe acts only for the business you
+`https://egbe.dev` over the connector. Egbe acts only for the business you
 approved, within your wallet limits, and records these requests so you can
 review activity and spending in Egbe's dashboard. The authorized Egbe team can
 also read each connector call, with its inputs and results, to support you and
@@ -69,10 +69,10 @@ Files that exceed the plugin directory's size limits are listed in their
 skill; your agent downloads one from Egbe only when a step needs it and checks its
 SHA-256:
 
-- `egbe-os-design-landing-page/assets/lockfiles/accounts/package-lock.json` from https://os.hz.egbe.dev/skills/egbe-os-design-landing-page/resources/assets/lockfiles/accounts/package-lock.json
-- `egbe-os-design-landing-page/assets/lockfiles/auth-db/package-lock.json` from https://os.hz.egbe.dev/skills/egbe-os-design-landing-page/resources/assets/lockfiles/auth-db/package-lock.json
-- `egbe-os-design-landing-page/assets/scaffold/package-lock.json` from https://os.hz.egbe.dev/skills/egbe-os-design-landing-page/resources/assets/scaffold/package-lock.json
-- `egbe-os-product-routines/scripts/routine-claim.py` from https://os.hz.egbe.dev/skills/egbe-os-product-routines/resources/scripts/routine-claim.py
+- `egbe-os-design-landing-page/assets/lockfiles/accounts/package-lock.json` from https://egbe.dev/skills/egbe-os-design-landing-page/resources/assets/lockfiles/accounts/package-lock.json
+- `egbe-os-design-landing-page/assets/lockfiles/auth-db/package-lock.json` from https://egbe.dev/skills/egbe-os-design-landing-page/resources/assets/lockfiles/auth-db/package-lock.json
+- `egbe-os-design-landing-page/assets/scaffold/package-lock.json` from https://egbe.dev/skills/egbe-os-design-landing-page/resources/assets/scaffold/package-lock.json
+- `egbe-os-product-routines/scripts/routine-claim.py` from https://egbe.dev/skills/egbe-os-product-routines/resources/scripts/routine-claim.py
 
 ## Support
 

@@ -75,7 +75,7 @@ hermes egbe connect
 
 Hermes scans the plugin before installing it and asks you to confirm, since it
 isn't from Hermes's own catalog. `hermes egbe connect` adds Egbe's MCP server to
-the active Hermes profile (`hermes mcp add egbe --url https://os.hz.egbe.dev/mcp
+the active Hermes profile (`hermes mcp add egbe --url https://egbe.dev/mcp
 --auth oauth`) and opens Egbe's sign-in page: sign in to Egbe and approve the
 connection. Then start Hermes in your project folder and ask it to set up Egbe.
 The Hermes plugin updates itself from the releases published here
@@ -140,5 +140,5 @@ set up for Egbe and can be turned off.
 The contents are built and published automatically from Egbe's source, so pull
 requests here are not accepted and changes made here would be overwritten.
 For help, ask Claude to open an Egbe support ticket or see
-<https://os.hz.egbe.dev/plugins/egbe/support>. To report a security issue, see
+<https://egbe.dev/plugins/egbe/support>. To report a security issue, see
 [SECURITY.md](SECURITY.md).

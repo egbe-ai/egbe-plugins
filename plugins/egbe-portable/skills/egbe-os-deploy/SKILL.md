@@ -43,13 +43,13 @@ The connector's tools work even where this environment's shell cannot reach
 Egbe: their calls travel through this agent's connection, not through the
 shell's network. A step that runs in the shell, such as a bundled script, a `git
 push` to Egbe's Git endpoint or a deploy upload, needs the shell to reach the
-Egbe host (`os.hz.egbe.dev`). If a proxy or allowlist refuses that request
-before Egbe answers, for example HTTP 403 on CONNECT or curl status `000`, tell
-the founder: they allow that host in this agent's network settings or continue
-with an agent on their own computer. Code can also be published without the
-shell by committing through the connector (`egbe-os-git`, "Without a terminal").
-Until the shell step or that commit and its deploy succeed, do not report the
-work as published: a preview in this agent or on this computer is not an Egbe
+Egbe host (`egbe.dev`). If a proxy or allowlist refuses that request before Egbe
+answers, for example HTTP 403 on CONNECT or curl status `000`, tell the founder:
+they allow that host in this agent's network settings or continue with an agent
+on their own computer. Code can also be published without the shell by
+committing through the connector (`egbe-os-git`, "Without a terminal"). Until
+the shell step or that commit and its deploy succeed, do not report the work as
+published: a preview in this agent or on this computer is not an Egbe
 deployment.
 
 The harness can also refuse a step before Egbe answers: a denied file read or
@@ -212,7 +212,7 @@ public URL after deploy.
 
 Run each Egbe call as its own command. If the harness rejects a command before
 it runs, none of it ran: follow
-[harness-rejected commands](https://os.hz.egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
+[harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
 
 ## Publish without a terminal
 

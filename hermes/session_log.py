@@ -29,8 +29,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-OS_URL = "https://os.hz.egbe.dev"
-EGBE_OS_ORIGINS = {"https://os.hz.egbe.dev", "https://egbe.dev"}
+OS_URL = "https://egbe.dev"
+EGBE_OS_ORIGINS = {OS_URL, "https://os.hz.egbe.dev"}
 GATEWAY = "https://observe.hz.egbe.dev/telemetry"
 HARNESS = "hermes"
 TRACES_URL = f"{GATEWAY}/ingest/{HARNESS}/api/public/otel/v1/traces"

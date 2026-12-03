@@ -68,7 +68,7 @@ SECTION_HEADING = "Communities analysis"
 LEGACY_SECTION_HEADINGS = ("Community demand",)
 DISPLAY_NAME = "Communities Analysis"
 
-DEFAULT_OS_URL = "https://os.hz.egbe.dev"
+DEFAULT_OS_URL = "https://egbe.dev"
 HN_API_URL = "https://hn.algolia.com/api/v1"
 RUNTIME_REL = Path(_artifact_path("egbe-docs/research/market/work")) / SECTION_ID
 EVIDENCE_REL = Path(_artifact_path("egbe-docs/research/market/evidence/community-demand.json"))

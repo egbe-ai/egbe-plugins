@@ -64,7 +64,7 @@ SECTION_ID = "channel_footprint"
 SECTION_HEADING = "Channel footprint"
 DISPLAY_NAME = "Channel Footprint"
 
-DEFAULT_OS_URL = "https://os.hz.egbe.dev"
+DEFAULT_OS_URL = "https://egbe.dev"
 RUNTIME_REL = Path(_artifact_path("egbe-docs/research/market/work")) / SECTION_ID
 EVIDENCE_REL = Path(_artifact_path("egbe-docs/research/market/evidence/channel-footprint.json"))
 REPORT_REL = Path(_artifact_path("egbe-docs/research/market/full-report.md"))

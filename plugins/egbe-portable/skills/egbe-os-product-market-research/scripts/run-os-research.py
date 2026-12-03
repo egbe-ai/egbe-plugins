@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 
-DEFAULT_OS_URL = "https://os.hz.egbe.dev"
+DEFAULT_OS_URL = "https://egbe.dev"
 TERMINAL_FAILURES = {"failed", "cancelled", "canceled", "error"}
 
 

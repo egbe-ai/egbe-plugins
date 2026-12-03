@@ -60,7 +60,7 @@ SECTION_ID = "review_mining"
 SECTION_HEADING = "Competitor reviews"
 DISPLAY_NAME = "Competitor Reviews"
 
-DEFAULT_OS_URL = "https://os.hz.egbe.dev"
+DEFAULT_OS_URL = "https://egbe.dev"
 RUNTIME_REL = Path(_artifact_path("egbe-docs/research/market/work")) / SECTION_ID
 EVIDENCE_REL = Path(_artifact_path("egbe-docs/research/market/evidence/review-mining.json"))
 REPORT_REL = Path(_artifact_path("egbe-docs/research/market/full-report.md"))

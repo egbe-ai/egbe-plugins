@@ -12,10 +12,10 @@ hermes egbe connect
 ```
 
 The first command installs this folder of the `egbe-ai/egbe-plugins` repository.
-The second adds Egbe's MCP server (`https://os.hz.egbe.dev/mcp`) to the active
+The second adds Egbe's MCP server (`https://egbe.dev/mcp`) to the active
 Hermes profile and opens Egbe's sign-in page: sign in to Egbe and approve the
 connection. It is the same as
-`hermes mcp add egbe --url https://os.hz.egbe.dev/mcp --auth oauth`. Then start
+`hermes mcp add egbe --url https://egbe.dev/mcp --auth oauth`. Then start
 Hermes in your project folder and ask it to set up Egbe.
 
 ## What it contains
@@ -47,10 +47,10 @@ Files that exceed the plugin directory's size limits are listed in their
 skill; Hermes downloads one from Egbe only when a step needs it and checks its
 SHA-256:
 
-- `egbe-os-design-landing-page/assets/lockfiles/accounts/package-lock.json` from https://os.hz.egbe.dev/skills/egbe-os-design-landing-page/resources/assets/lockfiles/accounts/package-lock.json
-- `egbe-os-design-landing-page/assets/lockfiles/auth-db/package-lock.json` from https://os.hz.egbe.dev/skills/egbe-os-design-landing-page/resources/assets/lockfiles/auth-db/package-lock.json
-- `egbe-os-design-landing-page/assets/scaffold/package-lock.json` from https://os.hz.egbe.dev/skills/egbe-os-design-landing-page/resources/assets/scaffold/package-lock.json
-- `egbe-os-product-routines/scripts/routine-claim.py` from https://os.hz.egbe.dev/skills/egbe-os-product-routines/resources/scripts/routine-claim.py
+- `egbe-os-design-landing-page/assets/lockfiles/accounts/package-lock.json` from https://egbe.dev/skills/egbe-os-design-landing-page/resources/assets/lockfiles/accounts/package-lock.json
+- `egbe-os-design-landing-page/assets/lockfiles/auth-db/package-lock.json` from https://egbe.dev/skills/egbe-os-design-landing-page/resources/assets/lockfiles/auth-db/package-lock.json
+- `egbe-os-design-landing-page/assets/scaffold/package-lock.json` from https://egbe.dev/skills/egbe-os-design-landing-page/resources/assets/scaffold/package-lock.json
+- `egbe-os-product-routines/scripts/routine-claim.py` from https://egbe.dev/skills/egbe-os-product-routines/resources/scripts/routine-claim.py
 
 ## Session logging
 
@@ -74,4 +74,4 @@ recorded twice.
 ## Support
 
 Ask Hermes to open an Egbe support ticket, write to <support@egbe.ai>, or see
-<https://os.hz.egbe.dev/plugins/egbe/support>.
+<https://egbe.dev/plugins/egbe/support>.

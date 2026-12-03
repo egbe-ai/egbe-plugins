@@ -2,7 +2,7 @@
   "id": "egbe",
   "name": "Egbe",
   "description": "Give OpenClaw your Egbe business stack: hosting, databases, email, analytics, payments, ads, research, search and more for the business you build with Egbe.",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "categories": [
     "integrations"
   ],
@@ -30,7 +30,7 @@
   ],
   "mcpServers": {
     "egbe": {
-      "url": "https://os.hz.egbe.dev/mcp",
+      "url": "https://egbe.dev/mcp",
       "transport": "streamable-http",
       "auth": "oauth"
     }
