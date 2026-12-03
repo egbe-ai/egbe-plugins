@@ -15,12 +15,14 @@ next decision. Milestones:
 - market or customer research delivered, including interviews the founder ran;
 - the first signups, replies or sales.
 
-Read "Offer a Business Loop" in the `egbe-os-product-routines` skill this
-project uses, `references/run-preset.md` (a copy installed in the project wins
-over a plugin copy; without either, read it through the Egbe connector), and
-follow it, including when it says not to offer. Offer the loop even when a
-one-off step comes first: that step can be its first cycle. Save an offered
-loop, or start or schedule any loop, only after the founder agrees.
+Read "Offer a Business Loop" in the project's `egbe-os-product-routines` skill
+(`references/run-preset.md`) when this turn establishes a listed milestone or
+when you finish the project's initial setup through `egbe-os-quickstart`.
+Prefer the project copy, then the plugin copy, then the Egbe connector. Follow
+the offer rules, including when to skip it. Even when a one-off step comes first,
+it can be the loop's first cycle. Save, start or schedule a loop only after the
+founder agrees. A bounded change to an already-live product follows ordinary
+delivery outside of setup when it reaches no new milestone.
 
 ## Choose how to help with Egbe
 
@@ -87,6 +89,12 @@ together](#keep-project-work-together); catalog delivery is how a missing copy
 is added. If a playbook the work needs is still absent or its read is denied,
 report the path and leave decisions that depend on it pending; do not read one
 from other folders, a skill bundle or memory in place of the project copy.
+
+For an agreed change to an existing product, recover the scope and prior work,
+read only the parts of the project method that guide this change, and proceed
+once its dependencies are satisfied. If the catalog reports an unreviewed
+source release and the current project method is usable, keep the review pending
+and continue the accepted change. Reuse completed startup checks as you work.
 
 Before editing a method, follow `egbe-os-playbook` → `references/changes.md`
 to capture and quietly record accepted changes in Egbe.

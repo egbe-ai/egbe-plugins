@@ -46,10 +46,10 @@ If you don't have an Egbe account yet, signing in creates one. Manage or disconn
 
 - **A session-logging hook** (`hooks/session-log.sh`), which records your
   sessions in project folders set up for Egbe (see below).
-- **A Business Loop reminder** (in `hooks/hooks.json`). After Claude publishes an
-  app, creates a payment link, launches an ad campaign or activates an email
-  campaign through Egbe, it reminds Claude to check once whether a recurring
-  Business Loop, such as a weekly report, would help, and to suggest it to you.
+- **A Business Loop reminder** (in `hooks/hooks.json`). After verifying an app's
+  first live release, a payment link, an ad campaign launch or an email campaign
+  activation through Egbe, Claude checks whether a recurring Business Loop,
+  such as a weekly report, would help and suggests it if it fits.
   Claude saves or starts a loop only if you agree, and doesn't suggest one again
   after you decline or ask for no suggestions. The reminder sends nothing
   anywhere.

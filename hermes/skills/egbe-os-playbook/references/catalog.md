@@ -71,10 +71,11 @@ preserve current methods and retry the reported problem as the
 [catalog update](https://os.hz.egbe.dev/skills/egbe-os-quickstart/resources/references/skill-updates.md) describes; do not
 mark an unavailable release reviewed. Existing usable methods can still guide
 independent work.
-An unreviewed source does not invalidate the current project method or an agreed
-plan. Continue that work when source review would interrupt it, leaving the marker
-unchanged until consideration is complete. When review is not required, use the
-current project method without another source review.
+If the current project method is usable, continue agreed work with that method.
+Leave the review marker unchanged and review fresh source when the founder asks
+or when a decision requires considering a new or changed method. If the work
+needs a missing or unusable method, resolve delivery before making that dependent
+decision.
 
 ### Consider the current method as a whole
 
