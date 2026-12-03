@@ -130,6 +130,13 @@ observation remains possible; record who handles observation and replies.
 Installing a scheduler is not part of every operation, and four jobs are not
 universally required.
 
+Recurring campaign oversight, such as a weekly review of replies and results
+that decides the next step, is a Business Loop: read **egbe-os-product-routines**
+→ `references/run-preset.md`, "Offer a Business Loop", before offering or
+agreeing it. Saving a loop records that method in the Dashboard and runs no
+jobs; the workers below only execute observation and reply collection on a
+schedule, and need their own agreement.
+
 ```bash
 node "$SKILL_DIR/scripts/install-crons.js" --check-scheduler --scheduler openclaw
 node "$SKILL_DIR/scripts/install-crons.js" --run-dir "$RUN_DIR" --scheduler openclaw \

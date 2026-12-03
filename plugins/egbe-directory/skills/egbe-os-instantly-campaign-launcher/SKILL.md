@@ -1,7 +1,7 @@
 ---
 name: egbe-os-instantly-campaign-launcher
 description: Prepare, explicitly activate, observe and recover project-owned Instantly email campaigns and reply queues; inspect assigned sender state.
-version: 1.3.5
+version: 1.3.6
 user-invocable: true
 metadata:
   egbe-when: "Use for Instantly campaign preparation, activation, replies, observation or recovery."
@@ -130,6 +130,11 @@ incomplete actions before reporting success. Preserve contacts/messages/state
 in the access-controlled project repository, credentials outside Git, and one
 active executor when transferring work. Keep the current plan and decisions in
 the existing project context, without a second preflight/log/lessons package.
+
+A confirmed activation, or the first observation of a live campaign, is a
+milestone: before writing the reply that reports it, read
+**egbe-os-product-routines** → `references/run-preset.md`, "Offer a Business
+Loop", and end that reply as it says.
 
 ## Scripts and templates from Egbe
 
