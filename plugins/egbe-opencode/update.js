@@ -33,6 +33,7 @@ import { spawn } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import { gunzipSync } from "node:zlib";
 import { readState, stateDir, writeState } from "./state.js";
 
@@ -78,7 +79,8 @@ export function compareVersions(a, b) {
   return 0;
 }
 
-const sameCapabilities = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+// npm's version metadata can reorder object keys relative to the installed package.
+const sameCapabilities = (a, b) => isDeepStrictEqual(a ?? null, b ?? null);
 
 /** How this copy was installed: OpenCode 1.x's npm cache, a folder, or a pinned spec.
  * OpenCode 1.x keeps a package at `<cache>/packages/<spec>/node_modules/<name>`. */

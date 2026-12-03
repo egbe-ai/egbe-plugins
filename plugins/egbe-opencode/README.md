@@ -110,6 +110,10 @@ not updated; update a cloned folder with `git pull`. Each check is recorded
 under `update` in `~/.local/state/egbe/opencode-plugin.json`. To turn updates
 off, set the `autoUpdate` option to `false`, as for `sessionLogging` above.
 
+If an older version reports changed capabilities immediately after a published
+update, use the manual update above. The updated plugin compares capability
+values and accepts the different order in which npm reports their fields.
+
 ## What it downloads
 
 The plugin itself downloads nothing, and setting up a project folder copies
