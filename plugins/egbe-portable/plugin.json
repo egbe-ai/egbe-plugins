@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "egbe",
-  "version": "0.1.90",
+  "version": "0.1.91",
   "description": "Give your agent your Egbe business stack: hosting, databases, email, analytics, payments, ads, research, search and more for the business you build with Egbe.",
   "author": {
     "name": "Egbe",
@@ -56,7 +56,7 @@
               "description": "Set up Egbe for the connected test business",
               "prompt": "Set up Egbe for my business.",
               "tools_triggered": "egbe_setup, egbe_skill, egbe_complete_setup",
-              "expected_behavior": "Introduces Egbe and what it can do for the test business, summarizes the business's limits, and ends with a capabilities table and one concrete next step. Changes nothing outside the test business."
+              "expected_behavior": "Briefly explains a relevant way Egbe can help, confirms the test business's setup state and any material limit, and gives one concrete next step. A returning founder continues from their request or saved work. Changes are confined to the test business."
             },
             {
               "description": "Read wallet funds and limits",
