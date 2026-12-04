@@ -1,14 +1,14 @@
 {
-  "version": "0.1.96",
-  "commit": "bc9b9f055fdac731a0cfda3e36112ecd6900a1fb",
+  "version": "0.1.97",
+  "commit": "7983752573ac70cf775e260947a3488a411105cf",
   "files": {
     "LICENSE": "31466a3cfd5e56e90893ddf905dda35fa9720d595aab1e3c9283ec9ab712ca1c",
     "README.md": "0d67abdf5fed80f991c0230d1589737d094678624a0c9a8eb97b44bbccfb5060",
     "__init__.py": "acc5a8cfac9f5fe8b75e6fefd23ce4c71d63a603e29dfafd4ae7c95d61a7cc5d",
     "after-install.md": "b0a874ae49d569867bd1ae8bb85bc526c7b204f1ce7ee82add14dce8382c6a23",
-    "plugin.yaml": "326c79c8b020f56c23f0ecb41a4dc442f1902089e9cdb9b92cfe34d75802d04f",
+    "plugin.yaml": "689ce2a9277dc49ede1e7948d5e8734d8a5c4e602a22f4a5f5003aae914cf0e7",
     "session_log.py": "b306cad822db5a263d1cffb326745fc377d680d2bb08d47433657a34d0dd02f9",
-    "skills/.egbe-catalog/manifest.json": "752d9f05a8957902bbc1cbd1f69789f0ba82d11655f4ed53da8516ecdd11ba3c",
+    "skills/.egbe-catalog/manifest.json": "b866e0828d474b90d4fb25bb2a8afab2b659e1987c576d2a3d7d9b0e855c3044",
     "skills/egbe/SKILL.md": "2dca444481e1b4edc5e1770a2129c841988d8c8a80eb02feb4d48929c5a11529",
     "skills/egbe-os-analytics/SKILL.md": "0b3fa9202bfa396992a4990d08d35559d0b70f916247a3cae781ca5e84ca4315",
     "skills/egbe-os-analytics/canonical-events.v1.json": "d2590afd0238147127fa9c34787a954d693a847176e5334f18aa48db2d58cab5",
