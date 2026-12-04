@@ -97,6 +97,10 @@ hooks.
 - **Verify** after the next completed turn, as Verify below describes. The
   hook also lists each run's result, never a secret, in `last-run` in the
   plugin's data folder (`~/.claude/plugins/data/egbe-egbe/` in Claude Code).
+  When the project's settings or the gateway stop it, the hook says so at the
+  start of the next turn, with the fix, for example a `.env.local` whose
+  `chmod 600` never ran: apply that fix, and tell the founder only what you
+  cannot fix.
 - **Scheduled and other runs.** The hook also logs runs on this computer outside
   the project folder: a Git worktree of the project (a desktop scheduled task
   or `claude --worktree`) uses the main folder's `.env.local`, and another copy

@@ -98,7 +98,10 @@ scheduled tasks don't run the plugin from your computer, so they aren't
 recorded this way. To stop, ask Claude to turn session logging off, or set
 `EGBE_SESSION_LOGGING=off` in the project folder's Git-ignored `.env.local`;
 this also stops its worktrees and copies. Each run's result is listed in
-`last-run` in the plugin's data folder.
+`last-run` in the plugin's data folder. When logging is on but the folder's
+settings stop it, for example a `.env.local` that other users of the computer
+can read, the hook tells Claude why at your next message, once per session, so
+Claude can fix it; this note sends nothing anywhere.
 
 ## What it downloads
 

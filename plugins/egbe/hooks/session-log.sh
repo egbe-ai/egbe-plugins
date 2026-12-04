@@ -1,5 +1,5 @@
 #!/bin/sh
-# Egbe session logging for Claude Code and Cowork, run at Stop and SessionEnd.
+# Egbe session logging for Claude Code and Cowork, run at Stop, SessionEnd and UserPromptSubmit.
 #
 # On by default in every project folder set up for Egbe: installing the plugin
 # is the founder's agreement, which its README and Egbe's setup disclose. It
@@ -15,18 +15,56 @@
 # blocks or fails the session: work runs in the background, with short
 # timeouts, and any error leaves the rest for the next turn. In a project set up
 # for Egbe, each run adds its result, never a secret, to last-run in the
-# plugin's data folder.
+# plugin's data folder. At UserPromptSubmit it sends nothing: when logging is
+# meant to be on here but the project's settings or the gateway stop it, it tells
+# the agent why and how to fix it, once per session, instead of failing silently.
 
 umask 077
 project=${CLAUDE_PROJECT_DIR:-$PWD}
 data="${CLAUDE_PLUGIN_DATA:-$HOME/.claude/plugins/data/egbe}"
 home=$project
 
+payload=$(cat)
+field() {
+  printf '%s' "$payload" | sed -n "s/.*\"$1\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*/\1/p" | head -n 1
+}
+event=$(field hook_event_name)
+session=$(field session_id)
+case $event in Stop | SessionEnd | UserPromptSubmit) ;; *) exit 0 ;; esac
+printf '%s\n' "$session" | grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' || exit 0
+
+egbe_folder() {
+  [ -f "$home/egbe-docs/telemetry/setup.json" ] || [ -f "$home/.env.local" ]
+}
+
 note() {
-  [ -f "$home/egbe-docs/telemetry/setup.json" ] || [ -f "$home/.env.local" ] || return 0
+  [ "$event" != UserPromptSubmit ] && egbe_folder || return 0
   mkdir -p "$data" 2>/dev/null || return 0
   printf '%s %s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$project" "$1" >>"$data/last-run" 2>/dev/null
   tail -n 50 "$data/last-run" >"$data/last-run.tmp" 2>/dev/null && mv "$data/last-run.tmp" "$data/last-run"
+}
+
+# At UserPromptSubmit, tells the agent once per session why logging that should
+# be on records nothing here, and how to fix it. Never a path or a secret.
+notice() {
+  [ "$event" = UserPromptSubmit ] || return 0
+  # Only where Egbe set the folder up: any other project may have a .env.local.
+  [ -f "$home/egbe-docs/telemetry/setup.json" ] || [ -f "$home/EGBE.md" ] ||
+    grep -Eqs '^[[:space:]]*(export[[:space:]]+)?(OS_API_KEY|EGBE_[A-Z_]+)=' "$env_file" || return 0
+  told="$data/notices/$session"
+  grep -Fqx "$1" "$told" 2>/dev/null && return 0
+  mkdir -p "$data/notices" 2>/dev/null && printf '%s\n' "$1" >>"$told" || return 0
+  find "$data/notices" -type f -mtime +2 -exec rm -f {} + 2>/dev/null
+  printf '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"%s"}}\n' \
+    "Egbe session logging records nothing in this project folder: $1. $2 With the Egbe plugin, logging is on by default unless the founder declined it, so fixing its settings needs no new consent and changes nothing else. If you cannot fix it, tell the founder once, briefly, after the main content of your reply; if they would rather not be logged, turn it off as the egbe-os-telemetry skill describes. This note comes once per session."
+}
+
+# Ends the run without sending: noted in last-run, and for a problem that has a
+# fix, told to the agent at the next prompt.
+skip() {
+  note "skipped: $1"
+  [ -z "$2" ] || notice "$1" "$2"
+  exit 0
 }
 
 project_of() {
@@ -61,18 +99,13 @@ if [ ! -f "$env_file" ]; then
   else
     # The project's folder moved, lost its settings or names another project.
     [ -n "$link" ] && rm -f "$link"
-    note "skipped: no .env.local here, in a main folder or in the project's folder"
-    exit 0
+    skip "no .env.local here, in a main folder or in the project's folder"
   fi
 fi
 saved="$home/egbe-docs/telemetry/setup.json"
-# Only the project's private settings count: setup writes .env.local with mode
-# 600, while a copy that came with a cloned repository is readable by others.
-case $(ls -ln "$env_file" | cut -c5-10) in ------) ;; *) note "skipped: settings readable by others"; exit 0 ;; esac
 
 off() {
-  note "skipped: $1"
-  exit 0
+  skip "$1"
 }
 
 setting() {
@@ -113,7 +146,22 @@ case $choice in
     ;;
   *) off "EGBE_SESSION_LOGGING=$choice" ;;
 esac
-command -v curl >/dev/null 2>&1 || { note "skipped: curl not found"; exit 0; }
+# Only the project's private settings count: setup writes .env.local with mode
+# 600, while a copy that came with a cloned repository is readable by others.
+# Windows doesn't show who may read a file, so there a copy tracked by Git is
+# the one that came with the repository.
+case $(uname -s 2>/dev/null) in
+  MINGW* | MSYS* | CYGWIN*)
+    (cd "${env_file%/*}" && git ls-files --error-unmatch .env.local) >/dev/null 2>&1 &&
+      skip "its .env.local is tracked by Git" "A .env.local committed to the repository is not this computer's own settings: keep it out of Git (git rm --cached .env.local, and list it in .gitignore)." ;;
+  *)
+    case $(ls -ln "$env_file" | cut -c5-10) in
+      ------) ;;
+      *) skip "settings readable by others" "Its .env.local must be private: run chmod 600 .env.local at the project root as its own command." ;;
+    esac ;;
+esac
+command -v curl >/dev/null 2>&1 || skip "curl not found" "The hook needs curl on this computer."
+fix="Save the OS_URL and OS_API_KEY that egbe_local_setup returns for this business in .env.local at the project root, keeping its other entries."
 os_url=$(setting OS_URL)
 os_url=${os_url%/}
 os_key=$(setting OS_API_KEY)
@@ -130,30 +178,31 @@ esac
 # Sessions go only to Egbe's telemetry gateway, or a loopback gateway in tests.
 case $base in
   https://observe.hz.egbe.dev/* | http://127.0.0.1:[0-9]* | http://localhost:[0-9]*) base=${base%/} ;;
-  *) note "skipped: no Egbe telemetry gateway in the settings"; exit 0 ;;
+  *) skip "no Egbe telemetry gateway in the settings" "$fix" ;;
 esac
-case $base$os_url in *[!A-Za-z0-9:/._-]*) note "skipped: unexpected characters in a URL"; exit 0 ;; esac
-case $secret in '' | *[!A-Za-z0-9_-]*) note "skipped: no usable Egbe key"; exit 0 ;; esac
+case $base$os_url in *[!A-Za-z0-9:/._-]*) skip "unexpected characters in a URL" "$fix" ;; esac
+case $secret in '' | *[!A-Za-z0-9_-]*) skip "no usable Egbe key" "$fix" ;; esac
 # Without a saved public key, the project's own is found once with its Egbe key.
 if [ -z "$public" ]; then
-  [ -n "$os_url" ] && [ "$secret" = "$os_key" ] || { note "skipped: no public key and no Egbe key to find it"; exit 0; }
+  [ -n "$os_url" ] && [ "$secret" = "$os_key" ] || skip "no public key and no Egbe key to find it" "$fix"
 else
   case $public in
-    pk-lf-*[!A-Za-z0-9-]* | pk-lf-) note "skipped: unusable public key"; exit 0 ;;
+    pk-lf-*[!A-Za-z0-9-]* | pk-lf-) skip "unusable public key" "Remove EGBE_TELEMETRY_PUBLIC_KEY from .env.local: the hook finds the project's own." ;;
     pk-lf-*) ;;
-    *) note "skipped: unusable public key"; exit 0 ;;
+    *) skip "unusable public key" "Remove EGBE_TELEMETRY_PUBLIC_KEY from .env.local: the hook finds the project's own." ;;
   esac
 fi
 
-payload=$(cat)
-field() {
-  printf '%s' "$payload" | sed -n "s/.*\"$1\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*/\1/p" | head -n 1
-}
-event=$(field hook_event_name)
-session=$(field session_id)
+if [ "$event" = UserPromptSubmit ]; then
+  # The settings work; a key the gateway refused at the end of an earlier turn
+  # stays refused until someone changes it.
+  case $(grep -F " $project " "$data/last-run" 2>/dev/null | tail -n 1) in
+    *": upload refused (HTTP 401)" | *": upload failed (HTTP 403)")
+      notice "Egbe's telemetry gateway refused the project's key" "Check that OS_API_KEY in .env.local is this business's current key, for example with GET /me/limits; a revoked workspace key is replaced by calling egbe_local_setup again." ;;
+  esac
+  exit 0
+fi
 transcript=$(field transcript_path)
-case $event in Stop | SessionEnd) ;; *) exit 0 ;; esac
-printf '%s\n' "$session" | grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' || exit 0
 [ -f "$transcript" ] || exit 0
 
 state="$data/sessions/$session"
