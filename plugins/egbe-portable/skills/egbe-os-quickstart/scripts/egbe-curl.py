@@ -229,7 +229,6 @@ CERTIFICATE_EXITS = {35: "TLS handshake failed", 51: "server certificate rejecte
 UNREACHED_EXITS = {5: "proxy name not resolved", 6: "host name not resolved", 7: "could not connect"}
 # These can also stop after Egbe received the request.
 INTERRUPTED_EXITS = {28: "timed out", 56: "connection or proxy tunnel failed"}
-NETWORK_EXITS = UNREACHED_EXITS | INTERRUPTED_EXITS
 # Shell conventions when curl itself cannot run: 126 refused to start (EPERM/EACCES), 127 not found.
 LAUNCH_REFUSED, LAUNCH_MISSING = 126, 127
 ENVIRONMENT_GUIDE = "See the Egbe quickstart's references/environment.md."
