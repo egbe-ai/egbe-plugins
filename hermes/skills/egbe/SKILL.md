@@ -57,6 +57,18 @@ quoting the error, and that they can connect with the connection instructions
 on their business's **Connect** page in Egbe (<https://dashboard.egbe.ai>)
 instead, or ask for help at <support@egbe.ai>.
 
+## Draft a directory-scoped artifact
+
+When a text deliverable has a fixed output directory, choose its exact file
+in the parent session before drafting. Call `egbe_draft_text` with the writing
+instruction and only reference text authorized for that task. Review the
+returned draft and use Hermes's native file tool to save it to the chosen file.
+If the drafting tool is unavailable, draft and save in the parent. Report a
+successful save from the write receipt, or report the tool's denial and keep
+the draft in the parent until the authorized destination is available. A
+worker that needs direct file or shell access requires an
+independent runtime with the assigned directory boundary enforced.
+
 ## Session logging
 
 The Egbe plugin records this agent's sessions in a project folder set up for

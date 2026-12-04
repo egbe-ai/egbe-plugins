@@ -52,6 +52,20 @@ SHA-256:
 - `egbe-os-design-landing-page/assets/scaffold/package-lock.json` from https://egbe.dev/skills/egbe-os-design-landing-page/resources/assets/scaffold/package-lock.json
 - `egbe-os-product-routines/scripts/routine-claim.py` from https://egbe.dev/skills/egbe-os-product-routines/resources/scripts/routine-claim.py
 
+## Drafting files within an assigned directory
+
+Choose the authorized output file in the parent session. Call `egbe_draft_text`
+with a short instruction and any approved reference text. The tool uses the
+session’s model for a single call without file or terminal tools. Review the
+returned text, then save it to the chosen file with Hermes’s native file tool.
+Report the native tool’s denial if a write is blocked, and use its confirmation
+to report a successful save.
+
+Use a separately isolated runtime when the worker itself needs file or shell
+access inside a strict directory boundary. The native `delegate_task` worker
+normally inherits the parent’s tools and keeps the session’s filesystem access
+when given a separate terminal session or worktree.
+
 ## Session logging
 
 **Session logging is on by default.** Egbe records Hermes's sessions in project folders set up for Egbe (a private

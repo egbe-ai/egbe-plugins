@@ -17,7 +17,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import session_log, updater as update
+from . import draft, session_log, updater as update
 
 PLUGIN = "egbe"
 SERVER = "egbe"
@@ -220,6 +220,8 @@ def register(ctx):
     ctx.register_tool(name="egbe_status", toolset=PLUGIN, schema=STATUS_SCHEMA,
                       handler=lambda args, **kwargs: json.dumps(status(ctx)),
                       description=STATUS_SCHEMA["description"])
+    ctx.register_tool(name="egbe_draft_text", toolset=PLUGIN, schema=draft.SCHEMA,
+                      handler=lambda args, **kwargs: json.dumps(draft.draft_text(ctx, args)))
     updater = make_updater(ctx)
     ctx.register_hook("on_session_start", updater.maybe_check)
     setup, handler = _cli(ctx, updater)

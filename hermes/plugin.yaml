@@ -1,11 +1,12 @@
 name: egbe
-version: 0.1.103
+version: 0.1.104
 description: "Give Hermes your Egbe business stack: hosting, databases, email, analytics, payments, ads, research, search and more for the business you build with Egbe."
 author: Egbe
 homepage: https://github.com/egbe-ai/egbe-plugins
 tags: [egbe, business, mcp]
 provides_tools:
   - egbe_status
+  - egbe_draft_text
 provides_hooks:
   - on_session_start
   - pre_llm_call

@@ -278,6 +278,11 @@ Decision authority is not execution permission. Delegation alone does not
 authorize new spending, outreach, publication, access or recurring work.
 Action-specific consent and artifact approvals still apply.
 
+In Hermes, keep a directory-scoped artifact write in the parent session unless
+the worker has a filesystem boundary for the assigned directory. Follow
+“Delegated artifacts” in Quickstart’s Hermes reference for drafting, saving and
+reporting the write result.
+
 ## Resume unfinished work
 
 When a dependency blocks completion, identify what you can usefully do or prepare
