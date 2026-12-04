@@ -147,8 +147,9 @@ credit the entire payment total to one channel. The summary describes returned
 paid transactions before customer/test exclusions, not distinct buyers or a
 complete historical total. Inspect its `status`, unresolved/conflicting record
 counts and inherited limitations; `unavailable` is not a zero.
-When paid records are present, `data.next_step` points to the Business Loop
-offer for first live sales; it is not report content.
+When paid records are present and the business has no saved loop,
+`data.next_step` points to the Business Loop offer for first live sales; it is
+not report content.
 
 Briefly state the source, reporting period, excluded test counts and evidence,
 and any unresolved activity or coverage gaps. Filter the report, not the source

@@ -219,7 +219,8 @@ first paid sales, a milestone, the reply's next step is the offer from
 Loop": read that section before writing the reply. `GET /payments/evidence`
 carries a `next_step` for live paid sales. `GET /payments/metrics` carries it for
 any paid record, because its rows have no mode: confirm live mode in evidence
-before treating a sale as the milestone.
+before treating a sale as the milestone. Neither carries it once the business has
+a saved loop.
 
 This GET automatically retries only failures to establish the gateway connection:
 at most four attempts with 0.5/1/2-second backoff, within one 55-second budget.
