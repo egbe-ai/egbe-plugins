@@ -115,7 +115,10 @@ bounds. Each result's `data` is the provider body.
   reaches `data.pagination.total_pages` (missing pagination does not mean one
   page) or you have the requested number. Deduplicate by person `id` across
   pages; a page that adds no new `id` is a repeated page, an incomplete result
-  rather than the end.
+  rather than the end. A 504 means Apollo or the gateway timed out: follow its
+  message, retrying once after the pause with a smaller `per_page` or narrower
+  filters. If that also times out, stop and tell the founder Apollo search is
+  unavailable right now; do not repeat the same search.
 - **Enrich** (`POST /outreach/apollo/people/bulk_match`, consumes enrichment
   quota and can cost money): `{"details": [...]}` with at most 10 people, each
   with `id`, or `linkedin_url`, or `first_name` and `last_name` with `domain` or
