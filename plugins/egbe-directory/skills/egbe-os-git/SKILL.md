@@ -107,8 +107,8 @@ Within the founder's existing publishing/deployment authorization:
 ```bash
 # The helper loads OS_URL and OS_API_KEY from the project's .env.local (quickstart).
 # List first; create only if the intended repository is absent.
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/git/repos" -fsS
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/git/repos" -fsS -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/git/repos" -fsS
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/git/repos" -fsS -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"name":"my-app","private":true}' \
   | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["os_http_url"])'
@@ -129,7 +129,7 @@ git var GIT_COMMITTER_IDENT
 # The helper runs Git with the saved key and this agent's connection identity,
 # scoped to this remote; neither reaches argv, Git config or output.
 REMOTE="<os_http_url>"
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-git "$REMOTE" push -u egbe HEAD
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-git "$REMOTE" push -u egbe HEAD
 git rev-parse HEAD
 ```
 
@@ -160,9 +160,9 @@ Run every authenticated Git call through the same helper from the workspace root
 
 ```bash
 REMOTE="<os_http_url>"
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-git "$REMOTE" clone "$REMOTE"
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-git "$REMOTE" clone "$REMOTE"
 # Fetch where the egbe remote matches REMOTE; for a clone elsewhere, put -C <clone> before fetch:
-# OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-git "$REMOTE" fetch egbe
+# OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-git "$REMOTE" fetch egbe
 ```
 
 This requires Git with `--config-env` support (2.31+). Git smart HTTP uses raw

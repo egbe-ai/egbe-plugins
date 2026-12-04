@@ -83,7 +83,7 @@ Wallet operations are `GET /wallet/balance`, `GET /wallet/policy` and
 ## Check balance
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/wallet/balance" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/wallet/balance" -s
 ```
 
 Response `data.wallet`:
@@ -97,7 +97,7 @@ Before budgeting continued operation or making customer commitments, read the
 balance and this project's existing policy:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/wallet/policy" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/wallet/policy" -s
 ```
 
 `data.policy` is a read-only snapshot. It does not debit the Wallet, advance a
@@ -196,7 +196,7 @@ to skip authorized preparation.
 ## Top up
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/wallet/topup" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/wallet/topup" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"amount_cents":1000}'
 ```

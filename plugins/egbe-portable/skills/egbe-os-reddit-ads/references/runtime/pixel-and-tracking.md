@@ -10,8 +10,8 @@ events are channel-side mappings used for ad-network optimization.
 Read when configuring product-event tracking:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/analytics/skill" -s
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/analytics/events" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/analytics/skill" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/analytics/events" -s
 ```
 
 Do not create new product event names for Reddit. Use canonical events such as

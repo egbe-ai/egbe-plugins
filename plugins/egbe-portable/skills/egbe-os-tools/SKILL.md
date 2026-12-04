@@ -92,7 +92,7 @@ Search has its own capability with one unified result shape. See `GET /search/sk
 ## Generate an image
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/tools/images/generations" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/tools/images/generations" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"prompt":"a minimalist logo of a fox","size":"1024x1024"}'
 ```
@@ -103,7 +103,7 @@ Talking-head and other long-running video generation goes through the low-level
 tools endpoint:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/tools/videos/generations" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/tools/videos/generations" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"prompt":"A founder speaks directly to camera about how the product saved hours each week.","duration_seconds":10,"aspect_ratio":"9:16","generate_audio":true}'
 ```
@@ -111,13 +111,13 @@ OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart
 Poll status:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/tools/videos/generations/<request_id>?model=fal-ai/kling-video/v2.6/pro/text-to-video" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/tools/videos/generations/<request_id>?model=fal-ai/kling-video/v2.6/pro/text-to-video" -s
 ```
 
 Upload a completed generated talking-head video into Meta and get `video_id`:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/tools/videos/generations/<request_id>/meta-upload" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/tools/videos/generations/<request_id>/meta-upload" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"model":"fal-ai/kling-video/v2.6/pro/text-to-video","filename":"03-talking-head.mp4"}'
 ```
@@ -125,7 +125,7 @@ OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart
 ## Scrape the web (Apify)
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/tools/apify/run-sync" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/tools/apify/run-sync" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"actorId":"apify/web-scraper","input":{"startUrls":[{"url":"https://example.com"}]}}'
 ```
@@ -139,7 +139,7 @@ optionally `timeoutSecs` and `maxTotalChargeUsd`. The run limits described in
 Use this for read-only competitor ad research:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/tools/meta-ad-library/search" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/tools/meta-ad-library/search" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"query":"language learning","countries":["ALL"],"activeStatus":"ALL","adType":"ALL","searchType":"KEYWORD_UNORDERED","limit":50,"sortBy":"none"}'
 ```
@@ -155,7 +155,7 @@ keywords it buys, its ad copy over time, and keywords shared by up to three
 domains.
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/tools/spyfu/domain-stats" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/tools/spyfu/domain-stats" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"domain":"competitor.com","country_code":"US","months":12}'
 ```

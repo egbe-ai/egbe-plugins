@@ -86,7 +86,7 @@ The lifecycle is the same regardless of source:
 ## Account
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/scrape/apify/account" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/scrape/apify/account" -s
 ```
 
 Returns the provider account (plan, usage, remaining credit) under `data.raw`.
@@ -98,14 +98,14 @@ actor id if you already know one (e.g. `apify/google-search-scraper`,
 `compass/crawler-google-places`, `vdrmota/contact-info-scraper`).
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/scrape/apify/actors?query=google%20maps%20reviews&limit=5" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/scrape/apify/actors?query=google%20maps%20reviews&limit=5" -s
 ```
 
 `data.actors` is a compact `[{id, name, title, description}]` list. For the full
 input schema of one actor:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/scrape/apify/actors/apify/google-search-scraper" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/scrape/apify/actors/apify/google-search-scraper" -s
 ```
 
 ## Run — synchronous (default)
@@ -118,7 +118,7 @@ connection, start any run that may take over a minute asynchronously (below),
 because the connector's client can stop waiting before a synchronous run returns.
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/scrape/apify/run" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/scrape/apify/run" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{
     "actor": "apify/google-search-scraper",
@@ -142,17 +142,17 @@ is persisted.
 
 ```bash
 # 1. start
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/scrape/apify/run" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/scrape/apify/run" -s -X POST  \
   -H 'Idempotency-Key: places-ramen-tokyo-v1' \
   -H 'Content-Type: application/json' \
   -d '{"actor":"compass/crawler-google-places","input":{"searchStringsArray":["ramen Tokyo"],"maxCrawledPlacesPerSearch":50},"sync":false}'
 # -> data: {run_id, status, dataset_id}
 
 # 2. poll
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/scrape/apify/runs/<run_id>" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/scrape/apify/runs/<run_id>" -s
 
 # 3. read rows once SUCCEEDED
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/scrape/apify/datasets/<dataset_id>?limit=50" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/scrape/apify/datasets/<dataset_id>?limit=50" -s
 ```
 
 ## Run limits
@@ -174,7 +174,7 @@ Tighten either limit for one run with `timeout_seconds` and `max_charge_usd`
 (at least 0.01):
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/scrape/apify/run" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/scrape/apify/run" -s -X POST  \
   -H 'Idempotency-Key: places-ramen-tokyo-v2' \
   -H 'Content-Type: application/json' \
   -d '{"actor":"compass/crawler-google-places","input":{"searchStringsArray":["ramen Tokyo"],"maxCrawledPlacesPerSearch":50},"sync":false,"timeout_seconds":600,"max_charge_usd":0.75}'
@@ -197,7 +197,7 @@ Anything the normalized verbs don't cover reaches the provider's own API:
 
 ```bash
 # GET /scrape/apify/raw/store?search=tiktok  ->  tools-gateway /v1/apify/store?search=tiktok
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/scrape/apify/raw/store?search=tiktok&limit=3" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/scrape/apify/raw/store?search=tiktok&limit=3" -s
 ```
 
 Body and query string are forwarded as-is.

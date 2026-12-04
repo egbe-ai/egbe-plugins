@@ -12,13 +12,13 @@ current contracts before making requests.
 Check project identity and Places limits before spending:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/me/limits?resource=places" -fsS
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/me/limits?resource=places" -fsS
 ```
 
 ## Search for a place
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/search/places" -fsS \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/search/places" -fsS \
   -H "Content-Type: application/json" \
   -d '{"query":"Blue Bottle Coffee San Francisco","max_results":5}'
 ```
@@ -34,7 +34,7 @@ with that selected ID.
 ## Get reviews for a place
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/tools/places/reviews" -fsS \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/tools/places/reviews" -fsS \
   -H "Content-Type: application/json" \
   -d '{"place_id":"ChIJ3UFdD2KAhYARYOHf4j7DshM"}'
 ```
@@ -48,7 +48,7 @@ for dedup upsert), `source`, `business_id`, `author`, `rating`, `text`,
 ## Get full place details
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/tools/places/details" -fsS \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/tools/places/details" -fsS \
   -H "Content-Type: application/json" \
   -d '{"place_id":"ChIJ3UFdD2KAhYARYOHf4j7DshM"}'
 ```

@@ -90,7 +90,7 @@ back to the trust mailbox.
 ## Discover your assigned mailbox
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/mail/account" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/mail/account" -s
 ```
 
 This returns your mailbox email and non-secret mail metadata. Use
@@ -111,7 +111,7 @@ notifications.
 ## Send
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/mail/send" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/mail/send" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"to":"someone@example.com","subject":"Hello","text":"Sent by my agent."}'
 ```
@@ -167,7 +167,7 @@ delivery verification for operational recipients.
 ## Read your inbox
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/mail/inbox?limit=10" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/mail/inbox?limit=10" -s
 ```
 
 Returns the most recent messages (`uid`, `from`, `to`, `delivered_to`, `subject`, `date`, `received_at`, `unread`). Use `limit` (1–50), `since=YYYY-MM-DD` (server arrival date) and `to=<address or alias>` (a substring of To or Delivered-To, e.g. a plus-addressed alias of your mailbox such as `you+tag@egbe.app`); the filters run on the server, so an older message to an alias is found even when newer mail fills the last `limit` messages.
@@ -184,7 +184,7 @@ unreadable to them.
 ## Read one message in full
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/mail/message/$UID" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/mail/message/$UID" -s
 ```
 
 Returns the full message: `from`, `to`, `subject`, `date`, and `text` (the body —
@@ -196,7 +196,7 @@ so later files may be missing or unreadable.
 ## Read an attachment
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/mail/message/$UID/attachments/$INDEX" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/mail/message/$UID/attachments/$INDEX" -s
 ```
 
 Returns that file's `filename`, `content_type`, `size` and `content_base64`

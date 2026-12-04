@@ -29,13 +29,13 @@ their meaningful adaptation, including changes that span several files.
 
 ## Initial installation
 
-If skills are not installed yet, use quickstart's
+If skills are not installed yet, use Quickstart's
 [catalog installation](https://egbe.dev/skills/egbe-os-quickstart/resources/references/installation.md) in the
 established project workspace. Otherwise reuse that installation result.
 The installer obtains the manifest and version URL itself and uses the shared catalog
 helper; do not build a second playbook downloader or install methods as skills.
 If playbook delivery remains pending, finish it through the installed helper's
-[catalog update](https://egbe.dev/skills/egbe-os-quickstart/resources/references/skill-updates.md) before continuing.
+catalog update in the resolved Quickstart's `references/skill-updates.md`.
 
 Read `playbooks.added`, `preserved` and `skipped` in its result. Report a skipped
 file with its reason; preserving a project method is expected, not a skill
@@ -50,8 +50,17 @@ recording it as reviewed.
 
 ## Synchronize before method work
 
-At the start of work using a project playbook, use the installed quickstart
-helper's [catalog check](https://egbe.dev/skills/egbe-os-quickstart/resources/references/skill-updates.md). Reuse the
+In a scheduled workspace with the installed catalog, acquire any required
+routine claim and run
+`python3 "<installed-quickstart>/scripts/sync-artifacts.py" --pull-only`
+from the project root before opening a method in `egbe-docs/playbooks/`.
+Resolve the Quickstart directory as the loaded skill's catalog instructions
+describe. The pull gives the stored project method first chance to restore a
+missing file. If it fails, follow Quickstart's `references/artifact-sync.md` and
+report the gap. A readable local method can still guide independent work.
+
+At the start of work using a project playbook, check the installed catalog as the
+resolved Quickstart's `references/skill-updates.md` describes. Reuse the
 result if already obtained for this entry into the work; do not make a second
 version request. Check again on a later relevant task or an explicit refresh,
 not on every turn or tool call. Follow [change delivery recovery](changes.md#resume-and-delivery)
@@ -60,6 +69,11 @@ for unfinished records from earlier method edits.
 The shared read-only check reads both skills and playbooks versions. A skills-only
 update does not require a new method review. If delivery is needed, run the same
 helper without `--check`, supplying the established `--project-root` if requested.
+For a scheduled run with an installed catalog, complete the artifact pull before
+using catalog delivery for a missing method. After delivery, if the required
+project file remains missing or unreadable, report its `egbe-docs/playbooks/` path
+and leave the dependent work pending. Resolve the skill paths again if the
+refresh moved their folders.
 Use `playbooks.source_directory` for the verified source to compare and
 `playbooks.target` for its release. This is replaceable source material, not the
 active method or a history of prior Egbe releases.
@@ -68,7 +82,7 @@ active method or a history of prior Egbe releases.
 considered. It is distinct from successful delivery and from accepting any
 particular recommendation. If the check or delivery failed or remains partial,
 preserve current methods and retry the reported problem as the
-[catalog update](https://egbe.dev/skills/egbe-os-quickstart/resources/references/skill-updates.md) describes; do not
+resolved Quickstart's `references/skill-updates.md` describes; do not
 mark an unavailable release reviewed. Existing usable methods can still guide
 independent work.
 If the current project method is usable, continue agreed work with that method.
@@ -123,7 +137,7 @@ consideration. It is not proof of accepted changes or the version of local text.
 
 The legacy `version.txt` remains a single skills hash. Its updater first installs
 the new skills; then run the newly installed helper as instructed by
-[catalog updates](https://egbe.dev/skills/egbe-os-quickstart/resources/references/skill-updates.md). It switches the
+the resolved Quickstart's `references/skill-updates.md`. It switches the
 saved official endpoint to `versions.txt`, reads both versions and delivers
 playbooks independently. Current skills do not prove playbooks are installed.
 

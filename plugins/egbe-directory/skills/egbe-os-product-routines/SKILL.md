@@ -139,9 +139,12 @@ allowed actions, budget or stopping conditions where applicable, and notificatio
 rules. Keep credentials in the project's credential store, not in the task prompt.
 If the harness ends a turn after a fixed time, as `EGBE.md` describes, bound
 each run's work unit to fit with margin and save the checkpoint before long
-verification steps; the next run continues the rest.
+verification steps; the next run continues the rest. Name each Egbe skill by
+its advertised name or ID. For an installed catalog, the runner uses the
+resolved Quickstart's `scripts/sync-catalog.py --locate <id>` to find skill
+files. For a plugin, it opens the named skill through the plugin.
 For product or market/acquisition judgments, include actual workspace paths to
-the relevant `egbe-docs/playbooks/product.md` or `market-and-acquisition.md`,
+the relevant `egbe-docs/playbooks/product.md` or `egbe-docs/playbooks/market-and-acquisition.md`,
 their required sections and the concrete current plan. Confirm the scheduled runner can read these project
 files, including local adaptations and shared collaboration guidance. A copied summary or bundled method
 is not a substitute. If unavailable, report that limitation and restore access
@@ -168,8 +171,10 @@ change it. Never describe a proposed task as active.
 
 ## Continue without repeating work
 
-At each run, first make the overlap check below, then synchronize stored project
-work as `EGBE.md` describes, then read the prior checkpoint and current state
+At each run, first make the overlap check below, then retrieve stored project
+work as `EGBE.md` describes. For an installed catalog, use
+`python3 "<installed-quickstart>/scripts/sync-artifacts.py" --pull-only` from
+the project root even if the key can write. Then read the prior checkpoint and current state
 before acting. Apply the project's current method, concrete plan and existing
 authorization for product or marketing judgments; domain skills supply evidence and operational constraints. For other
 work, follow the relevant domain contract. Do not rerun an entire audit or reread
@@ -192,7 +197,9 @@ python3 <skill-root>/scripts/routine-claim.py acquire --routine <routine>
 
 Name this skill, not an installed path, in the scheduled task prompt: installed
 paths change with updates. Each run resolves `<skill-root>` to the installed
-directory containing this skill's `SKILL.md`. If the plugin lists the helper as
+directory containing this skill's `SKILL.md`. Use that loaded path or the
+read-only `--locate` result before claiming. Check or refresh the catalog and
+pull project artifacts after a successful claim. If the plugin lists the helper as
 an on-demand file, first follow its download or whole-bundle instructions and
 verify the advertised SHA-256. Use that verified copy for acquire, check and
 release, keeping downloads in the project's Git-ignored local files. If no

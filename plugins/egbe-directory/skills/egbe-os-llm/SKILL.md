@@ -89,7 +89,7 @@ Model names are **egbe catalog slugs**, not the public OpenAI/Anthropic names â€
 with `Invalid model name`. Discover the slugs your account can use:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/v1/llm/models" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/v1/llm/models" -s
 ```
 
 This returns the standard OpenAI `{ "data": [ { "id": "<slug>" }, ... ] }` shape.
@@ -107,7 +107,7 @@ Responses so function tools retain the requested reasoning effort.
 ## Chat
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/v1/llm/chat/completions" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/v1/llm/chat/completions" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{
     "model": "gpt-6-luna",

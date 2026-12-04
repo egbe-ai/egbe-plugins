@@ -81,7 +81,7 @@ Base URL: `https://egbe.dev`.
 ## Get a DSN
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/errors/<your-app-slug>" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/errors/<your-app-slug>" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"target":"api","platform":"node-express"}'
 ```
@@ -107,7 +107,7 @@ names, but send the full value.
 The response carries `project.dsn`. Fetch it again later with:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/errors/<your-app-slug>" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/errors/<your-app-slug>" -s
 ```
 
 Use one product slug and separate targets when the product has multiple runtime
@@ -132,7 +132,7 @@ project credentials and read-only credentials carrying `errors:read` or
 List recent issues (defaults to unresolved, most frequent first):
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/errors/<your-app-slug>/<target>/issues?status=unresolved&limit=10" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/errors/<your-app-slug>/<target>/issues?status=unresolved&limit=10" -s
 ```
 
 Query params: `status` (`unresolved` | `resolved` | `ignored` | `all`), `limit`
@@ -143,9 +143,9 @@ you provisioned (`web`, `api`, `worker`, `admin`).
 Take the numeric `id` from the list, not the display `short_id` or a Sentry URL:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/errors/<your-app-slug>/<target>/issues/<issue_id>" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/errors/<your-app-slug>/<target>/issues/<issue_id>" -s
 
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/errors/<your-app-slug>/<target>/issues/<issue_id>/events/latest" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/errors/<your-app-slug>/<target>/issues/<issue_id>/events/latest" -s
 ```
 
 The issue response includes its summary, platform and available first/last
@@ -175,7 +175,7 @@ repair the app or verify deployment, and the absence of a new event alone does
 not prove a fix. A read-only key cannot perform this operation.
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/errors/<your-app-slug>/<target>/issues/<issue_id>/resolve" -s -X POST
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/errors/<your-app-slug>/<target>/issues/<issue_id>/resolve" -s -X POST
 ```
 
 ## Wire Env
@@ -185,7 +185,7 @@ public-safe and may also be exposed to browser code when the framework needs a
 public build-time variable such as `NEXT_PUBLIC_SENTRY_DSN`.
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/deploy" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/deploy" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"slug":"my-app","repo":"my-app","env":{"SENTRY_DSN":"<dsn>","NEXT_PUBLIC_SENTRY_DSN":"<dsn>"}}'
 ```

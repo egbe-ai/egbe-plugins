@@ -25,7 +25,7 @@ temporary product endpoint for database maintenance. Fetch the existing
 database access bundle through Egbe OS:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/deploy/<slug>/db" -fsS
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/deploy/<slug>/db" -fsS
 ```
 
 The standard response envelope's `data` contains `apiUrl`, `schema`, `anonKey`,
@@ -65,13 +65,13 @@ than falling back to the private `DATABASE_URL`.
 Discover the current route contract first:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/payments/skill" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/payments/skill" -s
 ```
 
 Create a percent coupon for an owned Stripe Product:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/payments/coupons" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/payments/coupons" -s -X POST  \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: coupon:<stable-logical-name>" \
   -d '{
@@ -91,19 +91,19 @@ coupon.
 Read back only the current product's resources:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/payments/coupons" -s
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/payments/coupons/coupon_..." -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/payments/coupons" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/payments/coupons/coupon_..." -s
 ```
 
 Create a customer-facing code over the owned coupon, then read it back:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/payments/promotion-codes" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/payments/promotion-codes" -s -X POST  \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: promotion-code:<stable-logical-name>" \
   -d '{"coupon":"coupon_...","code":"WELCOME20"}'
 
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/payments/promotion-codes?active=true" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/payments/promotion-codes?active=true" -s
 ```
 
 An active code collision returns `409`. Choose the intended product-facing code
@@ -111,7 +111,7 @@ explicitly; do not retry with generated suffixes. To stop one code without
 changing its coupon or sibling codes:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/payments/promotion-codes/promo_.../deactivate" -s -X POST
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/payments/promotion-codes/promo_.../deactivate" -s -X POST
 ```
 
 ## Customer-specific codes
@@ -128,7 +128,7 @@ create the Customer explicitly and idempotently, then persist the returned id
 before creating any Promotion Code:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/payments/customers" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/payments/customers" -s -X POST  \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: customer:<stable-product-account-id>" \
   -d '{"email":"verified-account@example.com"}'
@@ -161,7 +161,7 @@ For a founder-selected list of existing product-account emails, use the bounded
 batch operation with one stable operation id:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/payments/promotion-codes/batch" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/payments/promotion-codes/batch" -s -X POST  \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: promotion-code:<stable-recipient-list-operation>" \
   -d '{

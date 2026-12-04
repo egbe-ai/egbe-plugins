@@ -9,7 +9,7 @@ this workflow owns analytics only.
 Read the live contract before implementation:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/analytics/events" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/analytics/events" -s
 ```
 
 Use its exact required payloads. Do not copy a second event schema into payment

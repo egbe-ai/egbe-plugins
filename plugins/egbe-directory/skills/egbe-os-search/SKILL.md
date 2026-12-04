@@ -99,7 +99,7 @@ Base URL: `https://egbe.dev`.
 ## Web search (Brave) — 250/day
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/search/web/brave" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/search/web/brave" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"query":"best ramen in Tokyo","count":5,"country":"jp","lang":"en"}'
 ```
@@ -136,13 +136,13 @@ with no response body. Use the async submit/poll pair instead:
 
 ```bash
 # 1. submit — returns immediately with a request_id
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/search/web/perplexity/async" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/search/web/perplexity/async" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"query":"What changed in EU AI Act enforcement in 2026?"}'
 # -> {"request_id":"<id>","status":"PENDING","poll":"GET /search/web/perplexity/async/<id>"}
 
 # 2. poll until status is COMPLETED, FAILED, CANCELLED or INCOMPLETE
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/search/web/perplexity/async/<id>" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/search/web/perplexity/async/<id>" -s
 ```
 
 Stop polling on any terminal status. `INCOMPLETE` means the provider stopped
@@ -160,7 +160,7 @@ timeout: if it can't finish in time it returns a `504` envelope pointing you at
 the async route rather than hanging.
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/search/web/perplexity" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/search/web/perplexity" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"query":"quick fact-check","preset":"deep-research"}'
 ```
@@ -173,7 +173,7 @@ Optional (sync): `preset` (research depth, default `"deep-research"`) and
 Local businesses. `score` is the star rating; `url` links to Google Maps.
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/search/places" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/search/places" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"query":"ramen in Shibuya","max_results":5,"region_code":"jp"}'
 ```

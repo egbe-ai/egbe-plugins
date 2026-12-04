@@ -120,7 +120,7 @@ introduced, create (or reuse) one to select that product's `Activation` as the
 campaign optimization goal:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/ads/meta/raw/customconversions" -sS -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/ads/meta/raw/customconversions" -sS -X POST  \
  -H "Content-Type: application/json" \
   -H "Idempotency-Key: <stable-key-for-this-conversion>" \
   -d '{

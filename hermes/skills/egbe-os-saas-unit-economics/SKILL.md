@@ -119,7 +119,7 @@ scope. Credentials stay out of artifacts. This is an example query, not a
 mandatory research stage or claim about the category:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/search/web/brave" -fsS \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/search/web/brave" -fsS \
   -H "Content-Type: application/json" \
   -d '{"query":"monthly customer churn <relevant subscription category> cohort benchmark <current-year>","count":5}' \
   | jq '.data.results[] | {title, url, snippet}'

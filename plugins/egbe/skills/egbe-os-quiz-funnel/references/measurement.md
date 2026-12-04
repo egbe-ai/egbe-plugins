@@ -4,7 +4,7 @@ The Egbe OS `egbe-os-analytics` skill owns event names, payload fields, attribut
 and delivery. Read the live contract first:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/analytics/events" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/analytics/events" -s
 ```
 
 Reuse the product's registered analytics site and the tracker already in the

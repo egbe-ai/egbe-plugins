@@ -87,7 +87,7 @@ differently-worded launches still match, and shared keywords alone do not.
 The judge call is billed to your own LLM key.
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/gtm/comparables" -sS  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/gtm/comparables" -sS  \
   -H "Content-Type: application/json" \
   -d '{
     "query": "B2B operations teams that need recurring compliance evidence; self-serve subscription; audit generation",
@@ -121,7 +121,7 @@ offer/mechanism, business model or price band, and the channels under
 consideration. Then request at most five records:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/gtm/search" -sS  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/gtm/search" -sS  \
   -H "Content-Type: application/json" \
   -d '{
     "query": "B2B operations teams that need recurring compliance evidence; self-serve subscription; audit generation",

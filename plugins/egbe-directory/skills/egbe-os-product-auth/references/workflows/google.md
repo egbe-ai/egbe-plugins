@@ -7,7 +7,7 @@ account and session.
 First discover and read the live capability contract:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/auth/google/skill" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/auth/google/skill" -s
 ```
 
 Implement the server-side intent and exchange flow exactly from that contract.

@@ -168,7 +168,7 @@ that review has started; see `references/workflows/launch-ready.md`.
 Read the current interest taxonomy before choosing an interest ID:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/ads/reddit/targeting/interests" -sS
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/ads/reddit/targeting/interests" -sS
 ```
 
 `response.data.data[]` contains provider `id`, `name` and `category`, for example
@@ -284,7 +284,7 @@ Record that uncertainty instead of promising reach or silently changing targetin
 Upload a rendered creative with multipart field **`file`** (scope `tools`):
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/tools/ad-assets/upload" -sS  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/tools/ad-assets/upload" -sS  \
   -F 'file=@creative.png;type=image/png'
 ```
 

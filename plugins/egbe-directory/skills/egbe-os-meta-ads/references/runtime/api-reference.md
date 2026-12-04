@@ -69,9 +69,9 @@ the appropriate returned identifier inside the ad set `targeting` object.
 Examples:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/ads/meta/raw/targetingsearch?q=fitness&type=adinterest&limit=5" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/ads/meta/raw/targetingsearch?q=fitness&type=adinterest&limit=5" -s
 
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/ads/meta/raw/targetingsearch?type=adTargetingCategory&targeting_class=behaviors&limit=25" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/ads/meta/raw/targetingsearch?type=adTargetingCategory&targeting_class=behaviors&limit=25" -s
 ```
 
 Do not hardcode remembered targeting IDs. Resolve them through OS when the
@@ -100,7 +100,7 @@ approval or budget-guard bypass. The following is an illustrative request,
 not a budget recommendation:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/ads/meta/campaigns" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/ads/meta/campaigns" -s -X POST  \
   -H "Content-Type: application/json" \
   -d '{
     "name": "2026-07-02-product-segment-offer",

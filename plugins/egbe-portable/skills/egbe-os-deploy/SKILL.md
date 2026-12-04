@@ -148,7 +148,7 @@ environment — your code just reads `process.env.DATABASE_URL`. No host, user, 
 password to manage.
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/deploy" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/deploy" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"slug":"my-app","repo":"my-app","db":true}'
 ```
@@ -157,8 +157,8 @@ Need the connection string yourself (e.g. to run migrations)? Provision/fetch it
 directly:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/deploy/my-app/db" -s -X POST  # provision -> {databaseUrl,...}
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/deploy/my-app/db" -s      # fetch existing
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/deploy/my-app/db" -s -X POST  # provision -> {databaseUrl,...}
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/deploy/my-app/db" -s      # fetch existing
 ```
 
 To inspect persisted data, export query results, or update/delete a record,
@@ -271,7 +271,7 @@ project root.
 ## Deploy
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/deploy" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/deploy" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"slug":"my-app","business_name":"MyApp","repo":"my-app","ref":"<full-pushed-commit-SHA>","env":{"NODE_ENV":"production"}}'
 ```
@@ -323,9 +323,9 @@ store, or pass `DATABASE_URL` yourself.
 ## Check status, list, logs
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/deploy" -s   # list your apps
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/deploy/my-app" -s   # status
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/deploy/my-app/logs?lines=200" -s  # logs
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/deploy" -s   # list your apps
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/deploy/my-app" -s   # status
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/deploy/my-app/logs?lines=200" -s  # logs
 ```
 
 Without a deploy ticket, use `GET /deploy/<slug>` for the app's current status
@@ -399,7 +399,7 @@ session as in "Publish without a terminal". Include `package.json`,
 `node_modules/`, `dist/` and `.env*`. Publish the resulting full commit SHA.
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/deploy/my-app/convex/deploy" -s -X POST \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/deploy/my-app/convex/deploy" -s -X POST \
  -H 'Content-Type: application/json' \
   -d '{"repo":"my-app","ref":"<sha from the commit result>","build_env":{"VITE_SUPPORT_EMAIL":"support@my-app.egbe.app"}}'
 ```

@@ -3,7 +3,7 @@
 Search Pixabay through OS using the existing project credentials:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/tools/pixabay/search" -sS -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/tools/pixabay/search" -sS -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"query":"ceramic workshop","image_type":"photo","orientation":"horizontal","safesearch":true,"per_page":10,"page":1}'
 ```

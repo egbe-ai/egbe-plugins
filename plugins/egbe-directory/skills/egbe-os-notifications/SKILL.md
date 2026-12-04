@@ -90,10 +90,10 @@ Authenticate with `Authorization: Bearer $OS_API_KEY`. Base URL: `https://egbe.d
 
 ```bash
 # all notifications (newest first)
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/notifications" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/notifications" -s
 
 # only unread
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/notifications?unread=1" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/notifications?unread=1" -s
 ```
 
 Each item has `id`, `title`, `body`, `level` (`info`/`warning`/`action`),
@@ -102,5 +102,5 @@ Each item has `id`, `title`, `body`, `level` (`info`/`warning`/`action`),
 ## Mark one read
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/notifications/123/read" -s -X POST
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/notifications/123/read" -s -X POST
 ```

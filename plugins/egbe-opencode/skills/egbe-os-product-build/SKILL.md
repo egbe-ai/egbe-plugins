@@ -76,7 +76,8 @@ skill says a script needs `OS_URL` or `OS_API_KEY` in its environment, start it
 through the helper, which loads `.env.local` without executing it:
 `python3 <helper> --egbe-run <command>`, with the helper's absolute path. Where
 this skill writes `<skills-directory>`, use the plugin's `skills` folder, which
-holds this skill's folder.
+holds this skill's folder. In paths for the request helper, `<installed-quickstart>`
+is the plugin's `skills/egbe-os-quickstart` folder.
 
 
 # Product build

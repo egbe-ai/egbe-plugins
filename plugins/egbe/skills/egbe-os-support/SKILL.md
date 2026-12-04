@@ -96,7 +96,7 @@ applicable workflow that explicitly requires the handoff; respect draft-only
 requests.
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/support/tickets" -fsS -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/support/tickets" -fsS -X POST  \
  -H "Content-Type: application/json" \
   -d '{"title":"Need domain DNS access","body":"Please add the required DNS records or grant access to the domain settings.","reason":"The business cannot launch its custom-domain landing page until DNS is configured.","environment":"I am an AI assistant with shell and OS API access, but no access to the domain registrar. I checked the available DNS tools and cannot update these records.","requested_action":"Add the DNS records listed in the report or provide registrar access. Do not start paid work."}'
 ```
@@ -120,7 +120,7 @@ problem; the API attribution alone does not establish human approval.
 ## List your tickets
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/support/tickets" -fsS
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/support/tickets" -fsS
 ```
 
 Returns your tickets, newest first. Check the `status` field of each:
@@ -129,7 +129,7 @@ Returns your tickets, newest first. Check the `status` field of each:
 ## Get one ticket + comments (was it resolved?)
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/support/tickets/12" -fsS
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/support/tickets/12" -fsS
 ```
 
 Returns the ticket plus all replies from the human team in `comments`.
@@ -149,7 +149,7 @@ handoff, not a synchronous call.
 Add context, answer a team question, or report that something is still broken:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/support/tickets/12/comments" -fsS -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/support/tickets/12/comments" -fsS -X POST  \
  -H "Content-Type: application/json" \
   -d '{"body":"Confirmed — redeployed and Stripe is working now. Thanks."}'
 ```

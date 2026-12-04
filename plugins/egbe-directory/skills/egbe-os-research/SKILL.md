@@ -83,7 +83,7 @@ Authenticate with `Authorization: Bearer $OS_API_KEY`. Base URL: `$OS_URL`
 ## Submit or recover a job
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/research" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/research" -s -X POST  \
   -H 'Content-Type: application/json' \
   -d '{
     "query": "Market demand and competitors for AI tutoring apps for European teens in 2026",
@@ -114,7 +114,7 @@ kept only in the conversation cannot be recovered after it.
 ## Poll
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/research/<job-id>" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/research/<job-id>" -s
 ```
 
 Statuses are `queued`, `running`, `completed`, and `failed`.

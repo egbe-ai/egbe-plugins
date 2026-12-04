@@ -77,7 +77,7 @@ Base URL: `https://egbe.dev`.
 ## Check your limits
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/me/limits" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/me/limits" -s
 ```
 
 Returns every tracked resource with its current usage and remaining budget:
@@ -127,7 +127,7 @@ Use `egbe --json me limits` to inspect descriptions and stable IDs.
 Filter to one tool to confirm a call was billed:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/me/limits?resource=perplexity" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/me/limits?resource=perplexity" -s
 ```
 
 Call the tool (e.g. `POST /search/web/perplexity`), then hit `/me/limits?resource=perplexity`
@@ -141,7 +141,7 @@ when it changes. Send only what you know; a fact left out stays as it was, and
 `null` removes one that turned out wrong.
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/me/business-profile" -s \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/me/business-profile" -s \
   -X PUT -H "Content-Type: application/json" \
   -d '{"facts": {"audience": {"value": "b2c", "source": "site"}, "paying": {"value": "no", "source": "founder"}}}'
 ```

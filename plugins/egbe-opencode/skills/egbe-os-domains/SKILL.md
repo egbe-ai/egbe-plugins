@@ -88,7 +88,7 @@ Your **first deploy claims a domain for you** from the app's slug: deploy
 `GET /deploy/<slug>` both carry it:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/deploy/my-app" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/deploy/my-app" -s
 # data: { "host": "my-app-e64a1fbe2153.n.egbe.app",   <- canonical, always serves
 #         "domain": "my-app.egbe.app",                <- the alias, null if none
 #         "url": "https://my-app.egbe.app" }          <- give THIS to customers
@@ -107,7 +107,7 @@ Apply the same decision boundary before releasing or redirecting an established
 customer-facing address; return unresolved choices to the caller when needed.
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/domains" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/domains" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"slug":"my-app","name":"acme"}'      # -> https://acme.egbe.app
 ```
@@ -123,8 +123,8 @@ The limit is `site-gateway:domains`, **1**. It is an inventory limit — it neve
 resets; you free it by releasing the domain.
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/me/limits?resource=site-gateway:domains" -s
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/domains" -s   # what you hold, and where it points
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/me/limits?resource=site-gateway:domains" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/domains" -s   # what you hold, and where it points
 ```
 
 So a second app does **not** get a pretty address — it stays on its canonical
@@ -137,7 +137,7 @@ Pointing your existing domain at a different app is a move, not a second claim �
 it does not need a release first:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/domains" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/domains" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"slug":"my-other-app","name":"acme"}'
 ```
@@ -145,7 +145,7 @@ OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart
 To give the name up entirely and free your slot:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/domains/my-other-app" -s -X DELETE
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/domains/my-other-app" -s -X DELETE
 ```
 
 Deleting an app (`DELETE /deploy/<slug>`) releases its domain for you.
@@ -163,7 +163,7 @@ then the call below comes back `external_domain_limit_reached`. It does not
 touch your `<name>.egbe.app` alias: an app can carry both.
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/domains" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/domains" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"slug":"landing","host":"try.client.tld"}'
 # data: { "host": "try.client.tld", "url": "https://try.client.tld", "external": true,

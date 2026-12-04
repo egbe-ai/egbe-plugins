@@ -76,7 +76,8 @@ skill says a script needs `OS_URL` or `OS_API_KEY` in its environment, start it
 through the helper, which loads `.env.local` without executing it:
 `python3 <helper> --egbe-run <command>`, with the helper's absolute path. Where
 this skill writes `<skills-directory>`, use the plugin's `skills` folder, which
-holds this skill's folder.
+holds this skill's folder. In paths for the request helper, `<installed-quickstart>`
+is the plugin's `skills/egbe-os-quickstart` folder.
 
 
 # Analytics
@@ -174,7 +175,7 @@ a Business Loop": read that section before writing the reply.
 Read the machine-readable event config:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/analytics/events" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/analytics/events" -s
 ```
 
 Canonical product events:
@@ -400,11 +401,11 @@ aliases for `cta_click`, `button_click`, or lifecycle events.
 ## Register a Site and Get Tracking
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/analytics" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/analytics" -s -X POST  \
   -H "Content-Type: application/json" \
   -d '{"app":"my-app","domain":"my-app-abc1234.n.egbe.app"}'
 
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/analytics/my-app/tracking" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/analytics/my-app/tracking" -s
 ```
 
 **Always pass `domain` = your deployed public host.** Umami only counts pageviews
@@ -436,11 +437,11 @@ zero sessions until you embed a **second** tag.
    (30 minutes). Do not rely on the gateway's older sampling/duration defaults.
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/analytics/my-app/replay" -fsS -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/analytics/my-app/replay" -fsS -X POST  \
   -H "Content-Type: application/json" \
   -d '{"enabled":true,"replayConfig":{"sampleRate":1.0,"maskLevel":"moderate","maxDuration":1800000}}'
 
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/analytics/my-app/tracking" -fsS
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/analytics/my-app/tracking" -fsS
 ```
 
 3. Read `data` from the tracking response. It contains a ready-to-paste
@@ -482,9 +483,9 @@ arrive. Do not send synthetic production events for this check.
 ## Read Stats and Campaigns
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/analytics/my-app/stats?period=7d" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/analytics/my-app/stats?period=7d" -s
 
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/analytics/my-app/campaigns?period=all" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/analytics/my-app/campaigns?period=all" -s
 ```
 
 `period` is `1h | 24h | 7d | 30d | all` (default `24h` for stats, `all` for
@@ -497,7 +498,7 @@ UTC at millisecond precision; date-only or timezone-less values are rejected.
 For example, the full day 20 October 2026 in Europe/Lisbon is:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/analytics/my-app/stats" -sG  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/analytics/my-app/stats" -sG  \
   --data-urlencode 'from=2026-10-20T00:00:00+01:00' \
   --data-urlencode 'to=2026-10-21T00:00:00+01:00'
 ```
@@ -533,7 +534,7 @@ Egbe connector alone, follow its
 ## Public Dashboard Share Link
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/analytics/my-app/share" -s -X POST
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/analytics/my-app/share" -s -X POST
 ```
 
 The response carries `shareUrl`.
@@ -541,9 +542,9 @@ The response carries `shareUrl`.
 ## List and Inspect Sites
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/analytics" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/analytics" -s
 
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/analytics/my-app" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/analytics/my-app" -s
 ```
 
 ## Validation Policy

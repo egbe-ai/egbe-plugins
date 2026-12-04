@@ -98,7 +98,7 @@ Available options:
 ## Generate
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/images/generations" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/images/generations" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"prompt":"a minimalist logo of a fox, flat vector","model":"gemini-flash-image"}'
 ```
@@ -128,7 +128,7 @@ If storage is briefly unavailable the image still comes back as base64 with
 Save the first image:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/images/generations" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/images/generations" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"prompt":"a red apple on a wooden table"}' \
 | python3 -c 'import sys,json,base64; d=json.load(sys.stdin)["data"]; open("out.png","wb").write(base64.b64decode(d["images"][0]["b64_json"]))'
@@ -151,7 +151,7 @@ can serve a request if the selected OpenAI model is temporarily unavailable.
 All requests keep the same OS account authentication and quota controls.
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/images/generations" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/images/generations" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"prompt":"a product photograph of a blue ceramic mug","model":"gpt-image-2.5-flare","size":"1536x1024","n":1}'
 ```
@@ -173,6 +173,6 @@ Two quotas apply:
 A `429` means you've hit a cap. Check both:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/me/limits?resource=image-gen" -s
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/me/limits?resource=image-storage" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/me/limits?resource=image-gen" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/me/limits?resource=image-storage" -s
 ```

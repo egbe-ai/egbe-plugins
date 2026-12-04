@@ -4,7 +4,7 @@ Before choosing an integration, find the capability in public `GET /` and read
 its `instruction_url` (or the corresponding installed skill):
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/" -fsS
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/" -fsS
 curl -fsS "${OS_URL}<instruction_url-from-catalog>"
 ```
 

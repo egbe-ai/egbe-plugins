@@ -109,7 +109,7 @@ more.
 ## 1. Pick a visual direction
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/design/styles/search" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/design/styles/search" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"query":"editorial serif on cream paper, warm and calm","limit":5}'
 ```
@@ -122,7 +122,7 @@ visual direction in a sentence), `fonts`, `colors` (`name`, `hex`) and
 
 ```bash
 mkdir -p egbe-docs/product
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/design/styles/$STYLE_ID/design.md" -s  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/design/styles/$STYLE_ID/design.md" -s  \
  | python3 -c 'import sys,json;print(json.load(sys.stdin)["data"]["markdown"])' > egbe-docs/product/design-reference.md
 ```
 
@@ -144,7 +144,7 @@ reuse the source's names, logos, artwork or copy.
 ## 3. Lay out each key page from a real screen
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/design/screens/search" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/design/screens/search" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"query":"pricing page with three plans and a yearly toggle","platform":"web","limit":5}'
 ```
@@ -165,7 +165,7 @@ visual language from the chosen style.
 ## 4. Sequence journeys from a real flow
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/design/flows/search" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/design/flows/search" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"query":"signup and first-run onboarding","platform":"web","limit":3}'
 ```

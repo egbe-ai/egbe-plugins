@@ -90,7 +90,7 @@ In the Egbe connector, call `egbe_write` with `method: "POST"` and
 read-only SQL for this route.
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/db/query" -s  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/db/query" -s  \
  -H 'Content-Type: application/json' \
   -d '{"sql":"SELECT id, email FROM leads WHERE email = $1 ORDER BY id","params":["test@example.com"]}'
 ```
@@ -149,11 +149,11 @@ Read the target record first. Supply every primary-key column in `key`.
 Tables without a primary key are not supported for these operations.
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/db/rows/update" -s  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/db/rows/update" -s  \
  -H 'Content-Type: application/json' \
   -d '{"table":"leads","key":{"id":"42"},"values":{"name":"Corrected name"}}'
 
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/db/rows/delete" -s  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/db/rows/delete" -s  \
  -H 'Content-Type: application/json' \
   -d '{"table":"leads","key":{"id":"42"}}'
 ```
@@ -200,7 +200,7 @@ Convex backend, like `npx convex data <table>`, with the same key and no admin
 key:
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/egbe-os-quickstart/scripts/egbe-curl.py" --egbe-request "/db/convex/tables/users" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/db/convex/tables/users" -s
 ```
 
 The result has `documents`, `count`, `hasMore`, `cursor` and `snapshot`. While

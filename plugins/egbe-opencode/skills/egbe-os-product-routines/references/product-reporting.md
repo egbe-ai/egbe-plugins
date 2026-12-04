@@ -52,9 +52,12 @@ chat's history is not a substitute for current plans, methods and results.
 
 Give the job the workspace, non-secret business identity, cadence, delivery
 destination and agreed action scope. For a Business Loop, include readable paths to the project's
-`EGBE.md`, current `egbe-docs/playbooks/product/business-loop.md`, relevant concrete
-plans/results and `egbe-os-product-report`. The runner must read the actual
-project methods and adaptations, not a stale copy pasted into its task prompt.
+`EGBE.md`, current `egbe-docs/playbooks/product/business-loop.md` and relevant
+concrete plans/results. Name `egbe-os-product-report` as a skill. After acquiring
+any required overlap claim, the runner retrieves current stored records before
+reading the project method. With an installed Egbe catalog, it uses the resolved
+Quickstart's `sync-artifacts.py --pull-only` from the project root. With the
+plugin, it follows the artifact instructions in `EGBE.md`.
 Tell the runner in the prompt that if the harness refuses to read a listed path
 or run a step, it names that path or step and who can allow it, once, continues
 other authorized work and ends the turn with what finished and what waits.

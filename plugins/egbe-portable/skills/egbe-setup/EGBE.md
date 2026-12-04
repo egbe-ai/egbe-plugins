@@ -51,11 +51,17 @@ live payment path before reporting checkout readiness. Customer purchases are
 evidence of paying demand at the tested scope.
 
 Match goals, product stage, obstacles and opportunities to the [skill index
-below](#egbe-skill-index), including during idea discussions. Its headings are
-the installed skills' exact names and folders; only an older installation the
-updater could not migrate keeps a folder without the `egbe-os-` prefix. Find a
-skill's folder with the installed quickstart's
-`scripts/sync-catalog.py --locate <name>` instead of guessing paths.
+below](#egbe-skill-index), including during idea discussions. The headings are
+the advertised skill names. For a locally installed Egbe catalog, find the actual
+Quickstart directory using this file's symlink if it points to Quickstart's
+`resources/EGBE.md` in that catalog.
+Otherwise check its `egbe-os-quickstart` and `quickstart` entries for the declared
+`name: egbe-os-quickstart` in `SKILL.md` and `scripts/sync-catalog.py`. Use the
+only verified match or report the gap. Run its `scripts/sync-catalog.py --locate
+<name>` and use the returned path for the requested skill. Resolve it again
+after applying a refresh. Read files bundled with a loaded skill relative to that
+skill's `SKILL.md`. When the plugin provides the skill, open it by name and use
+files beside the plugin's `SKILL.md`.
 For a business approach, read the relevant project playbook below; for tools and
 operations, read the relevant skills.
 Reuse both within agreed work or proactively offer concrete options; do not
@@ -121,12 +127,12 @@ from the index below. Project copies in `egbe-docs/playbooks/` are editable meth
 skills provide technical capabilities. A narrow technical operation does not
 require the complete playbook.
 
-Read playbooks only after the catalog synchronization above and the
-session-start synchronization of `egbe-docs/` described under [Keep project work
-together](#keep-project-work-together); catalog delivery is how a missing copy
-is added. If a playbook the work needs is still absent or its read is denied,
-report the path and leave decisions that depend on it pending; do not read one
-from other folders, a skill bundle or memory in place of the project copy.
+Read playbooks after the session-start synchronization of `egbe-docs/` under
+[Keep project work together](#keep-project-work-together) and the catalog check
+above. After a successful pull, use catalog delivery if the method is still
+missing. If a required method is still absent or its read is denied, report its
+`egbe-docs/playbooks/` path and leave dependent decisions pending. Use the actual
+project copy for decisions based on the project's method.
 
 For an agreed change to an existing product, recover the scope and prior work,
 read only the parts of the project method that guide this change, and proceed
@@ -200,13 +206,18 @@ beside its outputs; keep complete email campaigns, including contacts, messages,
 queues and history, in their campaign folders. Use a repository with appropriate
 access for these data. Shared settings are `egbe-docs/routines.json` and
 `egbe-docs/telemetry/setup.json`; recheck actual scheduler/collector installation
-when changing machines. At session start and after a task that changes these files,
-run the installed quickstart's `scripts/sync-artifacts.py` with Python from the
-project root; a scheduled or other unattended run does this before reading
-project files. If the task or connection allows reads only, pass `--pull-only`:
-local drafts stay here and are not published. Only synchronized work can be
-restored in a fresh workspace. For failures, deletions, moves, interruptions
-and conflicts, follow the quickstart's `references/artifact-sync.md`.
+when changing machines. To exchange these files with the business's artifact
+store at session start and after changing them, use Quickstart's
+`references/artifact-sync.md`. In a workspace with the installed catalog, run
+the resolved Quickstart's `scripts/sync-artifacts.py` with Python from the
+project root. For a scheduled run, acquire any required
+overlap claim first, then pass `--pull-only` before reading project files even
+when the key can write. Use `--pull-only` for read-only work as well. If a pull
+fails, report it and work only from readable local files. When the plugin
+provides the skills, read that reference through the Egbe connector and follow
+its connector workspace instructions. After a scheduled change, publish only
+within the task's authorization. The local helper sends the entire changed batch
+in write mode. Follow the reference for recovery and conflict handling.
 
 Reserve Git-ignored `.local/` for credentials and machine/process-only state;
 ignore env secrets, locks and temporary files too. Exclude all `egbe-docs/` from
