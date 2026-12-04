@@ -1,15 +1,16 @@
 {
-  "version": "0.1.103",
-  "commit": "a479338188b36e6d3c0562450026e6d4907d7e3a",
+  "version": "0.1.104",
+  "commit": "cb5f77bd337b0bffb7232d5a66c792acc297bd25",
   "files": {
     "LICENSE": "31466a3cfd5e56e90893ddf905dda35fa9720d595aab1e3c9283ec9ab712ca1c",
-    "README.md": "3648cd765b3b88ac66fce18c2fe9dd50bfa3ed918edfb8326f2e3771ccfa389f",
-    "__init__.py": "dcbda5ed0cbfe7c97e025391653111489040e128e413a8281f6103f399e467c3",
+    "README.md": "b53f003963686809c56b68d8002a4bd1c2ac078365ed4c3c0f7cd766612b980a",
+    "__init__.py": "9c4f5b0f675b63ad2f57aeb19d7fd9d244e3483b7500641b28e8fb5baec9be89",
     "after-install.md": "6f53ee0eaf633e2e8a96586515a82bfacf5902946c8f02b6ce50cfa75bbf4def",
-    "plugin.yaml": "2b4d220944731180f27d9c09ad7cd7e2e2c52b17aaa0f44c3b299232aa563047",
+    "draft.py": "0ae11ef86398eccd3cef1de9db89c0ac4b19d263eabcd663a3f4aed6dcda5159",
+    "plugin.yaml": "562dc9ac1bded4ac66a2f748fe7ee5259aa677caa4d195867656b9bda5d4fca5",
     "session_log.py": "852c417d53c82c84a5d73317aaea6e0ca5e4642b464bfde5056789c4aae5a143",
-    "skills/.egbe-catalog/manifest.json": "409c1c8990affb785e051f8671b472b39c8a1cca8862a011b18cbac0b2811dc7",
-    "skills/egbe/SKILL.md": "4a16d5e77da67581d583f3df61cb2bef93993e67727e01ea4ea47a1cc15aa6bd",
+    "skills/.egbe-catalog/manifest.json": "7a4c866ed92ecdc8d61c7aaf760aefb2a1b2671926291108ddbdef459db519a6",
+    "skills/egbe/SKILL.md": "ad803a93b32fe0b46b3977cab22040d8304d6fa123a039c828e6f57377c5dc76",
     "skills/egbe-os-analytics/SKILL.md": "0b3fa9202bfa396992a4990d08d35559d0b70f916247a3cae781ca5e84ca4315",
     "skills/egbe-os-analytics/canonical-events.v1.json": "d2590afd0238147127fa9c34787a954d693a847176e5334f18aa48db2d58cab5",
     "skills/egbe-os-analytics/references/session-funnel.md": "4def02d76d2d1d17e14e471452e2096e1291e5a1fc245173b46f962a35695ce4",
@@ -479,14 +480,15 @@
     "skills/egbe-os-tools/SKILL.md": "453fbaca436156652b1dfb97f42d28f2b2c7d9e7bd05d273680b3bf6cfd117b6",
     "skills/egbe-os-tools/references/theona.md": "1dd80cc1acb3941d344ba2c819587a5a8157ae37dcb80d78413597fcc4a6874b",
     "skills/egbe-os-wallet/SKILL.md": "3f2016b0c45bffe2901133d7b9887f63008345e0d015c163c45dbbd5155fb8c6",
-    "skills/egbe-setup/EGBE.md": "e7f5e8746fe75029f28e45c34398888df77fa1a822c6068d1e837cc290ee4830",
+    "skills/egbe-setup/EGBE.md": "7d0cea234bd1bf56b41717f9f621eeb22a90252f731c9a5cdcca1f7539b53f6a",
     "skills/egbe-setup/SKILL.md": "35f8c294023604da68e3e419cf4545297a9cef9ef24c90f0ff6a3ce028f50811",
     "skills/egbe-setup/references/project.md": "10cde15fabfa56ccd348c1f5413c738ec02ad5df432071dd55e46a7f4da4b980",
     "updater.py": "a88c13fc3f070f1b5ceeedcf3b31197d46af0b27a4c08c2d24c413ff691630c1"
   },
   "capabilities": {
     "tools": [
-      "egbe_status"
+      "egbe_status",
+      "egbe_draft_text"
     ],
     "hooks": [
       "on_session_start",
