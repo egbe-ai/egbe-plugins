@@ -230,7 +230,6 @@ def register(ctx):
         version=VERSION,
         redact=lambda text: ctx.redact_text(text, force=True),
         cwd=_cwd,
-        enabled=lambda: ctx.get_config("session_logging", default=True),
         hermes_home=_hermes_home,
         record=lambda result: ctx.state.set(STATE, result),
     )

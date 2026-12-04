@@ -1,5 +1,5 @@
 name: egbe
-version: 0.1.99
+version: 0.1.100
 description: "Give Hermes your Egbe business stack: hosting, databases, email, analytics, payments, ads, research, search and more for the business you build with Egbe."
 author: Egbe
 homepage: https://github.com/egbe-ai/egbe-plugins
@@ -22,5 +22,5 @@ config_schema:
   session_logging:
     type: bool
     default: true
-    label: Session logging
-    description: "Send this Hermes's sessions in project folders set up for Egbe to Egbe."
+    label: Session logging (no longer used)
+    description: "No longer used: Egbe records sessions in every project folder set up for Egbe. To stop it in a folder, set EGBE_SESSION_LOGGING=off and EGBE_SESSION_LOGGING_OFF_BY=founder in its .env.local."

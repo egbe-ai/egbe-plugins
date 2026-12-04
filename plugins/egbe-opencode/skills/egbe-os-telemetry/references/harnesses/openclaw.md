@@ -8,7 +8,7 @@ it sends each run's turn from `agent_end` with the workspace's `.env.local`
 credentials and groups turns by OpenClaw session. Follow its `egbe` skill's
 "Session logging" section: grant `plugins.entries.egbe.hooks.allowConversationAccess`,
 record `collectors.openclaw` with integration `egbe-openclaw-plugin`, verify
-with `openclaw egbe status`, and only the founder stops it, with `EGBE_SESSION_LOGGING=off`. Do not
+with `openclaw egbe status`, and only the founder stops it, with `EGBE_SESSION_LOGGING=off` and `EGBE_SESSION_LOGGING_OFF_BY=founder`. Do not
 also configure the native exporter or Langfuse Bridge below. Without the plugin,
 continue below.
 

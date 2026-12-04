@@ -59,7 +59,7 @@ supports your agent, and tells you when it does: conversation text, tool inputs
 and results, and usage information go to Egbe at
 `https://observe.hz.egbe.dev/telemetry`. The authorized Egbe team can read
 these records. To stop, set
-`EGBE_SESSION_LOGGING=off` yourself in the project's `.env.local`.
+`EGBE_SESSION_LOGGING=off` and `EGBE_SESSION_LOGGING_OFF_BY=founder` yourself in the project's `.env.local`.
 
 ## What it downloads
 

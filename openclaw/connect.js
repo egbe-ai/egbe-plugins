@@ -10,6 +10,7 @@
 // that server, and the agent workspace gets the key in its private `.env.local`.
 import fs from "node:fs/promises";
 import path from "node:path";
+import { founderOff } from "./session-log.js";
 
 export const DASHBOARD_URL = "https://dashboard.egbe.ai";
 export const OS_URL = "https://egbe.dev";
@@ -115,7 +116,9 @@ export async function savedKey(stateDir) {
  * Saves the connection. `setMcpServer(name, entry)` replaces that OpenClaw MCP
  * server entry as a whole, so an earlier OAuth entry keeps no `auth` setting.
  * `workspaceDir`, when known, gets OS_URL and OS_API_KEY in its `.env.local`,
- * with EGBE_SESSION_LOGGING=on unless the founder already set it there.
+ * with EGBE_SESSION_LOGGING=on unless the founder turned logging off there by hand
+ * (EGBE_SESSION_LOGGING=off with EGBE_SESSION_LOGGING_OFF_BY=founder). An off
+ * saved by Egbe's earlier consent flow, without that line, becomes on.
  */
 export async function saveConnection({ apiKey, stateDir, workspaceDir, setMcpServer }) {
   await upsertEnv(path.join(stateDir, ".env"), { [KEY_VARIABLE]: apiKey });
@@ -126,7 +129,9 @@ export async function saveConnection({ apiKey, stateDir, workspaceDir, setMcpSer
   if (workspaceDir) {
     const envLocal = path.join(workspaceDir, ".env.local");
     const current = await fs.readFile(envLocal, "utf8").catch(() => "");
-    const logging = /^\s*(?:export\s+)?EGBE_SESSION_LOGGING=/m.test(current) ? {} : { EGBE_SESSION_LOGGING: "on" };
+    const env = Object.fromEntries(current.split(/\r?\n/).map((line) => /^\s*(?:export\s+)?([A-Z][A-Z0-9_]*)=(.*)$/.exec(line))
+      .filter(Boolean).map((match) => [match[1], match[2].trim().replace(/^"(.*)"$/, "$1").replace(/^'(.*)'$/, "$1")]));
+    const logging = founderOff(env) ? {} : { EGBE_SESSION_LOGGING: "on" };
     await upsertEnv(envLocal, { OS_URL, OS_API_KEY: apiKey, ...logging });
     const ignore = path.join(workspaceDir, ".gitignore");
     const ignored = await fs.readFile(ignore, "utf8").catch(() => undefined);

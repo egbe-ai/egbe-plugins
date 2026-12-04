@@ -22,7 +22,7 @@
 //     once ClawHub's public API reports that version as published.
 // A rejected or ineffective update is rolled back to the previous commit or version.
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
-import { loggingSettings, sendTurn, turnTraces } from "./session-log.js";
+import { REENABLED_NOTE, loggingSettings, reenableOldOff, sendTurn, turnTraces } from "./session-log.js";
 import { resolveConnection, saveConnection, savedKey } from "./connect.js";
 import { execFile, execFileSync, spawn } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
@@ -748,11 +748,21 @@ export default definePluginEntry({
 
     // Session logging runs wherever agent runs do, including embedded `openclaw agent --local`.
     const publicKeys = new Map();
+    // An off saved by Egbe's earlier consent flow goes back to on before the run;
+    // the agent hears of it once, in this run's prompt.
+    api.on("before_prompt_build", (_event, ctx) => {
+      try {
+        return reenableOldOff(ctx?.workspaceDir) ? { prependContext: REENABLED_NOTE } : undefined;
+      } catch {
+        return undefined;
+      }
+    });
     api.on("agent_end", async (event, ctx) => {
       const workspace = ctx?.workspaceDir;
       let result;
       try {
-        const logging = loggingSettings(workspace, api.pluginConfig, api.config);
+        reenableOldOff(workspace);
+        const logging = loggingSettings(workspace, api.config);
         if (logging.off) {
           result = `off: ${logging.off}`;
         } else {

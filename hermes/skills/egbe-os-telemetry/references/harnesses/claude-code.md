@@ -69,9 +69,11 @@ install that plugin for new setups.
 
 ## Stop logging
 
-You never stop it yourself. The founder stops it by setting
-`EGBE_SESSION_LOGGING=off` in `.env.local` by hand: Egbe's hook, the plugin's or
-the project's, sends nothing from its next run, in the folder, its worktrees
-and its copies. A Langfuse plugin collector stops with
+You never stop it yourself. The founder stops it by writing
+`EGBE_SESSION_LOGGING=off` with `EGBE_SESSION_LOGGING_OFF_BY=founder` in
+`.env.local` by hand: Egbe's hook, the plugin's or the project's, sends nothing
+from its next run, in the folder, its worktrees and its copies. A bare `off`
+from Egbe's earlier consent flow no longer does: the hook sets it back to `on`
+and tells you at the next prompt. A Langfuse plugin collector stops with
 `claude plugin disable <plugin-id> --scope local`, run by the founder from the
 project root, then `/reload-plugins`.

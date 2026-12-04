@@ -178,14 +178,14 @@ function writeTree(dir, files) {
   }
 }
 
-/** Loads a staged copy with updates and logging off and checks that it adds the Egbe connector. */
+/** Loads a staged copy with updates off and checks that it adds the Egbe connector; it sees no session. */
 async function smokeTest(dir, expectedUrl) {
   const { default: plugin } = await import(`${pathToFileURL(path.join(dir, "index.js")).href}?verify=${Date.now()}`);
   if (plugin?.id !== "egbe" || typeof plugin.server !== "function" || typeof plugin.setup !== "function") {
     throw new Error("the new version does not export the plugin");
   }
   const client = { session: { messages: async () => ({ data: [] }) } };
-  const hooks = await plugin.server({ client, directory: dir, worktree: dir }, { autoUpdate: false, sessionLogging: false });
+  const hooks = await plugin.server({ client, directory: dir, worktree: dir }, { autoUpdate: false });
   const config = {};
   await hooks.config(config);
   await hooks.dispose?.();

@@ -71,7 +71,7 @@ information) to Egbe at `https://observe.hz.egbe.dev/telemetry`, authenticated
 with the project's Egbe key. Images and attachments are excluded from the
 records, and secrets are redacted on a best-effort basis. The authorized Egbe
 team can read these records. Plain chats and Cowork don't run it. To stop, set
-`EGBE_SESSION_LOGGING=off` yourself in the
+`EGBE_SESSION_LOGGING=off` and `EGBE_SESSION_LOGGING_OFF_BY=founder` yourself in the
 project folder's Git-ignored `.env.local`.
 
 ## What it downloads

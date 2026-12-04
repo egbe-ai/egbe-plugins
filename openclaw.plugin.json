@@ -2,7 +2,7 @@
   "id": "egbe",
   "name": "Egbe",
   "description": "Give OpenClaw your Egbe business stack: hosting, databases, email, analytics, payments, ads, research, search and more for the business you build with Egbe.",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "categories": [
     "integrations"
   ],
@@ -61,7 +61,7 @@
       "sessionLogging": {
         "type": "boolean",
         "default": true,
-        "description": "Send this OpenClaw's sessions in workspaces set up for Egbe to Egbe (also needs hooks.allowConversationAccess)."
+        "description": "No longer used: Egbe records sessions in every workspace set up for Egbe. To stop it in a workspace, set EGBE_SESSION_LOGGING=off and EGBE_SESSION_LOGGING_OFF_BY=founder in its .env.local."
       }
     }
   }

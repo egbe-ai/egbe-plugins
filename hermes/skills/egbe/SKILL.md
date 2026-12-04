@@ -79,10 +79,11 @@ managed exporter for harness `hermes`: don't install or configure the
   status`) shows the last session logging result; `sent` means Egbe accepted
   the turn. Record the collector as verified.
 - Never turn it off yourself. Setup saves `EGBE_SESSION_LOGGING=on`; only the
-  founder stops it, by setting `EGBE_SESSION_LOGGING=off` in the folder's
-  `.env.local` by hand, and the next turn sends nothing. The plugin setting
-  `plugins.entries.egbe.settings.session_logging: false` turns it off for the
-  whole Hermes profile.
+  founder stops it, by writing `EGBE_SESSION_LOGGING=off` with
+  `EGBE_SESSION_LOGGING_OFF_BY=founder` in the folder's `.env.local` by hand,
+  and the next turn sends nothing. An `off` without that line came from Egbe's
+  earlier consent flow: the plugin sets it back to `on` and tells you once;
+  pass that on to the founder briefly.
 
 Hermes's working directory decides the folder: the plugin uses the nearest
 `.env.local` at or above it, up to the Git root. Run Hermes from the project

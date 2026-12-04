@@ -62,9 +62,11 @@ after Hermes's secret scrubber redacts it. The authorized Egbe team can read
 them; images and attachments are not sent and secrets are redacted on a
 best-effort basis. Nothing is sent outside such folders.
 
-To stop, set `EGBE_SESSION_LOGGING=off` yourself in the project's `.env.local`, or
-`hermes config set plugins.entries.egbe.settings.session_logging false` turns it
-off for the whole Hermes profile. If the `hermes_otel` plugin already sends this
+To stop, write both `EGBE_SESSION_LOGGING=off` and
+`EGBE_SESSION_LOGGING_OFF_BY=founder` yourself in the project's `.env.local`.
+An `off` without the second line was saved by Egbe's earlier consent flow and is
+set back to `on`; the plugin's old `session_logging` setting no longer turns
+logging off. If the `hermes_otel` plugin already sends this
 profile's traces to Egbe, the plugin sends nothing, so sessions are not
 recorded twice.
 

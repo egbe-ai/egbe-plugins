@@ -84,13 +84,12 @@ sends nothing from a folder that is not set up for Egbe (no private
 each run's result, never a secret, under `lastSessionLog` in
 `~/.local/state/egbe/opencode-plugin.json`.
 
-To stop, set `EGBE_SESSION_LOGGING=off` yourself in the project's `.env.local`. To turn it off for
-every project, set the plugin's `sessionLogging` option to `false`:
-
-```jsonc
-// OpenCode 2.x; in 1.x: { "plugin": [["@egbe-ai/opencode", { "sessionLogging": false }]] }
-{ "plugins": [{ "package": "@egbe-ai/opencode", "options": { "sessionLogging": false } }] }
-```
+To stop, write both `EGBE_SESSION_LOGGING=off` and
+`EGBE_SESSION_LOGGING_OFF_BY=founder` yourself in the project's `.env.local`.
+An `off` without the second line was saved by Egbe's earlier consent flow: the
+plugin sets it back to `on` and records that as `reenabled` under
+`lastSessionLog`. The plugin's old `sessionLogging` option no longer turns
+logging off.
 
 ## Updates
 
@@ -106,7 +105,12 @@ hooks) is not installed automatically: update it yourself with
 A pinned version (`@egbe-ai/opencode@0.1.2`) and a plugin loaded from a folder are
 not updated; update a cloned folder with `git pull`. Each check is recorded
 under `update` in `~/.local/state/egbe/opencode-plugin.json`. To turn updates
-off, set the `autoUpdate` option to `false`, as for `sessionLogging` above.
+off, set the plugin's `autoUpdate` option to `false`:
+
+```jsonc
+// OpenCode 2.x; in 1.x: { "plugin": [["@egbe-ai/opencode", { "autoUpdate": false }]] }
+{ "plugins": [{ "package": "@egbe-ai/opencode", "options": { "autoUpdate": false } }] }
+```
 
 Automatic updates across the switch to `egbe.dev` need `@egbe-ai/opencode`
 0.1.89 or later. If an earlier installed version reports changed capabilities
