@@ -80,8 +80,19 @@ the project's current policy before inferring a charge or funded runway.
 Base URL: `https://egbe.dev`. Authenticate every call with
 `Authorization: Bearer $OS_API_KEY`.
 
-Wallet operations are `GET /wallet/balance`, `GET /wallet/policy` and
-`POST /wallet/topup`. Per-service usage limits are `GET /me/limits` (`egbe-os-me`).
+| Route | Use |
+| --- | --- |
+| `GET /wallet/balance` | Available, settled and held funds |
+| `GET /wallet/policy` | Operating fees, usage pricing, depletion and retention |
+| `POST /wallet/topup` | Prepare a Stripe top-up link |
+| `GET /wallet/skill` | Pointer to this skill |
+| `GET /me/limits` | Per-service usage limits (`egbe-os-me`) |
+
+For Wallet funds, charges and top-ups, call only these paths; Wallet alerts
+stay at `GET /notifications/wallet` (`egbe-os-notifications`). No route lists
+Wallet transactions, journal entries or charges. If Egbe OS answers 404, do
+not guess another path: use a route its message names only if it does what
+you need, otherwise tell the founder the operation is not available.
 
 ## Check balance
 
