@@ -70,6 +70,9 @@ doesn't need it and say what waits on that permission. While `egbe_skill` works,
 
 # Tools
 
+When using a shell, submit each Egbe request in its own tool call. See
+[harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
+
 Low-level external capabilities behind one endpoint. Call
 `/tools/{provider}/{path}` with `Authorization: Bearer $OS_API_KEY`; we forward
 to the right provider. List providers with `GET /tools`.

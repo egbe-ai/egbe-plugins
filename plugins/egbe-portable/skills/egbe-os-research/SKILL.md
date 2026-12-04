@@ -70,6 +70,9 @@ lists these cases.
 
 # Deep research
 
+When using a shell, submit each Egbe request in its own tool call. See
+[harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
+
 Use this capability when a task needs a cited, multi-source web research report.
 OS owns the engine and model routing; callers provide the research question and
 instructions, never a provider or model.

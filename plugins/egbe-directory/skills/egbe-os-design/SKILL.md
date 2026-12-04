@@ -70,6 +70,9 @@ doesn't need it and say what waits on that permission. While `egbe_skill` works,
 
 # Design references
 
+When using a shell, submit each Egbe request in its own tool call. See
+[harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
+
 Search references from shipped products and retrieve their concrete values and
 source attribution:
 

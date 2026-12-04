@@ -70,6 +70,9 @@ doesn't need it and say what waits on that permission. While `egbe_skill` works,
 
 # Error tracking (Sentry)
 
+When using a shell, submit each Egbe request in its own tool call. See
+[harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
+
 Use OS `errors` to connect an app to Sentry and inspect its failures. The gateway
 resolves ownership from the project key; no provider token is needed. Preserve
 an existing working SDK, DSN and event tags rather than installing them again.

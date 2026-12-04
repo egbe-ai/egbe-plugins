@@ -70,6 +70,9 @@ lists these cases.
 
 # Notifications
 
+When using a shell, submit each Egbe request in its own tool call. See
+[harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
+
 Wallet notices cover low spendable balance, balance recovery and automatic pauses of campaigns or other advertising assets. Check for unread notices at the start of each turn with the founder about a connected business. They stay available while the wallet is paused.
 
 ```text

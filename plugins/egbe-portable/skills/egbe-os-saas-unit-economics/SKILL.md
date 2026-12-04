@@ -78,6 +78,9 @@ lists these cases.
 
 # Subscription unit economics
 
+When using a shell, submit each Egbe request in its own tool call. See
+[harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
+
 Calculate the economics needed for the current question using product evidence,
 applicable benchmarks and explicit assumptions. Take the question and acceptable
 risk from the caller's concrete task or plan. This skill supplies

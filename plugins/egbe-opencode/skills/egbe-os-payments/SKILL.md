@@ -70,6 +70,9 @@ lists these cases.
 
 # Payments
 
+When using a shell, submit each Egbe request in its own tool call. See
+[harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
+
 Build payments through Egbe OS, not through provider credentials or direct
 payment-gateway routes. Base URL: `https://egbe.dev`. Authenticate with
 `Authorization: Bearer $OS_API_KEY`.

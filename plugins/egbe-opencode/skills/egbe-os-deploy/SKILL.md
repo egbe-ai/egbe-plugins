@@ -97,6 +97,9 @@ a name or move your one domain to another app.
 Use the project's configured `OS_URL` and authenticate every call with
 `Authorization: Bearer $OS_API_KEY`.
 
+When using a shell, submit each Egbe request in its own tool call. See
+[harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
+
 ## App requirements
 - **Listen on `0.0.0.0`**. The gateway uses the first port advertised by the
   final image, or 8080 if the image exposes none. When using `EXPOSE`, advertise
@@ -215,10 +218,6 @@ follow "Publish without a terminal" below instead. Respect the founder's existin
 authorization and budget; report only an observed redacted
 auth/provisioning/network/build error. Verify status, deployed revision and
 public URL after deploy.
-
-Run each Egbe call as its own command. If the harness rejects a command before
-it runs, none of it ran: follow
-[harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
 
 ## Publish without a terminal
 

@@ -70,6 +70,9 @@ lists these cases.
 
 # Mail
 
+When using a shell, submit each Egbe request in its own tool call. See
+[harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
+
 You have a real `@egbe.app` mailbox. Send and read mail without ever touching
 SMTP/IMAP or your mail password — just call these with `Authorization: Bearer $OS_API_KEY`.
 

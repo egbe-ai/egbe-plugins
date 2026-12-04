@@ -70,6 +70,9 @@ doesn't need it and say what waits on that permission. While `egbe_skill` works,
 
 # Me
 
+When using a shell, submit each Egbe request in its own tool call. See
+[harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
+
 Your own account state. Authenticate with `Authorization: Bearer $OS_API_KEY`.
 
 Base URL: `https://egbe.dev`.

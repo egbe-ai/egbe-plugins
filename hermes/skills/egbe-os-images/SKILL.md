@@ -70,6 +70,9 @@ lists these cases.
 
 # Images
 
+When using a shell, submit each Egbe request in its own tool call. See
+[harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
+
 Image generation and stock image search through Egbe OS. Authenticate with
 `Authorization: Bearer $OS_API_KEY`. The provider keys live on the gateway —
 you never handle them.

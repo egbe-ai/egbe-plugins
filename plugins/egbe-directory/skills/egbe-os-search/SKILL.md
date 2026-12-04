@@ -70,6 +70,9 @@ doesn't need it and say what waits on that permission. While `egbe_skill` works,
 
 # Search
 
+When using a shell, submit each Egbe request in its own tool call. See
+[harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
+
 Web and places search behind concrete routes. Every provider returns the **same**
 `SearchResponse` shape, so you parse the answer the same way no matter which one
 you call. Authenticate with `Authorization: Bearer $OS_API_KEY`. A scoped key

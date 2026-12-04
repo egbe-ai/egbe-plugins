@@ -70,6 +70,9 @@ doesn't need it and say what waits on that permission. While `egbe_skill` works,
 
 # Wallet
 
+When using a shell, submit each Egbe request in its own tool call. See
+[harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
+
 The prepaid Wallet funds periodic project operation and metered services such
 as AI and paid tools. New accounts start with a small free-tier balance. Read
 the project's current policy before inferring a charge or funded runway.

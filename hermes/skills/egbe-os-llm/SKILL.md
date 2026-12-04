@@ -70,6 +70,9 @@ lists these cases.
 
 # LLM
 
+When using a shell, submit each Egbe request in its own tool call. See
+[harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
+
 OpenAI-compatible chat completions, routed through your account — you don't
 handle the model key. Authenticate with `Authorization: Bearer $OS_API_KEY`.
 

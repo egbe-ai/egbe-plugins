@@ -128,7 +128,11 @@ doesn't need it and say what waits on that permission. While `egbe_skill` works,
    Before step 2, read `setup.json` back: continue only when it records
    `consent: granted` and a source above applies to this harness; otherwise set
    up no logging.
-2. Read `GET /telemetry`. If `data.available` is false, report that logging is
+2. When using a shell, submit each Egbe request in its own tool call. Keep
+   setup file writes, output redirection and permission changes separate from
+   the request. See
+   [harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
+   Read `GET /telemetry`. If `data.available` is false, report that logging is
    unavailable and continue Egbe setup without it.
 3. Check whether the environment already supplies a managed session exporter.
    Reuse it only when its installed integration/version, project scope,

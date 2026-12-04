@@ -70,6 +70,9 @@ doesn't need it and say what waits on that permission. While `egbe_skill` works,
 
 # Work with your database
 
+When using a shell, submit each Egbe request in its own tool call. See
+[harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
+
 Use the founder's existing `OS_API_KEY` and configured `OS_URL` (normally
 `https://egbe.dev`). No additional key or scope is needed. Requests use
 `Authorization: Bearer $OS_API_KEY` and return the usual `{code,message,data}` envelope.

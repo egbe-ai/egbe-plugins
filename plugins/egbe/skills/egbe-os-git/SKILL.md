@@ -70,6 +70,9 @@ doesn't need it and say what waits on that permission. While `egbe_skill` works,
 
 # Git
 
+When using a shell, submit each Egbe request in its own tool call. See
+[harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
+
 Native Git can push, fetch and clone through `https://egbe.dev/git/http/<repo>.git`
 using `Authorization: Bearer $OS_API_KEY` with the `git` scope. OS resolves your
 account's Forgejo owner and credential internally. The remote contains no secret;

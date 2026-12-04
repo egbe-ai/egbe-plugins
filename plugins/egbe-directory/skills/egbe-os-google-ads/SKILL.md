@@ -70,6 +70,9 @@ doesn't need it and say what waits on that permission. While `egbe_skill` works,
 
 # Google Ads
 
+When using a shell, submit each Egbe request in its own tool call. See
+[harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
+
 Inspect and modify the selected Google Search objects through Egbe OS. Use the
 requested configuration and exact owned IDs; a status read, edit or pause does
 not require a campaign-planning package.

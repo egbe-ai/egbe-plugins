@@ -70,6 +70,9 @@ doesn't need it and say what waits on that permission. While `egbe_skill` works,
 
 # Support Tickets
 
+When using a shell, submit each Egbe request in its own tool call. See
+[harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
+
 Use Egbe's built-in support to contact the Egbe team and track human handoffs.
 No external helpdesk connection is required. The team sees your ticket and acts
 on it; check replies in a later session.

@@ -70,6 +70,9 @@ lists these cases.
 
 # Scrape (Apify)
 
+When using a shell, submit each Egbe request in its own tool call. See
+[harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
+
 Structured web scraping behind one shape. Address everything as
 `/scrape/{source}/...` where `source` is `apify` (the only source today; more drop
 in later). Authenticate with `Authorization: Bearer $OS_API_KEY`.

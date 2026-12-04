@@ -70,6 +70,9 @@ lists these cases.
 
 # Your app's public address
 
+When using a shell, submit each Egbe request in its own tool call. See
+[harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
+
 Every app you deploy always has a **canonical host** — `my-app-e64a1fbe2153.n.egbe.app`.
 It works, but it carries your instance id, so it reads like plumbing rather than
 a product.

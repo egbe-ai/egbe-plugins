@@ -70,6 +70,9 @@ doesn't need it and say what waits on that permission. While `egbe_skill` works,
 
 # Fleet GTM Knowledge
 
+When using a shell, submit each Egbe request in its own tool call. See
+[harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
+
 Use this skill while preparing or materially revising `segment -> offer ->
 channel` hypotheses. The report is supporting evidence, not a mandatory source:
 when it contains no genuinely comparable experiment, continue from the current
