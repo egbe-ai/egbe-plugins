@@ -29,3 +29,7 @@ footer, and extend the page for the product's actual data handling. Keep private
 displayed content out of recordings with the recorder's `data-block-selector`
 when adding sensitive product surfaces; input masking alone does not hide all
 text displayed on the page.
+
+`metadata.icons` in `src/app/layout.tsx` links a placeholder icon, because
+hosting serves no `/favicon.ico`. Replace it with the product's icon when one
+exists; do not remove it without adding another.

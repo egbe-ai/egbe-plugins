@@ -110,6 +110,12 @@ Use the project's configured `OS_URL` and authenticate every call with
   analytics site and inject `GET /analytics/<slug>/tracking` config into the app
   shell. The deploy skill does not define product event names; read
   `GET /analytics/events` for the canonical funnel contract.
+- **Ship a site icon.** Hosting serves no default `/favicon.ico`; without an icon
+  link, browsers request it and log a 404 on every page. An app from the
+  `egbe-os-design-landing-page` scaffold already sets a placeholder in
+  `metadata.icons` (`src/app/layout.tsx`): keep it or replace it with the
+  product's icon. Other Next.js apps set `metadata.icons` or add `app/icon.*`;
+  other apps add a `<link rel="icon">` to the head or serve `/favicon.ico`.
 
 ## Saved customer work
 
