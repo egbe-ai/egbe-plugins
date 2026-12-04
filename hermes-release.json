@@ -1,14 +1,14 @@
 {
-  "version": "0.1.100",
-  "commit": "7d3f98cb01e9de3585365969645107cec911ad75",
+  "version": "0.1.101",
+  "commit": "05068b03ca14c1dd8b6d0af723d9570fdebf652c",
   "files": {
     "LICENSE": "31466a3cfd5e56e90893ddf905dda35fa9720d595aab1e3c9283ec9ab712ca1c",
     "README.md": "3648cd765b3b88ac66fce18c2fe9dd50bfa3ed918edfb8326f2e3771ccfa389f",
     "__init__.py": "dcbda5ed0cbfe7c97e025391653111489040e128e413a8281f6103f399e467c3",
     "after-install.md": "6f53ee0eaf633e2e8a96586515a82bfacf5902946c8f02b6ce50cfa75bbf4def",
-    "plugin.yaml": "3a4a45632975d9b510e5851056c53b8028caf3d48f8efbafdc0a7d600d4821ab",
+    "plugin.yaml": "1d0a5002ad15da9fe8bd5d865c0d8d61809d6d8cd2e96d0ad361cd7e37a06eeb",
     "session_log.py": "852c417d53c82c84a5d73317aaea6e0ca5e4642b464bfde5056789c4aae5a143",
-    "skills/.egbe-catalog/manifest.json": "bc4ba4851deb5e856a0f542ec040c9f6cf62052b597f6037921aea6322dcd0a3",
+    "skills/.egbe-catalog/manifest.json": "f6acdcfa159c74bebe73db6c3ed4841610e47accbc600e04a90d1c2a3ba9efce",
     "skills/egbe/SKILL.md": "4a16d5e77da67581d583f3df61cb2bef93993e67727e01ea4ea47a1cc15aa6bd",
     "skills/egbe-os-analytics/SKILL.md": "0b3fa9202bfa396992a4990d08d35559d0b70f916247a3cae781ca5e84ca4315",
     "skills/egbe-os-analytics/canonical-events.v1.json": "d2590afd0238147127fa9c34787a954d693a847176e5334f18aa48db2d58cab5",
@@ -479,7 +479,7 @@
     "skills/egbe-os-tools/SKILL.md": "453fbaca436156652b1dfb97f42d28f2b2c7d9e7bd05d273680b3bf6cfd117b6",
     "skills/egbe-os-tools/references/theona.md": "1dd80cc1acb3941d344ba2c819587a5a8157ae37dcb80d78413597fcc4a6874b",
     "skills/egbe-os-wallet/SKILL.md": "3f2016b0c45bffe2901133d7b9887f63008345e0d015c163c45dbbd5155fb8c6",
-    "skills/egbe-setup/EGBE.md": "c4e50c41429eef0f7ff1ace5e68fa55c9c6e3bf3ccb25d9f7f795ad95df3d3fa",
+    "skills/egbe-setup/EGBE.md": "e7f5e8746fe75029f28e45c34398888df77fa1a822c6068d1e837cc290ee4830",
     "skills/egbe-setup/SKILL.md": "35f8c294023604da68e3e419cf4545297a9cef9ef24c90f0ff6a3ce028f50811",
     "skills/egbe-setup/references/project.md": "10cde15fabfa56ccd348c1f5413c738ec02ad5df432071dd55e46a7f4da4b980",
     "updater.py": "a88c13fc3f070f1b5ceeedcf3b31197d46af0b27a4c08c2d24c413ff691630c1"
