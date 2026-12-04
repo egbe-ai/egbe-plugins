@@ -22,7 +22,11 @@ and verify its creative; do not recreate the campaign merely to change a headlin
    campaign fields directly under `body`. Validation consumes no quota, places
    no wallet hold and makes no Meta writes. Resolve the blockers it reports.
 2. Preserve the exact clean spec, returned plan and token. Check targeting,
-   assets and budget against the authorized inputs. The token does not
+   assets and budget against the authorized inputs. For an image, that check
+   is that `image_ref` is the hash the upload returned or the notes recorded;
+   do not call `GET /ads/meta/raw/adimages`, which is upload-only and returns
+   405 ([recorded hash](../runtime/api-reference.md#reuse-a-recorded-image-hash)).
+   The token does not
    establish consent. A clean plan verifies configuration; its conversion
    eligibility does not prove live event matching. Use the
    [pixel checks](../runtime/pixel-install.md#verification) for tracking evidence.

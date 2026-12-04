@@ -11,5 +11,8 @@ Preserve paid generation request IDs and results before considering a retry.
 
 Upload PNG/JPEG via `POST /ads/meta/raw/adimages` with `image_base64` (or a
 public HTTPS `image_url` through the Egbe connector) and `filename`. Save the Meta hash: `CampaignSpec.creatives[].image_ref` uses it,
-not a path or arbitrary URL. See [API](../runtime/api-reference.md) and
-[video](talking-head.md).
+not a path or arbitrary URL. A hash already recorded in the notes is used
+as-is; `adimages` has no GET route to list or view images (405), so ask the
+founder to confirm the image instead
+([recorded hash](../runtime/api-reference.md#reuse-a-recorded-image-hash)).
+See [API](../runtime/api-reference.md) and [video](talking-head.md).

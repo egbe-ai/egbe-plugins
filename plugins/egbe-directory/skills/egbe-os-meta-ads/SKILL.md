@@ -107,6 +107,9 @@ reads an inclusive window. Meta also accepts `period`. Unknown query names fail 
   [attribution](references/runtime/shared-analytics-attribution.md).
 - Media: [images](references/creative/creative-specs.md) and
   [video](references/creative/talking-head.md).
+  Uploads are POST-only: use an image hash from the notes as `image_ref`
+  and never `GET /ads/meta/raw/adimages` to list or check it (405); ask the
+  founder to confirm the image ([recorded hash](references/runtime/api-reference.md#reuse-a-recorded-image-hash)).
 
 ## Execution constraints
 

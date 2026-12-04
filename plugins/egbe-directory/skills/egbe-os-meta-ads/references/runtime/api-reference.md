@@ -198,6 +198,27 @@ creative.object_story_spec.link_data.image_hash
 
 Do not create an intended image ad without an `image_hash`.
 
+### Reuse a recorded image hash
+
+`adimages` and `advideos` are upload-only: `POST` is the only method. No OS
+route lists, downloads or previews uploaded media, so
+`GET /ads/meta/raw/adimages` returns 405. Do not probe it, and do not
+re-upload merely to see an image.
+
+When the notes or an earlier upload record a hash, put that hash in
+`creatives[].image_ref` as-is. For example, notes that say
+"Hero image: uploaded to Meta, image_hash `a1b2c3`" give:
+
+```json
+"creatives": [{"image_ref": "a1b2c3", "headline": "...", "primary_text": "..."}]
+```
+
+`POST /ads/meta/plan` blocks a creative without `image_ref`
+(`IMAGE_REF_MISSING`); Meta itself checks the hash when apply creates the ad.
+A clean plan is enough to continue. To confirm what the image shows, ask the
+founder, who holds the original, when you present the plan for approval; say
+which hash and note you used rather than claiming you viewed the image.
+
 ## Upload Video
 
 Upload an approved completed MP4 creative to receive `video_id`:
