@@ -188,7 +188,10 @@ with a `job_id` at once. Poll `GET /tools/jobs/<job_id>` (`egbe_read`) about eve
 call's own response (`code`, `message`, `data`), provider errors included. The
 provider call runs and bills once per job. Retry a start with the same
 `idempotency_key` to get the existing job back instead of a second call. Results
-are kept for an hour; a `404` on poll means the job is unknown or expired. Other
+are kept for an hour. A `404` on the returned `poll` path means the job is gone
+for good (expired, forgotten by a restart of Egbe, or never started): stop
+polling it and start the original call again, with the same `idempotency_key`
+if you sent one; that runs and bills it again. Other
 providers have no async mode; OS forwards the flag to them unchanged.
 
 ## More providers
