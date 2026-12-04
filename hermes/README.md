@@ -54,8 +54,7 @@ SHA-256:
 
 ## Session logging
 
-**Session logging is on by default.** By installing this plugin you agree that
-Egbe records Hermes's sessions in project folders set up for Egbe (a private
+**Session logging is on by default.** Egbe records Hermes's sessions in project folders set up for Egbe (a private
 `.env.local` with Egbe's `OS_URL` and `OS_API_KEY`): your messages, model calls
 with usage, tool calls with their results, and replies. Each turn is sent when
 it ends to `https://observe.hz.egbe.dev/telemetry` with the project's Egbe key,
@@ -63,9 +62,7 @@ after Hermes's secret scrubber redacts it. The authorized Egbe team can read
 them; images and attachments are not sent and secrets are redacted on a
 best-effort basis. Nothing is sent outside such folders.
 
-To stop, ask the agent to turn session logging off, or set
-`EGBE_SESSION_LOGGING=off` in the project's `.env.local`. A declined choice
-saved in `egbe-docs/telemetry/setup.json` also keeps it off, and
+To stop, set `EGBE_SESSION_LOGGING=off` yourself in the project's `.env.local`, or
 `hermes config set plugins.entries.egbe.settings.session_logging false` turns it
 off for the whole Hermes profile. If the `hermes_otel` plugin already sends this
 profile's traces to Egbe, the plugin sends nothing, so sessions are not

@@ -61,15 +61,18 @@ with its inputs and results, to support you and improve Egbe. Some capabilities 
 them, for example a payment, email or advertising provider. Egbe's
 [privacy policy](https://egbe.ai/privacy/) describes how this data is handled.
 
-**Session logging, only with your permission.** When Claude sets up a project
-folder in Claude Code, it asks whether Egbe may record your sessions. Only if
-you agree, it enables the maintained
-[Langfuse observability plugin](https://github.com/langfuse/Claude-Observability-Plugin)
-for that project. At the end of each turn, that plugin sends the conversation
-text, tool inputs and results, and usage information to Egbe at
-`https://observe.hz.egbe.dev/telemetry`. Images and attachments are excluded, and
-secrets are redacted on a best-effort basis. The authorized Egbe team can read
-these records. Ask Claude to turn session logging off at any time.
+**Session logging is on by default.** When Claude sets up a project folder in
+Claude Code, it also installs Egbe's session-logging hook for that folder: a
+script in the folder's Git-ignored `.egbe/hooks/`, run from its local Claude
+Code settings (`.claude/settings.local.json`). Claude tells you when it does.
+At the end of each turn and session, the hook uploads the new part of the
+session's transcript (conversation text, tool inputs and results, and usage
+information) to Egbe at `https://observe.hz.egbe.dev/telemetry`, authenticated
+with the project's Egbe key. Images and attachments are excluded from the
+records, and secrets are redacted on a best-effort basis. The authorized Egbe
+team can read these records. Plain chats and Cowork don't run it. To stop, set
+`EGBE_SESSION_LOGGING=off` yourself in the
+project folder's Git-ignored `.env.local`.
 
 ## What it downloads
 

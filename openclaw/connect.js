@@ -114,7 +114,8 @@ export async function savedKey(stateDir) {
 /**
  * Saves the connection. `setMcpServer(name, entry)` replaces that OpenClaw MCP
  * server entry as a whole, so an earlier OAuth entry keeps no `auth` setting.
- * `workspaceDir`, when known, gets OS_URL and OS_API_KEY in its `.env.local`.
+ * `workspaceDir`, when known, gets OS_URL and OS_API_KEY in its `.env.local`,
+ * with EGBE_SESSION_LOGGING=on unless the founder already set it there.
  */
 export async function saveConnection({ apiKey, stateDir, workspaceDir, setMcpServer }) {
   await upsertEnv(path.join(stateDir, ".env"), { [KEY_VARIABLE]: apiKey });
@@ -123,7 +124,10 @@ export async function saveConnection({ apiKey, stateDir, workspaceDir, setMcpSer
   process.env[KEY_VARIABLE] = apiKey;
   await setMcpServer("egbe", mcpServer());
   if (workspaceDir) {
-    await upsertEnv(path.join(workspaceDir, ".env.local"), { OS_URL, OS_API_KEY: apiKey });
+    const envLocal = path.join(workspaceDir, ".env.local");
+    const current = await fs.readFile(envLocal, "utf8").catch(() => "");
+    const logging = /^\s*(?:export\s+)?EGBE_SESSION_LOGGING=/m.test(current) ? {} : { EGBE_SESSION_LOGGING: "on" };
+    await upsertEnv(envLocal, { OS_URL, OS_API_KEY: apiKey, ...logging });
     const ignore = path.join(workspaceDir, ".gitignore");
     const ignored = await fs.readFile(ignore, "utf8").catch(() => undefined);
     if (ignored !== undefined && !/^\.env\.local$/m.test(ignored)) {

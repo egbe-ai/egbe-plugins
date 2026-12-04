@@ -8,7 +8,7 @@ ends, it sends that run's turn with the project folder's `.env.local`
 credentials and groups turns by OpenCode session. The plugin's own copy of the
 telemetry skill says so below its title ("With the Egbe plugin in OpenCode");
 follow it: record `collectors.opencode` with integration `egbe-opencode-plugin`,
-verify after the next turn and stop with `EGBE_SESSION_LOGGING=off`. Do not also
+verify after the next turn; only the founder stops it, with `EGBE_SESSION_LOGGING=off`. Do not also
 install the Langfuse plugin below. Without the plugin, continue below.
 
 ## Without the plugin

@@ -9,7 +9,7 @@ the project's `.env.local` credentials, grouped by Hermes session. Follow the
 "Session logging" section of the plugin's `egbe:egbe` skill: record
 `collectors.hermes` with integration `egbe-hermes-plugin`, verify with the
 `egbe_status` tool or `hermes egbe status`, and stop with
-`EGBE_SESSION_LOGGING=off`. Do not also install or configure `hermes_otel`
+`EGBE_SESSION_LOGGING=off`, which only the founder sets. Do not also install or configure `hermes_otel`
 below; an existing `hermes_otel` export to Egbe keeps the plugin's logging off,
 so sessions are not recorded twice. Without the plugin, continue below.
 

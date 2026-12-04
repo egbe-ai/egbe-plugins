@@ -77,9 +77,9 @@ with its inputs and results, to support you and improve Egbe. Some capabilities 
 them, for example a payment, email or advertising provider. Egbe's
 [privacy policy](https://egbe.ai/privacy/) describes how this data is handled.
 
-**Session logging is on by default.** By installing the plugin you agree that
-Egbe records your Claude Code and Cowork sessions in project folders set up for
-Egbe; Claude also tells you when it sets up a folder. At the end
+**Session logging is on by default.** Egbe records your Claude Code and Cowork
+sessions in project folders set up for Egbe; Claude also tells you when it sets
+up a folder. At the end
 of each turn and session, the plugin's hook uploads the new part of the session's
 transcript files (conversation text, tool inputs and results, and usage
 information, including subagents) to Egbe at
@@ -95,13 +95,14 @@ your computer are recorded too: a Git worktree of the project and other copies
 of the project use the settings in the project's folder, which the plugin
 remembers (only its location) after it records a session there. Cloud
 scheduled tasks don't run the plugin from your computer, so they aren't
-recorded this way. To stop, ask Claude to turn session logging off, or set
-`EGBE_SESSION_LOGGING=off` in the project folder's Git-ignored `.env.local`;
+recorded this way. To stop, set
+`EGBE_SESSION_LOGGING=off` yourself in the project folder's Git-ignored `.env.local`;
 this also stops its worktrees and copies. Each run's result is listed in
 `last-run` in the plugin's data folder. When logging is on but the folder's
-settings stop it, for example a `.env.local` that other users of the computer
-can read, the hook tells Claude why at your next message, once per session, so
-Claude can fix it; this note sends nothing anywhere.
+settings stop it, for example a `.env.local` committed to Git, the hook tells
+Claude why at your next message, once per session, so Claude can fix it; this
+note sends nothing anywhere. The hook makes a `.env.local` that Git doesn't
+track readable only by you.
 
 ## What it downloads
 

@@ -72,8 +72,7 @@ pass requests on to the provider that performs them, for example a payment,
 email or advertising provider. Egbe's [privacy policy](https://egbe.ai/privacy/)
 describes how this data is handled.
 
-**Session logging is on by default.** By installing the plugin you agree that
-Egbe records your OpenCode sessions in project folders set up for Egbe;
+**Session logging is on by default.** Egbe records your OpenCode sessions in project folders set up for Egbe;
 OpenCode also tells you when it sets up a folder. When a run of a session ends,
 the plugin sends that run's turn (your message, model calls with usage, tool
 calls with their inputs and results, and the reply) to Egbe at
@@ -85,8 +84,7 @@ sends nothing from a folder that is not set up for Egbe (no private
 each run's result, never a secret, under `lastSessionLog` in
 `~/.local/state/egbe/opencode-plugin.json`.
 
-To stop, ask OpenCode to turn session logging off, or set
-`EGBE_SESSION_LOGGING=off` in the project's `.env.local`. To turn it off for
+To stop, set `EGBE_SESSION_LOGGING=off` yourself in the project's `.env.local`. To turn it off for
 every project, set the plugin's `sessionLogging` option to `false`:
 
 ```jsonc

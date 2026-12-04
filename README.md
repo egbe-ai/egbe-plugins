@@ -62,7 +62,7 @@ attachments are not sent and secrets are redacted on a best-effort basis.
 OpenClaw lets the plugin read conversations only after
 `openclaw config set plugins.entries.egbe.hooks.allowConversationAccess true`,
 which the agent runs during setup and OpenClaw may ask you to approve. To stop,
-ask the agent to turn session logging off, or set `EGBE_SESSION_LOGGING=off` in
+set `EGBE_SESSION_LOGGING=off` yourself in
 the workspace's `.env.local`.
 
 In [Hermes Agent](https://hermes-agent.nousresearch.com), install the native
@@ -90,8 +90,7 @@ Egbe: your messages, model calls with usage, tool calls with their results, and
 replies, sent after each turn to `https://observe.hz.egbe.dev/telemetry` with
 the project's Egbe key, after Hermes's secret scrubber redacts them. The
 authorized Egbe team can read them; images and attachments are not sent. To
-stop, ask the agent to turn session logging off, or set
-`EGBE_SESSION_LOGGING=off` in the project's `.env.local`.
+stop, set `EGBE_SESSION_LOGGING=off` yourself in the project's `.env.local`.
 
 Other agents that load [Agent Plugins](https://agent-plugins.org) packages,
 such as Codex, Cursor and GitHub Copilot, use
@@ -118,7 +117,7 @@ Session logging is on by default here too: in project folders set up for
 Egbe, the plugin sends each run's turn (your messages, model calls with usage,
 tool calls with their results, and replies) to
 `https://observe.hz.egbe.dev/telemetry` with the project's Egbe key. To stop,
-ask OpenCode to turn it off or set `EGBE_SESSION_LOGGING=off` in the project's
+set `EGBE_SESSION_LOGGING=off` yourself in the project's
 `.env.local`; the plugin's [README](plugins/egbe-opencode/README.md) has the
 details. The plugin updates itself from npm to verified new versions (the
 `autoUpdate` option turns that off); a plugin loaded from a clone of this

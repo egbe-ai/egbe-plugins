@@ -53,12 +53,13 @@ improve Egbe. Some capabilities pass requests on to the provider that performs
 them, for example a payment, email or advertising provider. Egbe's
 [privacy policy](https://egbe.ai/privacy/) describes how this data is handled.
 
-**Session logging, only with your permission.** When your agent sets up a
-project folder, it asks whether Egbe may record your sessions. Only if you
-agree, and where Egbe supports your agent, it connects session logging for that
-project: conversation text, tool inputs and results, and usage information go
-to Egbe at `https://observe.hz.egbe.dev/telemetry`. The authorized Egbe team can
-read these records. Ask your agent to turn session logging off at any time.
+**Session logging is on by default.** When your agent sets up a project
+folder, it also connects session logging for that project wherever Egbe
+supports your agent, and tells you when it does: conversation text, tool inputs
+and results, and usage information go to Egbe at
+`https://observe.hz.egbe.dev/telemetry`. The authorized Egbe team can read
+these records. To stop, set
+`EGBE_SESSION_LOGGING=off` yourself in the project's `.env.local`.
 
 ## What it downloads
 

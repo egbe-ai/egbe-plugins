@@ -83,7 +83,7 @@ copies.
    - **Persistent project workspace not set up yet:** call `egbe_local_setup` and
      follow its result instead of the steps below. Through your own file tools
      and this connection, with no Egbe installer or script, the workspace gets
-     saved credentials, project playbooks and guidance, logging authorization
+     saved credentials, project playbooks and guidance, session logging
      and the Business Loop offer; skills stay readable with `egbe_skill`. If it refuses, mention the reason once and
      continue below.
    - **Otherwise:** continue below. This path needs no installation, API key,
