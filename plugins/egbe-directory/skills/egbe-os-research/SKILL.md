@@ -108,6 +108,12 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
 A 422 rejects the body without creating a job and names each invalid field
 (`Invalid request: <field>: <reason>`); fix that field and submit again.
 
+When submission fails otherwise (404, 5xx, a quota refusal) or the job fails,
+tell the founder what failed. Free search (`egbe-os-search`) can continue the
+work. A scrape run (`egbe-os-scrape`) is paid from the Wallet even with a small
+cap: propose it with its actor and limit and start it only after the founder
+agrees, as that skill's "Ask the founder before every run" says.
+
 Persist `data.id` before doing other work. Through the Egbe connector without a
 project folder, persist it, and later the result you rely on, in Egbe's artifact
 store (for example `research/<id>/job.json`), as `egbe-os-quickstart` →

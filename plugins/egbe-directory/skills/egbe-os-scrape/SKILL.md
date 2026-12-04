@@ -84,7 +84,36 @@ identity automatically. Never mint or deploy an Apify-specific key, and never
 introduce `APIFY_API_KEY` or a direct provider token for this OS capability.
 
 The lifecycle is the same regardless of source:
-**account → discover an actor → run it → read the rows.**
+**account → discover an actor → founder approves the run → run it → read the rows.**
+
+## Ask the founder before every run
+
+Every `POST /scrape/{source}/run` is paid from the Wallet, plus the usage fee
+(`egbe-os-wallet`), within the limits in [Run limits](#run-limits): a charge cap
+for pay-per-event actors, only the timeout for compute-billed ones. Account,
+actor search and actor schema reads are free; a run is not.
+
+Start a run only when the founder approved this spending for this work, in this
+conversation or in a recorded project approval that covers the run's purpose
+and cap. Otherwise stop before the call and ask in one message: the actor, what
+it collects and why, its limit (the cap, or the timeout for a compute-billed
+actor), and what you will do if they decline. Wait for
+their answer.
+
+- A small cap, $0.50 included, is still spend and still needs approval.
+- A failed, unavailable or 404 research or search call is not approval, and
+  neither is a request for research in general. Report the failure and ask
+  before replacing it with a paid run.
+- Approval covers the runs and cap the founder agreed to; another or a larger
+  run needs a new yes.
+
+For example, when `POST /research` failed and the local competitors are missing:
+
+> Deep research is unavailable right now (404). I can collect up to 50 competing
+> studios in your city, with ratings and review counts, from Google Maps with the
+> Apify `compass/crawler-google-places` actor, capped at $0.50 plus the usage fee
+> from your Wallet. Shall I run it, or should I continue with free web search
+> only?
 
 ## Account
 
@@ -113,6 +142,7 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
 
 ## Run — synchronous (default)
 
+Run only after the founder approved it ([above](#ask-the-founder-before-every-run)).
 The simplest path: `sync` is true by default, so the call blocks and returns the
 scraped rows directly. Keep `limit` small to save credits, and always set the
 actor's own cap field (`maxResults`, `maxPagesPerQuery`, …) inside `input`.
@@ -160,12 +190,6 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
 
 ## Run limits
 
-Each run is paid from the Wallet: up to its charge cap, plus the usage fee
-(`egbe-os-wallet`). Start one only within spending the founder authorized for
-this work; otherwise state the actor, the cap and why, and ask first. A small
-cap is not approval, and a failed research or search call is no reason to
-skip asking.
-
 Every run stops after one hour and carries a $2 charge cap. The provider
 enforces the cap for pay-per-event actors. An actor billed for compute, such
 as `apify/website-content-crawler`, is bounded by the timeout instead. A run
@@ -174,7 +198,8 @@ fewer rows) and keeps the rows collected so far: poll the run for its
 `dataset_id` and read that dataset.
 
 Tighten either limit for one run with `timeout_seconds` and `max_charge_usd`
-(at least 0.01):
+(at least 0.01). A lower cap bounds spend; it does not replace the founder's
+approval ([above](#ask-the-founder-before-every-run)):
 
 ```bash
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/scrape/apify/run" -s -X POST  \
