@@ -289,18 +289,37 @@ def request_method(arguments):
     return method or ("HEAD" if head else "GET" if get or not data else "POST")
 
 
+CATALOG_STATUS_HEADER = "x-egbe-catalog-status"
+CATALOG_NOTICES = {"update_available": "CATALOG OUTDATED", "partial": "CATALOG PARTIAL"}
+
+
 def responses(headers):
-    """(status, request ID) of each final response in a curl header dump."""
+    """(status, request ID, catalog status) of the non-interim responses in a curl header dump."""
     found = []
+    response = None
     for line in headers.splitlines():
         status = re.match(r"HTTP/\S+\s+(\d{3})\b", line)
         if status:
-            found.append([status[1], "-"])
+            response = [status[1], "-", None]
+            advisory = None
+            proxy_connect = status[1] == "200" and line[status.end():].strip().lower() == "connection established"
+            found.append(response)
+            continue
+        if not line:
+            if response is not None and not proxy_connect:
+                response[2] = advisory
+            response = None  # HTTP trailers are not response headers.
+            continue
+        if response is None:
             continue
         request_id = re.match(r"(?i)x-egbe-request-id:\s*([A-Za-z0-9-]{1,64})\s*$", line)
-        if request_id and found:
-            found[-1][1] = request_id[1]
-    return [(status, request_id) for status, request_id in found if not status.startswith("1")]
+        if request_id:
+            response[1] = request_id[1]
+        name, _, value = line.partition(":")
+        if name.lower() == CATALOG_STATUS_HEADER:
+            value = value.strip()
+            advisory = value if value in CATALOG_NOTICES else None
+    return [tuple(response) for response in found if not response[0].startswith("1")]
 
 
 def trailer_release(release):
@@ -333,7 +352,7 @@ def run_traced(args, arguments, url):
     finally:
         os.unlink(dump)
     # Retries or a proxy CONNECT add earlier responses; the last one is the answer.
-    status, request_id = final[-1] if final else ("000", "-")
+    status, request_id, advisory = final[-1] if final else ("000", "-", None)
     if code == 0 and int(status) >= 400:
         code = 22  # curl's own --fail exit code; the body was still printed.
     try:
@@ -343,6 +362,12 @@ def run_traced(args, arguments, url):
         separate = True
     sys.stdout.flush()
     line = trailer(status, request_id, request_method(arguments), url, catalog_release())
+    if code in (0, 22) and request_id != "-" and advisory:
+        line = (
+            f"egbe-curl: {CATALOG_NOTICES[advisory]}. For a shell-installed catalog, run Quickstart's "
+            "sync-catalog.py --check. For a connector-managed workspace, compare releases with egbe_setup.\n"
+            + line
+        )
     hint = transport_failure(code, urlsplit(url).hostname)
     if hint:
         line = "egbe-curl: " + hint + "\n" + line
