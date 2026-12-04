@@ -53,3 +53,15 @@ Report implemented and verified scope separately from untested behavior and cust
 impact. Use EGBE's handoff for incomplete work. Where a human will verify later, use
 [private review](workflows/private-review-handoff.md) so the access and steps remain
 usable after the implementation agent stops.
+
+## Before ending a turn
+
+Before you reply, account for every check that ran in it: tests, builds, HTTP
+requests, installs, Git and deploy commands. For each one still failing, either
+fix the cause and re-run that check, or report it to the founder as open, with
+its command and exit status or error and what you will do next. Remove
+credentials, tokens and signed or private URLs from any command you quote. Never
+describe the work as done, working or verified while a check still fails. A
+check you did not run is unverified, not passed; a later unrelated success does
+not clear it. In a scheduled routine run, an unchanged blocker follows
+product-routines' Same blocker again rule instead of a repeated report.

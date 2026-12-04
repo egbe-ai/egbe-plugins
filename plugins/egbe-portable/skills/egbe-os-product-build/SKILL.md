@@ -92,7 +92,8 @@ not permission to invent one. A narrow repair needs no complete PRD or new app.
 - Read [engineering planning](references/engineering.md) before choosing the
   implementation. It covers requirements, state, dependencies and failure boundaries.
 - Follow [execution and verification](references/execution.md) for implementation,
-  regression checks, saved work, release and resumable progress.
+  regression checks, saved work, release and resumable progress. Before ending a
+  turn, apply its [failing-check rule](references/execution.md#before-ending-a-turn).
 - For platform integrations, read [capability discovery](references/capabilities.md)
   and the relevant current domain contract before selecting an approach.
 - For a compatible application foundation, read [shipped foundations](references/foundations.md).
