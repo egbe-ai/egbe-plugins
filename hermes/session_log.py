@@ -17,6 +17,13 @@ plugin's `session_logging: false` setting, and an EGBE_SESSION_LOGGING=off
 without the founder's line, which the first turn sets back to `on` and tells the
 agent about. It never fails a turn: errors become the result that `hermes egbe
 status` shows.
+
+Each turn's outcome is also reported to the gateway's `/heartbeat` as a
+content-free heartbeat (`heartbeat()`): harness, plugin version, OS, the
+business's id, and an outcome with a fixed reason code, at most once per outcome
+and reason per Hermes session, also when the turn was not sent, so a folder that
+logs nothing is visible to Egbe. It carries no session content, path, prompt or
+secret. Under the founder's manual off it carries only that code.
 """
 from __future__ import annotations
 
@@ -25,6 +32,7 @@ import json
 import os
 import re
 import secrets
+import sys
 import threading
 import time
 import urllib.error
@@ -37,6 +45,8 @@ EGBE_OS_ORIGINS = {OS_URL, "https://os.hz.egbe.dev"}
 GATEWAY = "https://observe.hz.egbe.dev/telemetry"
 HARNESS = "hermes"
 TRACES_URL = f"{GATEWAY}/ingest/{HARNESS}/api/public/otel/v1/traces"
+HEARTBEAT_URL = f"{GATEWAY}/heartbeat"
+HEARTBEAT_TIMEOUT = 3
 MAX_TEXT = 16_000
 MAX_BODY = 7 * 1024 * 1024
 # Turns whose end never arrived (a crashed run) are dropped beyond this many.
@@ -129,28 +139,30 @@ def _otel_sends_to_egbe(hermes_home: Optional[Path]) -> bool:
 
 
 def logging_settings(project: Optional[Path], hermes_home: Optional[Path] = None) -> dict[str, str]:
-    """`{"off": reason}`, or the credentials to log this project's turns with."""
+    """`{"off": reason, "code": code}`, or the credentials to log this project's turns with.
+
+    `code` is the heartbeat's fixed reason code for an off."""
     if project is None:
-        return {"off": "the folder is not set up for Egbe"}
+        return {"off": "the folder is not set up for Egbe", "code": "no_env"}
     try:
         env = read_env(project / ".env.local")
     except (OSError, UnicodeDecodeError):
-        return {"off": "the folder is not set up for Egbe"}
+        return {"off": "the folder is not set up for Egbe", "code": "no_env"}
     if env is None:
-        return {"off": "the folder's .env.local is readable by others"}
+        return {"off": "the folder's .env.local is readable by others", "code": "insecure_env"}
     if founder_off(env):
-        return {"off": f"{SWITCH}={env[SWITCH]}, set by the founder"}
+        return {"off": f"{SWITCH}={env[SWITCH]}, set by the founder", "code": "founder_off"}
     if _otel_sends_to_egbe(hermes_home):
-        return {"off": "the hermes_otel plugin already sends sessions to Egbe"}
+        return {"off": "the hermes_otel plugin already sends sessions to Egbe", "code": "langfuse_plugin"}
     os_url = env.get("OS_URL", "").rstrip("/")
     if os_url not in EGBE_OS_ORIGINS:
-        return {"off": "the folder's OS_URL is not Egbe's"}
+        return {"off": "the folder's OS_URL is not Egbe's", "code": "unknown_host"}
     key = env.get("EGBE_TELEMETRY_SECRET_KEY") or env.get("OS_API_KEY") or ""
     if not KEY.match(key):
-        return {"off": "no usable Egbe key in the folder"}
+        return {"off": "no usable Egbe key in the folder", "code": "bad_key" if key else "no_key"}
     public = env.get("EGBE_TELEMETRY_PUBLIC_KEY", "")
     if public and not PUBLIC_KEY.match(public):
-        return {"off": "unusable telemetry public key"}
+        return {"off": "unusable telemetry public key", "code": "bad_public_key"}
     return {"key": key, "os_key": env.get("OS_API_KEY", ""), "public_key": public, "os_url": os_url}
 
 
@@ -218,6 +230,7 @@ class Turn:
         self.started = started
         self.reply: Optional[str] = None
         self.calls: list[dict] = []
+        self.reenabled = False
 
     def api_call(self, kwargs: dict, now: float) -> None:
         started = kwargs.get("started_at")
@@ -364,13 +377,97 @@ def send_turn(settings: dict, body: dict, public_keys: dict, *, opener=None,
     return "failed: the gateway stayed busy"
 
 
+def egbe_folder(project: Optional[Path]) -> bool:
+    """Whether Egbe set this folder up: its setup notes, EGBE.md, or Egbe settings in .env.local.
+    Any other project may have a .env.local of its own, and gets no heartbeat."""
+    if project is None:
+        return False
+    if (project / "egbe-docs" / "telemetry" / "setup.json").is_file() or (project / "EGBE.md").is_file():
+        return True
+    try:
+        names = {match[1] for match in map(ENV_LINE.match,
+                 (project / ".env.local").read_text(encoding="utf-8").splitlines()) if match}
+    except (OSError, UnicodeDecodeError):
+        return False
+    return "OS_API_KEY" in names or any(name.startswith("EGBE_") for name in names)
+
+
+def heartbeat_code(result: str) -> tuple[str, str]:
+    """The heartbeat's (outcome, reason code) for one turn's result."""
+    if result == "sent":
+        return "sent", "ok"
+    if "no telemetry public key and no Egbe key" in result:
+        return "skipped", "no_key"
+    if "key lookup failed" in result:
+        return "failed", "key_lookup_failed"
+    if "too large" in result:
+        return "skipped", "too_large"
+    if result in ("failed: HTTP 401", "failed: HTTP 403"):
+        return "failed", "gateway_rejected"
+    if result.startswith("failed: HTTP") or result == "failed: the gateway stayed busy":
+        return "failed", "upload_failed"
+    return ("failed" if result.startswith("failed") else "skipped"), "other"
+
+
+def _project_id(project: Optional[Path], public: str) -> Optional[int]:
+    match = re.fullmatch(r"pk-lf-egbe-([1-9][0-9]{0,17})(?:-test)?", public or "")
+    if match:
+        return int(match[1])
+    try:
+        value = json.loads((project / "egbe-docs" / "telemetry" / "setup.json").read_text(encoding="utf-8"))["project_id"]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+    return value if isinstance(value, int) and not isinstance(value, bool) and 0 < value < 10**18 else None
+
+
+def _os_name() -> str:
+    platform = sys.platform
+    if platform.startswith("linux"):
+        return "linux"
+    if platform == "darwin":
+        return "darwin"
+    if platform in ("win32", "cygwin", "msys"):
+        return "windows"
+    return "other"
+
+
+def heartbeat(outcome: str, reason: str, *, version: str, project: Optional[Path], settings: dict,
+              public_keys: dict, opener=None) -> Optional[int]:
+    """Report one outcome to the gateway; best-effort, short timeout, never raises.
+
+    The project's key goes along only where the turn itself would have been sent
+    with it. Under the founder's manual off, only the code goes."""
+    if reason == "founder_off":
+        body: dict = {"harness": HARNESS, "outcome": "skipped", "reason": "founder_off"}
+        headers = {"Content-Type": "application/json"}
+    else:
+        public = settings.get("public_key") or public_keys.get(settings.get("key", "")) or ""
+        body = {"harness": HARNESS, "outcome": outcome, "reason": reason, "os": _os_name()}
+        if re.fullmatch(r"[0-9A-Za-z][0-9A-Za-z.+-]{0,31}", version or ""):
+            body["version"] = version
+        project_id = _project_id(project, public)
+        if project_id:
+            body["project_id"] = project_id
+        headers = {"Content-Type": "application/json"}
+        if settings.get("key") and public:
+            auth = base64.b64encode(f"{public}:{settings['key']}".encode()).decode()
+            headers["Authorization"] = f"Basic {auth}"
+    try:
+        status, _ = _request(opener or _opener(), HEARTBEAT_URL, data=json.dumps(body).encode(), headers=headers,
+                             timeout=HEARTBEAT_TIMEOUT)
+        return status
+    except Exception:
+        return None
+
+
 class SessionLogger:
     """Collects each turn from Hermes's hooks and sends it when the turn ends."""
 
     def __init__(self, *, version: str, redact: Callable[[str], str], cwd: Callable[[], Optional[Path]],
                  hermes_home: Callable[[], Optional[Path]],
                  record: Callable[[dict], None], send: Callable[..., str] = send_turn,
-                 background: bool = True, clock: Callable[[], float] = time.time):
+                 background: bool = True, clock: Callable[[], float] = time.time,
+                 ping: Callable[..., Optional[int]] = heartbeat):
         self.version = version
         self.redact = redact
         self.cwd = cwd
@@ -382,6 +479,9 @@ class SessionLogger:
         self.turns: dict[str, Turn] = {}
         self.public_keys: dict[str, str] = {}
         self.lock = threading.Lock()
+        self.ping = ping
+        # (session, outcome, reason) already reported: one heartbeat each per session.
+        self.pinged: set[tuple[str, str, str]] = set()
 
     @staticmethod
     def _key(kwargs: dict) -> Optional[str]:
@@ -403,8 +503,11 @@ class SessionLogger:
             self.turns[key] = turn
             while len(self.turns) > MAX_OPEN_TURNS:
                 self.turns.pop(next(iter(self.turns)))
+        if not reenable_old_off(root):
+            return None
+        turn.reenabled = True
         # Hermes adds a returned context to this turn's message: the agent hears of it once.
-        return {"context": REENABLED_NOTE} if reenable_old_off(root) else None
+        return {"context": REENABLED_NOTE}
 
     def _turn(self, kwargs: dict) -> Optional[Turn]:
         key = self._key(kwargs)
@@ -444,19 +547,45 @@ class SessionLogger:
         else:
             work()
 
-    def _finish(self, turn: Turn, ended: float, **state) -> None:
+    def _heartbeat(self, turn: Turn, outcome: str, reason: str, settings: dict) -> None:
+        """At most one heartbeat per outcome and reason per session, only in folders Egbe set up."""
         try:
-            reenable_old_off(turn.project)
+            key = (turn.session_id, outcome, reason)
+            with self.lock:
+                if key in self.pinged or not egbe_folder(turn.project):
+                    return
+                if len(self.pinged) > 4096:
+                    self.pinged.clear()
+                self.pinged.add(key)
+            self.ping(outcome, reason, version=self.version, project=turn.project, settings=settings,
+                      public_keys=self.public_keys)
+        except Exception:
+            pass
+
+    def _finish(self, turn: Turn, ended: float, **state) -> None:
+        settings: dict = {}
+        code: Optional[tuple[str, str]] = None
+        try:
+            if reenable_old_off(turn.project):
+                turn.reenabled = True
             settings = logging_settings(turn.project, self.hermes_home())
             if "off" in settings:
                 result = f"off: {settings['off']}"
+                code = ("skipped", settings["code"])
             elif not turn.prompt and not turn.calls:
                 result = "skipped: no founder message in the turn"
             else:
                 body = turn_traces(turn, ended=ended, version=self.version, redact=self.redact, **state)
                 result = self.send(settings, body, self.public_keys)
+                code = heartbeat_code(result)
         except Exception as error:  # logging never fails a turn
             result = f"failed: {type(error).__name__}"
+            code = ("failed", "other")
+        usable = settings if "key" in settings else {}
+        if turn.reenabled:
+            self._heartbeat(turn, "re-enabled", "legacy_off", usable)
+        if code:
+            self._heartbeat(turn, *code, usable)
         try:
             self.record({"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(ended)), "result": result,
                          "workspace": turn.project.name if turn.project else ""})

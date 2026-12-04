@@ -102,7 +102,12 @@ this also stops its worktrees and copies. Each run's result is listed in
 settings stop it, for example a `.env.local` committed to Git, the hook tells
 Claude why at your next message, once per session, so Claude can fix it; this
 note sends nothing anywhere. The hook makes a `.env.local` that Git doesn't
-track readable only by you.
+track readable only by you. At the end of each turn in a folder set up for
+Egbe, the hook also tells Egbe how the run ended (sent, skipped, failed or
+re-enabled) with a fixed reason code, the hook's version, the operating system
+and the project id, at most once per result per session, so Egbe can see when
+logging fails; it never sends session content, paths or secrets. With your own
+off, it sends only that logging is off.
 
 ## What it downloads
 

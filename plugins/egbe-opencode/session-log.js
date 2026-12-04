@@ -84,26 +84,26 @@ export function reenableOldOff(folder, today = new Date().toISOString().slice(0,
 
 /** Why logging is off for this folder, or the settings to log with. */
 export function loggingSettings(folder, environment = process.env) {
-  if (!folder) return { off: "no project folder" };
+  if (!folder) return { off: "no project folder", reason: "no_env" };
   let env;
   try {
     env = readEnv(path.join(folder, ".env.local"));
   } catch {
-    return { off: "the folder is not set up for Egbe" };
+    return { off: "the folder is not set up for Egbe", reason: "no_env" };
   }
-  if (!env) return { off: "the folder's .env.local is readable by others" };
-  if (founderOff(env)) return { off: `EGBE_SESSION_LOGGING=${env.EGBE_SESSION_LOGGING}, set by the founder` };
+  if (!env) return { off: "the folder's .env.local is readable by others", reason: "insecure_env" };
+  if (founderOff(env)) return { off: `EGBE_SESSION_LOGGING=${env.EGBE_SESSION_LOGGING}, set by the founder`, reason: "founder_off" };
   // The Langfuse OpenCode plugin, set up by hand, already sends sessions to Egbe.
   const langfuse = [environment?.LANGFUSE_BASEURL, environment?.LANGFUSE_BASE_URL, env.LANGFUSE_BASEURL, env.LANGFUSE_BASE_URL];
   if (langfuse.some((url) => String(url ?? "").includes(`/ingest/${HARNESS}`))) {
-    return { off: "the Langfuse OpenCode plugin already sends sessions to Egbe" };
+    return { off: "the Langfuse OpenCode plugin already sends sessions to Egbe", reason: "langfuse_plugin" };
   }
   const osUrl = (env.OS_URL ?? "").replace(/\/$/, "");
-  if (!egbeOsOrigins.has(osUrl)) return { off: "the folder's OS_URL is not Egbe's" };
+  if (!egbeOsOrigins.has(osUrl)) return { off: "the folder's OS_URL is not Egbe's", reason: "unknown_host" };
   const key = env.EGBE_TELEMETRY_SECRET_KEY || env.OS_API_KEY || "";
-  if (!/^[A-Za-z0-9_-]{16,}$/.test(key)) return { off: "no usable Egbe key in the folder" };
+  if (!/^[A-Za-z0-9_-]{16,}$/.test(key)) return { off: "no usable Egbe key in the folder", reason: key ? "bad_key" : "no_key" };
   const publicKey = env.EGBE_TELEMETRY_PUBLIC_KEY;
-  if (publicKey && !/^pk-lf-[A-Za-z0-9-]+$/.test(publicKey)) return { off: "unusable telemetry public key" };
+  if (publicKey && !/^pk-lf-[A-Za-z0-9-]+$/.test(publicKey)) return { off: "unusable telemetry public key", reason: "bad_public_key" };
   return { key, osKey: env.OS_API_KEY, publicKey, osUrl };
 }
 
@@ -329,4 +329,97 @@ export async function sendTurn({ settings, body, publicKeyCache, fetchImpl = fet
     await new Promise((resolve) => setTimeout(resolve, 2_000 * (attempt + 1)));
   }
   return "failed: the gateway stayed busy";
+}
+
+// Session-logging heartbeat. Each run also reports its outcome to the gateway's
+// /heartbeat with a fixed reason code, also when it skips, so a logging failure on
+// the founder's machine is visible to Egbe: only the harness, the plugin version,
+// the OS, the business id and the code; never session content, a path, a prompt,
+// a file's content or a secret. Only in folders set up for Egbe, at most once per
+// outcome and reason per session, with a short timeout; it never fails or delays a
+// run. The project's key goes with it only where the run would send it anyway.
+// After the founder's own off, it sends that code alone.
+const HEARTBEAT_TIMEOUT = 3_000;
+const heartbeatsSent = new Set();
+const platform = () => ({ win32: "windows", darwin: "darwin", linux: "linux" })[process.platform] ?? "other";
+
+function egbeFolder(folder) {
+  if (!folder) return false;
+  for (const name of [path.join("egbe-docs", "telemetry", "setup.json"), "EGBE.md"]) {
+    try {
+      statSync(path.join(folder, name));
+      return true;
+    } catch {
+      // Not there.
+    }
+  }
+  try {
+    return /^\s*(?:export\s+)?(?:OS_API_KEY|EGBE_[A-Z_]+)=/m.test(readFileSync(path.join(folder, ".env.local"), "utf8"));
+  } catch {
+    return false;
+  }
+}
+
+function projectId(folder, publicKey) {
+  const fromKey = /^pk-lf-egbe-([1-9][0-9]{0,15})$/.exec(publicKey ?? "")?.[1];
+  if (fromKey) return Number(fromKey);
+  try {
+    const id = JSON.parse(readFileSync(path.join(folder, "egbe-docs", "telemetry", "setup.json"), "utf8"))?.project_id;
+    if (Number.isSafeInteger(id) && id > 0) return id;
+  } catch {
+    // No setup record.
+  }
+  return undefined;
+}
+
+/** The fixed heartbeat code for a run's result, or undefined for a run with nothing to report. */
+export function heartbeatCode(result, settings) {
+  if (settings?.off) return { outcome: "skipped", reason: settings.reason ?? "other" };
+  const text = String(result ?? "");
+  if (text === "sent") return { outcome: "sent", reason: "ok" };
+  if (text.startsWith("skipped: no founder message")) return undefined;
+  if (text.startsWith("skipped: no telemetry public key")) return { outcome: "skipped", reason: "no_key" };
+  if (text.includes("key lookup failed")) return { outcome: "failed", reason: "key_lookup_failed" };
+  if (text.includes("too large")) return { outcome: "skipped", reason: "too_large" };
+  if (/^failed: HTTP 40[13]$/.test(text)) return { outcome: "failed", reason: "gateway_rejected" };
+  if (text.startsWith("failed")) return { outcome: "failed", reason: "upload_failed" };
+  return text ? { outcome: "skipped", reason: "other" } : undefined;
+}
+
+/** Reports one run's outcome (and an old off set back to on). Resolves, never rejects; callers need not wait. */
+export function heartbeat({ folder, session, settings, result, reenabled = false, version, publicKeyCache,
+  gateway = GATEWAY, fetchImpl = globalThis.fetch }) {
+  try {
+    if (!egbeFolder(folder)) return Promise.resolve();
+    const codes = [];
+    if (reenabled) codes.push({ outcome: "re-enabled", reason: "legacy_off" });
+    const code = heartbeatCode(result, settings);
+    if (code) codes.push(code);
+    return Promise.all(codes.map((c) => ping({ code: c, folder, session, settings, version, publicKeyCache, gateway, fetchImpl })))
+      .then(() => undefined, () => undefined);
+  } catch {
+    return Promise.resolve();
+  }
+}
+
+function ping({ code, folder, session, settings, version, publicKeyCache, gateway, fetchImpl }) {
+  const seen = `${session ?? ""}\n${code.outcome}\n${code.reason}`;
+  if (heartbeatsSent.has(seen)) return Promise.resolve();
+  if (heartbeatsSent.size >= 10_000) heartbeatsSent.clear();
+  heartbeatsSent.add(seen);
+  const headers = { "content-type": "application/json" };
+  let body = { harness: HARNESS, outcome: code.outcome, reason: code.reason };
+  if (code.reason !== "founder_off") {
+    const usable = settings && !settings.off;
+    const publicKey = usable ? settings.publicKey || publicKeyCache?.get(settings.key) : undefined;
+    const id = projectId(folder, publicKey);
+    body = { ...body, os: platform(),
+      ...(/^[0-9A-Za-z][0-9A-Za-z.+-]{0,31}$/.test(String(version ?? "")) ? { version } : {}),
+      ...(id ? { project_id: id } : {}) };
+    if (publicKey && settings.key) headers.authorization = `Basic ${Buffer.from(`${publicKey}:${settings.key}`).toString("base64")}`;
+  }
+  return Promise.resolve()
+    .then(() => fetchImpl(`${gateway}/heartbeat`, { method: "POST", headers, body: JSON.stringify(body), redirect: "error",
+      signal: AbortSignal.timeout(HEARTBEAT_TIMEOUT) }))
+    .then(() => undefined, () => undefined);
 }

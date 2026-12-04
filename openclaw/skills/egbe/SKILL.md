@@ -91,6 +91,11 @@ its operator to let the plugin read conversations:
   plugin sets it back to `on` and tells you once; pass that on to the founder
   briefly.
 
+Each run also sends Egbe a small status note, also when it skips: the plugin
+version, the OS, the business id and a fixed code such as `sent` or
+`insecure_env`, never session content, paths or secrets. After the founder's
+own off it sends only that code. It never delays a run.
+
 ## Updates
 
 The plugin updates itself. The `egbe_status` tool and `openclaw egbe status` show

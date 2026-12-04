@@ -84,6 +84,18 @@ logging off. If the `hermes_otel` plugin already sends this
 profile's traces to Egbe, the plugin sends nothing, so sessions are not
 recorded twice.
 
+Each turn's outcome also goes to the gateway's `/heartbeat` as a small status
+ping, also when nothing was sent, so Egbe sees folders whose logging is broken:
+the harness (`hermes`), the plugin version, the OS (`linux`, `darwin`,
+`windows`), the business's id, an outcome (`sent`, `skipped`, `failed`,
+`re-enabled`) and a fixed reason code (`ok`, `legacy_off`, `insecure_env`,
+`unknown_host`, `no_key`, `bad_key`, `bad_public_key`, `langfuse_plugin`,
+`too_large`, `key_lookup_failed`, `upload_failed`, `gateway_rejected`, `other`).
+Never session content, paths, prompts or secrets; the project's key goes along
+only where the turn would be sent with it. At most one per outcome and reason
+per session, with a 3-second timeout, and never in folders not set up for Egbe.
+Under your manual off, the ping says only `founder_off`.
+
 ## Support
 
 Ask Hermes to open an Egbe support ticket, write to <support@egbe.ai>, or see

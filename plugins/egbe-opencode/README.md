@@ -91,6 +91,15 @@ plugin sets it back to `on` and records that as `reenabled` under
 `lastSessionLog`. The plugin's old `sessionLogging` option no longer turns
 logging off.
 
+Each run also sends a small status note to the gateway's `/heartbeat`, also when
+it skips, so Egbe sees logging failures: the harness, the plugin version, the OS
+(`linux`, `darwin`, `windows`), the business id and a fixed outcome and reason
+code (for example `skipped` / `insecure_env`). Never session content, paths,
+prompts, file contents or secrets; the project's key goes with it only where the
+run would send it anyway. At most one note per outcome and reason per session,
+with a 3-second timeout; it never delays or fails a run. After your own off
+(`EGBE_SESSION_LOGGING_OFF_BY=founder`) it sends only the `founder_off` code.
+
 ## Updates
 
 The plugin updates itself from npm when OpenCode runs for a while: a minute

@@ -22,7 +22,7 @@
 //     once ClawHub's public API reports that version as published.
 // A rejected or ineffective update is rolled back to the previous commit or version.
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
-import { REENABLED_NOTE, loggingSettings, reenableOldOff, sendTurn, turnTraces } from "./session-log.js";
+import { REENABLED_NOTE, heartbeat, loggingSettings, reenableOldOff, sendTurn, turnTraces } from "./session-log.js";
 import { resolveConnection, saveConnection, savedKey } from "./connect.js";
 import { execFile, execFileSync, spawn } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
@@ -752,7 +752,10 @@ export default definePluginEntry({
     // the agent hears of it once, in this run's prompt.
     api.on("before_prompt_build", (_event, ctx) => {
       try {
-        return reenableOldOff(ctx?.workspaceDir) ? { prependContext: REENABLED_NOTE } : undefined;
+        if (!reenableOldOff(ctx?.workspaceDir)) return undefined;
+        void heartbeat({ folder: ctx?.workspaceDir, session: ctx?.sessionId || ctx?.sessionKey, reenabled: true,
+          version: LOADED_VERSION });
+        return { prependContext: REENABLED_NOTE };
       } catch {
         return undefined;
       }
@@ -760,9 +763,11 @@ export default definePluginEntry({
     api.on("agent_end", async (event, ctx) => {
       const workspace = ctx?.workspaceDir;
       let result;
+      let logging;
+      let reenabled = false;
       try {
-        reenableOldOff(workspace);
-        const logging = loggingSettings(workspace, api.config);
+        reenabled = reenableOldOff(workspace);
+        logging = loggingSettings(workspace, api.config);
         if (logging.off) {
           result = `off: ${logging.off}`;
         } else {
@@ -772,6 +777,9 @@ export default definePluginEntry({
       } catch (err) {
         result = `failed: ${err.message}`;
       }
+      // Best-effort, in the background: never delays or fails the run.
+      void heartbeat({ folder: workspace, session: ctx?.sessionId || ctx?.sessionKey, settings: logging, result, reenabled,
+        version: LOADED_VERSION, publicKeyCache: publicKeys });
       if (!result.startsWith("sent")) log.debug?.(`[egbe] session logging ${result}`);
       await writeJsonState(sessionLogPath(), { lastSessionLog: { at: new Date().toISOString(), result, workspace: workspace ? path.basename(workspace) : "" } })
         .catch(() => {});

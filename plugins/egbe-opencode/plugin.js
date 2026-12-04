@@ -16,7 +16,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  GATEWAY, OS_URL, lastTurnId, loggingSettings, projectFolder, reenableOldOff, sendTurn, stepsFromV1,
+  GATEWAY, OS_URL, heartbeat, lastTurnId, loggingSettings, projectFolder, reenableOldOff, sendTurn, stepsFromV1,
   stepsFromV2, turnTraces,
 } from "./session-log.js";
 import { statePath, writeState } from "./state.js";
@@ -112,10 +112,11 @@ export function sessionLogger({ api, options, root, readSteps, fetchImpl, record
     const folder = projectFolder(directory, root);
     let result;
     let reenabled = false;
+    let settings;
     try {
       // An off saved by Egbe's earlier consent flow goes back to on; the status says so.
       reenabled = reenableOldOff(folder);
-      const settings = loggingSettings(folder);
+      settings = loggingSettings(folder);
       if (settings.off) {
         result = `off: ${settings.off}`;
       } else {
@@ -133,6 +134,13 @@ export function sessionLogger({ api, options, root, readSteps, fetchImpl, record
       }
     } catch (error) {
       result = `failed: ${error?.message ?? error}`;
+    }
+    // Best-effort, in the background: never delays or fails the run.
+    try {
+      void heartbeat({ folder, session: sessionID, settings, result, reenabled, version: VERSION, publicKeyCache: publicKeys,
+        gateway: gatewayUrl(options), ...(fetchImpl ? { fetchImpl } : {}) });
+    } catch {
+      // An invalid telemetryUrl option: no heartbeat.
     }
     record({ at: new Date().toISOString(), result, session: sessionID, workspace: folder ? path.basename(folder) : "",
       ...(reenabled ? { reenabled: "EGBE_SESSION_LOGGING=off from Egbe's earlier consent flow was set back to on" } : {}) });
