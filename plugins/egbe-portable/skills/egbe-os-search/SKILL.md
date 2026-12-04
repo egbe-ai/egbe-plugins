@@ -158,18 +158,19 @@ map to the provider's recommended presets (`sonar-deep-research` → `high`).
 Async options: `model` (default `sonar-deep-research`), `reasoning_effort`
 (`low|medium|high`), `system_prompt`.
 
-The synchronous route still exists for quick calls, but it is bounded by a short
-timeout: if it can't finish in time it returns a `504` envelope pointing you at
-the async route rather than hanging.
+The synchronous route is for quick fact-checks with the fast preset. It is
+bounded by a short timeout: if it can't finish in time it returns a `504`
+envelope pointing you at the async route rather than hanging.
 
 ```bash
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/search/web/perplexity" -s -X POST  \
  -H 'Content-Type: application/json' \
-  -d '{"query":"quick fact-check","preset":"deep-research"}'
+  -d '{"query":"quick fact-check","preset":"fast-search"}'
 ```
 
-Optional (sync): `preset` (research depth, default `"deep-research"`) and
-`system_prompt`.
+Optional (sync): `preset` (research depth, default `"fast-search"`) and
+`system_prompt`. Deeper presets such as `deep-research` outrun the synchronous
+timeout; use the async route for them.
 
 ## Places (Google) — 200/day
 
