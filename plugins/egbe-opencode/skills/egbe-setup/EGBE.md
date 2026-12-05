@@ -293,8 +293,9 @@ what you will do after receiving the result, rather than leaving an unspecified
 operator to resolve the problem. Continue independent authorized work.
 
 The harness or machine can also block a step: `operation not permitted`,
-`EPERM`, a sandbox or approval refusal, a certificate error or a timeout before
-any Egbe response. These are environment blockers, not failed Egbe services or
+`EPERM`, a sandbox or approval refusal, a denied command or interactive input
+step (such as `write_stdin`), a certificate error or a timeout before any Egbe
+response. These are environment blockers, not failed Egbe services or
 missing work. Follow the installed quickstart's `references/environment.md`: name
 the exact command, file or host to allow and who can allow it, once, then retry
 that step after the change. Do not retry it in a loop, disable certificate checks
