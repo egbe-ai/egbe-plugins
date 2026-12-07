@@ -90,9 +90,10 @@ Base URL: `https://egbe.dev`. Authenticate every call with
 
 For Wallet funds, charges and top-ups, call only these paths; Wallet alerts
 stay at `GET /notifications/wallet` (`egbe-os-notifications`). No route lists
-Wallet transactions, journal entries or charges. If Egbe OS answers 404, do
-not guess another path: use a route its message names only if it does what
-you need, otherwise tell the founder the operation is not available.
+Wallet transactions, journal entries or charges. If Egbe OS answers 404 or
+405, do not guess another path or method: use a route its message names only
+if it does what you need, otherwise tell the founder the operation is not
+available.
 
 ## Check balance
 

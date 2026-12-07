@@ -77,6 +77,10 @@ Privacy-friendly product analytics through the egbe OS analytics capability.
 Authenticate with `Authorization: Bearer $OS_API_KEY`. Base URL:
 `https://egbe.dev`.
 
+Call only the routes and methods this skill lists. If Egbe OS answers 404 or
+405, do not guess another path or method: use a route the response names, or
+report that the operation is not available.
+
 This skill is the source of truth for product analytics event names, attribution,
 and validation rules. Product workflows reference this
 contract instead of inventing event names, UTM fields, or attribution payloads.
@@ -390,6 +394,11 @@ Do not use optional `engagement-click`, `engagement-scroll`, or
 aliases for `cta_click`, `button_click`, or lifecycle events.
 
 ## Register a Site and Get Tracking
+
+Register with `POST /analytics` (no app in the path; the slug goes in the
+body), then read the snippet with `GET /analytics/<app>/tracking`.
+`GET /analytics/<app>` only reads a registered site: `POST /analytics/<app>`
+answers 405.
 
 ```bash
 body=$(mktemp)

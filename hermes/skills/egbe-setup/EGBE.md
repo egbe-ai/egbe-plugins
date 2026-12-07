@@ -50,6 +50,10 @@ successful test checkout shows what worked under test conditions. Verify the
 live payment path before reporting checkout readiness. Customer purchases are
 evidence of paying demand at the tested scope.
 
+Call only the Egbe OS routes a skill lists, with the method it gives. On 404
+or 405, use a route the response names instead of guessing another path or
+method; if none does what you need, say the operation is not available.
+
 Match goals, product stage, obstacles and opportunities to the [skill index
 below](#egbe-skill-index), including during idea discussions. The headings are
 the advertised skill names. For a locally installed Egbe catalog, find the actual
