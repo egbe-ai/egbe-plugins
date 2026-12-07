@@ -212,6 +212,15 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/payments/evidence" -s
 ```
 
+A create reply confirms the provider object exists. Successful creates for
+products, prices, payment links and checkout sessions return a `next_step`
+pointing to `GET /payments/evidence`. Read that evidence and verify checkout on
+the deployed app before reporting checkout, prices or payments as working.
+Report them as unconfirmed until those checks pass.
+
+A successful coupon create points to `GET /payments/coupons/<id>` in its
+`next_step`. Use the returned coupon ID to verify the coupon through that route.
+
 Evidence is scoped to the current instance and intentionally omits customer
 email values. Use it to verify provider objects; do not copy it into a second
 payment-state artifact.
