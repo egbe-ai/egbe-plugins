@@ -54,3 +54,6 @@ plan and results; the playbook holds the ongoing method, not one campaign's setu
 For a question about delivered value or a post-click loss, use the relevant
 [product method](product.md), carrying existing evidence, decisions and uncertainty.
 Do not restart the research or treat a campaign verdict as a verdict on the product.
+
+Before offering a Business Loop after a launch or result, run the saved-loop
+lookup in egbe-os-product-routines ("Check what already exists").

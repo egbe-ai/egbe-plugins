@@ -374,6 +374,10 @@ slug.
 If no entry matches or you still cannot verify the intended deployment,
 report the status check as open.
 
+A read that reports a finished release (a `succeeded` deploy ticket or Convex
+publish job) carries a `next_step` with this business's
+saved-loop lookup. Follow it before offering a Business Loop.
+
 App status returns `{host, runtime, lastDeploy}`. To tell a healthy app from one
 whose latest deploy silently failed, compare the two revision fields:
 
