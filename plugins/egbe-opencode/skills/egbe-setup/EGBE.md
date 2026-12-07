@@ -18,7 +18,8 @@ Read "Offer a Business Loop" in the project's `egbe-os-product-routines` skill
 (`references/run-preset.md`) when this turn establishes a listed milestone or
 when you finish the project's initial setup through `egbe-os-quickstart`.
 Prefer the project copy, then the plugin copy, then the Egbe connector. Follow
-the offer rules, including when to skip it. Even when a one-off step comes first,
+the offer rules, including when to skip it. Run the saved-loop lookup in
+"Check what already exists" before offering. Even when a one-off step comes first,
 it can be the loop's first cycle. Save, start or schedule a loop only after the
 founder agrees to that step. A saved loop is a definition. Say what can be run
 manually, what still needs approval and whether scheduling is confirmed. Promise

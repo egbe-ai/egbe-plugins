@@ -81,7 +81,8 @@ forward, follow [Offer a Business Loop](references/run-preset.md#offer-a-busines
 saved loops and earlier offers, chooses one fitting loop, explains it to the
 founder and saves it for the business once they agree. Read it before you write
 the offer, not after the founder answers: it says what to check first, what the
-offer contains and how to record the answer, a decline included.
+offer contains and how to record the answer, a decline included. Run the
+saved-loop lookup in "Check what already exists" before offering.
 
 For a named preset, a Dashboard card, `Run Egbe Loop <preset-id>`, `Run Egbe Loop mine/<id>` or a saved title, follow
 [Start or resume a Dashboard loop](references/run-preset.md#start-or-resume-a-dashboard-loop). Read a bare ID directly from this skill's `references/presets/<id>.md`. The OS `/loops` API serves private definitions and title discovery.
