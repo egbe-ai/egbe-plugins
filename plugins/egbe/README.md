@@ -118,6 +118,7 @@ Files that exceed the plugin directory's size limits are listed in their
 skill; Claude downloads one from Egbe only when a step needs it and checks its
 SHA-256:
 
+- `egbe-os-analytics/scripts/register_site.py` from https://egbe.dev/skills/egbe-os-analytics/resources/scripts/register_site.py
 - `egbe-os-design-landing-page/assets/lockfiles/accounts/package-lock.json` from https://egbe.dev/skills/egbe-os-design-landing-page/resources/assets/lockfiles/accounts/package-lock.json
 - `egbe-os-design-landing-page/assets/lockfiles/auth-db/package-lock.json` from https://egbe.dev/skills/egbe-os-design-landing-page/resources/assets/lockfiles/auth-db/package-lock.json
 - `egbe-os-design-landing-page/assets/scaffold/package-lock.json` from https://egbe.dev/skills/egbe-os-design-landing-page/resources/assets/scaffold/package-lock.json

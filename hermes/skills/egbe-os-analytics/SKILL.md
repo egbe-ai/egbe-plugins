@@ -413,25 +413,23 @@ body), then read the snippet with `GET /analytics/<app>/tracking`.
 answers 405.
 
 ```bash
-body=$(mktemp)
-cat > "$body" <<'JSON'
-{"app": "my-app", "domain": "my-app-abc1234.n.egbe.app"}
-JSON
-OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/analytics" -s -X POST  \
-  -H "Content-Type: application/json" \
-  -d @"$body"
-rm -f "$body"
+OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/analytics/scripts/register_site.py" my-app my-app-abc1234.n.egbe.app
 
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/analytics/my-app/tracking" -s
 ```
 
-Writing the body to a temporary file and passing `-d @file` keeps shell quoting
-from breaking the JSON. Read the registration's `code` before fetching tracking:
+`register_site.py <app-slug> <deployed-public-host>` builds the exact JSON
+body (`{"app": ..., "domain": ...}`) and POSTs it through `egbe-curl.py`, so do
+not hand-write the body inline with `-d`. It refuses a missing domain or one
+with a scheme or path before sending (exit 2). Through an MCP connection
+without local scripts, send `POST /analytics` with the JSON body
+`{"app": "my-app", "domain": "my-app-abc1234.n.egbe.app"}` instead. Read the registration's `code` before fetching
+tracking:
 
 - **422** means the site was not registered. Send a JSON object with exactly
   `app` (the app slug) and `domain` (the deployed host); the `message` names the
-  missing or invalid field, or says the body is not valid JSON. Fix the body and
-  POST again.
+  missing or invalid field, or says the body is not valid JSON. Fix the
+  app or domain and register again.
 - **404 on `/analytics/<app>/tracking`** means no site is registered for that
   slug yet. Register it with the POST above first; do not retry the tracking read.
 
@@ -600,3 +598,13 @@ pending in product metadata instead of emitting fake events.
 
 Do not put raw emails, secrets, tokens, direct personal identifiers, or payment
 details into Umami payloads. Use non-sensitive internal IDs only when needed.
+
+## Files downloaded on demand
+
+These files belong to this skill but are not bundled with the Egbe plugin.
+When a step uses one, download it to the place that step needs it, for example
+`curl -fsSL <url> -o <destination>`, and check that its SHA-256 matches.
+
+| File | URL | SHA-256 |
+| --- | --- | --- |
+| `scripts/register_site.py` | https://egbe.dev/skills/egbe-os-analytics/resources/scripts/register_site.py | `4673e1587f4eb8e326f54318c615bb3b0269247703d3000f665c2a917503f655` |

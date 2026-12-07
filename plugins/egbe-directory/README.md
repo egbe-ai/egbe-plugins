@@ -87,7 +87,7 @@ the SHA-256 the connector gives and extracts it. The connector also supplies
 Egbe's request helper, which the scripts use to read the folder's saved
 Egbe settings.
 
-- `egbe-os-analytics`: 1 file from https://egbe.dev/skills/egbe-os-analytics
+- `egbe-os-analytics`: 2 files from https://egbe.dev/skills/egbe-os-analytics
 - `egbe-os-apollo-lead-finder`: 13 files from https://egbe.dev/skills/egbe-os-apollo-lead-finder
 - `egbe-os-design-landing-page`: 23 files from https://egbe.dev/skills/egbe-os-design-landing-page
 - `egbe-os-instantly-campaign-launcher`: 22 files from https://egbe.dev/skills/egbe-os-instantly-campaign-launcher
