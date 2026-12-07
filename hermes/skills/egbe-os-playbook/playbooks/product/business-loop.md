@@ -98,6 +98,11 @@ not a failed Loop. Handle it by the "Resume unfinished work" rule in `EGBE.md`:
 report the denied step once with the permission to allow, continue independent
 work, and end the turn with a reply stating what finished, what waits on the
 permission and what you will retry once it is granted.
+A denied package install (for example `apt-get` exiting 100 with `permission
+denied`) or a denied git write (a `git` commit or push exiting 128 with
+`operation not permitted` or `permission denied`, not a credential or network
+error) is the same blocker: do not retry the install, install elsewhere or otherwise work
+around the sandbox; report it once and continue the steps that do not need it.
 
 ## Observe what can change the next decision
 
