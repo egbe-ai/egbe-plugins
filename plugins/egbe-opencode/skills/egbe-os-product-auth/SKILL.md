@@ -153,6 +153,12 @@ does not complete a full implementation with another agreed method still broken;
 do not silently remove that method from scope. Source inspection, provider
 acceptance and redirect-only forms are not account-entry proof.
 
+Before ending a turn, account for every check that ran: fix and re-run each one
+still failing, or report it to the founder as open with its redacted command and
+exit status or error. Never call Auth done, working or verified while a check
+still fails. See Product Build's
+[failing-check rule](../egbe-os-product-build/references/execution.md#before-ending-a-turn).
+
 If a required identity, consent or live check needs the founder, keep Auth
 incomplete and use EGBE's “Resume unfinished work” guidance. Record the exact
 pending check and how
