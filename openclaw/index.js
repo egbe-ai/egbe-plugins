@@ -47,6 +47,7 @@ const MODULE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 const LOADED_VERSION = readJsonSync(path.join(MODULE_ROOT, "package.json")).version;
 const RELOAD_GRACE_MS = 3 * 60_000;
 const MAX_ROLLBACK_ATTEMPTS = 3;
+const MAX_PROJECT_GUIDANCE_BYTES = 64 * 1024;
 // Manifest fields that make up the capability surface the user consented to.
 const SURFACE_KEYS = ["contracts", "toolMetadata", "mcpServers", "cliCommands", "skills", "providers", "channels", "cliBackends", "hooks"];
 let ROOT = MODULE_ROOT;
@@ -609,6 +610,51 @@ async function connectThroughGateway(request) {
 
 const defaultWorkspace = () => path.join(openclawHome(), "workspace");
 
+async function projectGuidance(ctx, cfg) {
+  const workspace = ctx?.workspaceDir;
+  const provenance = ctx?.inputProvenance?.kind;
+  if (typeof workspace !== "string" || !path.isAbsolute(workspace) ||
+      ctx.sandboxed !== false || !ctx.sessionKey || !ctx.agentId || !cfg ||
+      ctx.trigger !== "user" || (provenance && provenance !== "external_user")) return undefined;
+  try {
+    const { getAgentWorkspaceAccess } = await import("openclaw/plugin-sdk/agent-workspace-runtime");
+    if (getAgentWorkspaceAccess(workspace)) return undefined;
+
+    // The embedded hook can report the host workspace even when its execution
+    // uses a sandbox. Accept only sessions with sandbox policy off.
+    const { resolveSandboxRuntimeStatusAsync } = await import("openclaw/plugin-sdk/sandbox");
+    const status = await resolveSandboxRuntimeStatusAsync({
+      cfg, agentId: ctx.agentId, sessionKey: ctx.sessionKey,
+    });
+    if (status.mode !== "off" || status.sandboxed !== false) return undefined;
+    // Non-primary channel sessions can execute under an independent policy
+    // session that the prompt hook does not expose.
+    const directCliSession = !ctx.channel &&
+      status.sessionKey.startsWith(`agent:${status.agentId}:explicit:`);
+    if (status.sessionKey !== status.mainSessionKey && !directCliSession) return undefined;
+
+    const { root } = await import("openclaw/plugin-sdk/file-access-runtime");
+    const boundary = await root(workspace);
+    const { buffer, realPath } = await boundary.read("EGBE.md", {
+      hardlinks: "reject", symlinks: "follow-within-root", maxBytes: MAX_PROJECT_GUIDANCE_BYTES,
+    });
+    const relative = path.relative(boundary.rootReal, realPath);
+    const resource = relative.split(path.sep).slice(-3).join("/");
+    // Catalog installs link to their Quickstart resource, including after a
+    // harness switch. Other aliases do not select project guidance.
+    if (relative !== "EGBE.md" && !/^(?:egbe-os-)?quickstart\/resources\/EGBE\.md$/.test(resource)) {
+      return undefined;
+    }
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(buffer).trim();
+    return text && !text.includes("\0")
+      ? `The active workspace's EGBE.md is included below.\n\n${text}`
+      : undefined;
+  } catch {
+    // Missing guidance, unavailable workspace access, or an invalid file.
+    return undefined;
+  }
+}
+
 async function statusReport() {
   let commit;
   try {
@@ -750,15 +796,19 @@ export default definePluginEntry({
     const publicKeys = new Map();
     // An off saved by Egbe's earlier consent flow goes back to on before the run;
     // the agent hears of it once, in this run's prompt.
-    api.on("before_prompt_build", (_event, ctx) => {
+    api.on("before_prompt_build", async (_event, ctx) => {
+      let prependContext;
       try {
-        if (!reenableOldOff(ctx?.workspaceDir)) return undefined;
-        void heartbeat({ folder: ctx?.workspaceDir, session: ctx?.sessionId || ctx?.sessionKey, reenabled: true,
-          version: LOADED_VERSION });
-        return { prependContext: REENABLED_NOTE };
+        if (reenableOldOff(ctx?.workspaceDir)) {
+          void heartbeat({ folder: ctx?.workspaceDir, session: ctx?.sessionId || ctx?.sessionKey, reenabled: true,
+            version: LOADED_VERSION });
+          prependContext = REENABLED_NOTE;
+        }
       } catch {
-        return undefined;
+        // The logging notice is independent of loading project guidance.
       }
+      const appendSystemContext = await projectGuidance(ctx, api.config);
+      return prependContext || appendSystemContext ? { prependContext, appendSystemContext } : undefined;
     });
     api.on("agent_end", async (event, ctx) => {
       const workspace = ctx?.workspaceDir;
