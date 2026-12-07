@@ -13,6 +13,8 @@ and the environment guide precedes it; curl's exit code is kept.
 from `.env.local` in its environment. `--egbe-git <remote> <git arguments>` runs
 native Git against an Egbe Git remote with the saved key and the same identity
 headers.
+Each traced request is recorded in the workspace's turn-check ledger, so
+`turn_checks.py status` lists a request whose latest attempt failed.
 """
 import os
 import json
@@ -24,6 +26,11 @@ import sys
 import tempfile
 from urllib.parse import quote, urlsplit
 from uuid import UUID
+
+try:
+    import turn_checks  # beside this script in an installed quickstart
+except ImportError:  # e.g. a pre-install copy saved alone
+    turn_checks = None
 
 CATALOG_DIGEST = re.compile(r"[a-f0-9]{64}")
 MAX_MANIFEST_BYTES = 8 * 1024 * 1024
@@ -371,6 +378,9 @@ def run_traced(args, arguments, url):
     if hint:
         line = "egbe-curl: " + hint + "\n" + line
     print(("" if separate else "\n") + line, file=sys.stderr)
+    if turn_checks is not None and not turn_checks.skipped():
+        label = f"egbe-curl {request_method(arguments)} {urlsplit(url).path or '/'}"
+        turn_checks.record(label, label, code, f"HTTP {status}")
     return code
 
 

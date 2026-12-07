@@ -608,4 +608,4 @@ When a step uses one, download it to the place that step needs it, for example
 
 | File | URL | SHA-256 |
 | --- | --- | --- |
-| `scripts/register_site.py` | https://egbe.dev/skills/egbe-os-analytics/resources/scripts/register_site.py | `4673e1587f4eb8e326f54318c615bb3b0269247703d3000f665c2a917503f655` |
+| `scripts/register_site.py` | https://egbe.dev/skills/egbe-os-analytics/resources/scripts/register_site.py | `2de86f6444b55bcbccb74b41028637a96c6e9895d2ff3a084e25c8b6b5aa12f6` |

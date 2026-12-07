@@ -173,6 +173,13 @@ If the response says `database_write_outcome_unknown`, read the record before
 retrying. A disconnected request can lose the acknowledgement of a committed
 change. There is no automatic retry or undo history.
 
+A query or row change that returned an error stays a failing check until it is
+re-run successfully: before the final reply, run
+`python3 <skills-directory>/egbe-os-quickstart/scripts/turn_checks.py status` and fix or
+report each open request it lists (Quickstart's "End no turn with a failing
+check" rule). This applies to `egbe-curl.py` requests; connector calls are not
+recorded.
+
 ## CLI
 
 Use the same key with the existing CLI environment variable:

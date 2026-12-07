@@ -65,3 +65,11 @@ describe the work as done, working or verified while a check still fails. A
 check you did not run is unverified, not passed; a later unrelated success does
 not clear it. In a scheduled routine run, an unchanged blocker follows
 product-routines' Same blocker again rule instead of a repeated report.
+
+Make this a check, not a recollection. Run tests, builds, installs and Git or
+deploy-status commands through Quickstart's
+`python3 <skills-directory>/egbe-os-quickstart/scripts/turn_checks.py run -- <command>`;
+`egbe-curl.py` records every Egbe request on its own. Before the final reply run
+`turn_checks.py status`: it exits 1 and lists each check whose latest run still
+fails. Fix and re-run those, or report each as open, following Quickstart's
+"End no turn with a failing check" rule.
