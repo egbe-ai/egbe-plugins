@@ -120,6 +120,19 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
 name another business already holds comes back as `domain_taken`, and a handful
 of platform names (`www`, `mail`, `api`, `admin`, …) are reserved.
 
+### Rejected bodies
+
+`POST /domains` takes `slug` plus exactly one of `name` or `host`. These bodies
+come back `422 Invalid request` (egbe-curl exits 22) and are never sent upstream;
+the message names the body to send instead:
+
+- **both** `name` and `host` — send one per request. An app can carry a
+  `<name>.egbe.app` alias and a bring-your-own host; attach them with two calls.
+- **neither** — add `"name": "acme"` for `acme.egbe.app`, or `"host"` for a
+  domain you or your client own.
+- `name` with **dots** — `"acme.egbe.app"` becomes `"name": "acme"`; a full
+  domain such as `try.client.tld` goes in `host` (see below).
+
 ## One domain per business
 
 The limit is `site-gateway:domains`, **1**. It is an inventory limit — it never
