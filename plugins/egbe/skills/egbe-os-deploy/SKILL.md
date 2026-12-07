@@ -185,6 +185,16 @@ Every DB-backed route must ship an idempotent schema initializer or migration wi
 
 - Run the schema initializer before the first query in production, either during
   startup or on the first request behind a concurrency-safe guard.
+- Before publishing a new or changed migration, run the product's actual schema
+  setup against disposable PostgreSQL with synthetic data. Connect as a test
+  role with the app role's permissions and `search_path`. For managed PostgreSQL,
+  that path points to the project schema. Check that table references and catalog
+  lookups target the intended schema. Start with an empty project schema for a
+  first deploy or the schema and migration state you are upgrading from.
+  Verify the expected schema changes and that rerunning preserves the test rows.
+  If you lack a representative test database, record this check as unverified
+  and use the [deploy ticket](#check-status-list-logs) to follow any authorized
+  deployment.
 - Keep schema setup in the deployable product repo, not only in local notes or
   one-off terminal history.
 - Let routes degrade gracefully when optional demo, activation, onboarding, or
