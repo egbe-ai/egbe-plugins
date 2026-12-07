@@ -334,10 +334,26 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/deploy/my-app/logs?lines=200" -s  # logs
 ```
 
-Without a deploy ticket, use `GET /deploy/<slug>` for the app's current status
-and release history. Track a build with `GET /deploy/<slug>/deploys/<deployId>`
+For a regular app, use `GET /deploy/<slug>` for current status and release
+history. Track a build with `GET /deploy/<slug>/deploys/<deployId>`
 using the `deployId` returned by `POST /deploy`. A release ID cannot be used as a
 deploy ticket. There is no `GET /deploy/<slug>/deploys` collection.
+
+A 404 from `GET /deploy/<slug>` means regular app status is unavailable for that
+slug.
+
+- If you have the ticket for a first regular build, follow
+  `GET /deploy/<slug>/deploys/<deployId>` while the build runs.
+- Otherwise, list your apps with `GET /deploy` and use the `slug` from the
+  matching entry. For a regular app, retry `GET /deploy/<slug>`.
+- For `kind: "convex"`, `GET /deploy/<slug>/convex` returns backend connection
+  details. To verify a site publish, follow the publish job at
+  `GET /deploy/<slug>/convex/jobs/<jobId>` when you have its ticket. Match a
+  successful job's `result.source_commit` to the intended commit and verify the
+  change at the live URL.
+
+If no entry matches or you still cannot verify the intended deployment,
+report the status check as open.
 
 App status returns `{host, runtime, lastDeploy}`. To tell a healthy app from one
 whose latest deploy silently failed, compare the two revision fields:
