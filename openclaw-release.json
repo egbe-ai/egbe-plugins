@@ -1,10 +1,10 @@
 {
-  "version": "0.1.10",
-  "commit": "8d9defda5cafe4ba1947f311f397f8fc675e09ee",
+  "version": "0.1.11",
+  "commit": "b8daec2f4a94de9df8285e4a5856ca497a16461e",
   "files": {
-    "openclaw.plugin.json": "7a9c3dc0fe6f1ca470031c8ee63abaf029bd864d215b1d953fdf67d85984d7f4",
-    "package.json": "c75629fdf8b57bc1c2fd1e4b1359ee5f1554b9778462c645d92a0a7f62936bbb",
-    "openclaw/index.js": "2af1e93eb5e2cb0168baf5698f026b55d0de75500e68a413de6887aae958466f",
+    "openclaw.plugin.json": "556453632ccee20b41bd5ead5f913f4b04e50d85d634a04e8b3baca7532f5042",
+    "package.json": "04801c3716d6535ab65bde2af3b0f8fe304fc8c74b66a2dd673d3f5dadaa4993",
+    "openclaw/index.js": "e62f9b1fe3fc047b1174f9c6566afcf8f2d429d9fd851faea0b8518f5af7a3e8",
     "openclaw/session-log.js": "effededa58dc170fffe543f8ed0f13b0773a40cf90dee16442928879530811e2",
     "openclaw/connect.js": "66a2f21c5c6d4c4e58322c73bf736c642a77a64418bda53d6662f96c592bca67",
     "openclaw/skills/egbe/SKILL.md": "64a0c4be6450b2b2bd97cf4f8475069e530a34d28806b69c89b48f8bcbd97c49"
