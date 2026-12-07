@@ -145,6 +145,12 @@ from the index below. Project copies in `egbe-docs/playbooks/` are editable meth
 skills provide technical capabilities. A narrow technical operation does not
 require the complete playbook.
 
+| When the outcome spans several kinds of work | Start with | Use alongside it when useful |
+| --- | --- | --- |
+| An acquisition test brings visitors who drop out inside the product. | Market and acquisition → Evaluate and decide | Product → Diagnose. Use the channel skill and `egbe-os-analytics` for the relevant evidence. |
+| A new acquisition test needs a way to learn what happened. | Market and acquisition → Prepare and run | Pair the channel skill with `egbe-os-analytics` when product outcomes determine the result. Use `egbe-os-product-routines` for an agreed recurring check. |
+| An agreed account or checkout repair needs planning and delivery. | Product → Plan and deliver | Use `egbe-os-product-build` with `egbe-os-product-auth` or `egbe-os-payments` for the affected journey. |
+
 Read playbooks after the session-start synchronization of `egbe-docs/` under
 [Keep project work together](#keep-project-work-together) and the catalog check
 above. After a successful pull, use catalog delivery if the method is still
@@ -179,6 +185,11 @@ playbook. Distinguish a lasting method change from a choice or exception for one
 task; keep the latter in its plan. A choice does not become a standing default
 merely because it could recur, and one result does not by itself establish a
 reusable rule.
+
+When the founder makes the same correction across separate tasks, apply it to
+the current work. If it suggests a standing method, propose the smallest change
+to the relevant playbook at the next useful review. Keep its reason and scope in
+the existing notes and follow the method-change procedure when it is adopted.
 
 Make targeted edits, preserving useful reasoning, conditions and exceptions.
 Keep the playbook readable as the current method, not a history of individual

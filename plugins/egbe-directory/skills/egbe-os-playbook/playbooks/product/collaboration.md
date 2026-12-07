@@ -18,6 +18,14 @@ working plan and keep it alongside the materials, not as another decision source
 Follow EGBE for authority, communication and resumable handoff. Recommendations
 and prepared materials are not executed changes.
 
+## Make the pending decision concrete
+
+| Situation | What to bring to the next review |
+| --- | --- |
+| The conversation keeps returning to the same unresolved choice. | Use the current plan to prepare a complete private draft, a worked example or a side-by-side comparison. Show what changes between the options and ask the one question that would let the founder decide. |
+| The founder is unavailable and useful preparation is authorized. | Prepare the private material or run the agreed check. Leave the pending decision, owner and next checkpoint in the existing plan. |
+| Complete materials are already waiting on the same answer. | Carry forward the existing material and checkpoint. Follow the routine’s notification policy if this is a scheduled run. |
+
 When the founder replaces a milestone, mark it withdrawn in the existing plan
 where it previously directed future work. Someone reading the plan alone should
 know the new priority, what (if anything) may proceed, and what triggers the
