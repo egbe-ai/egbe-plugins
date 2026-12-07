@@ -197,10 +197,26 @@ receipts and desired-state assignments are not interchangeable.
 OS already retries reads briefly when the ads service is restarting or
 unreachable. A failure that remains has `data.upstream_status`, `data.retryable`
 and `data.attempts`; `data.error: "upstream_unavailable"` means Egbe or Google
-was temporarily unavailable, not that a campaign changed. Keep the last confirmed
-state, re-read later and report persistent failure through support. A write that
-ends in 502/503/504 has an unknown outcome: read the object back before repeating
-it. Pause reports its own confirmation; see [Delivery](references/delivery.md).
+was temporarily unavailable, not that a campaign changed. Keep the last
+confirmed state, re-read later and report persistent failure through support.
+
+On HTTP 504 from campaign `/results` or `/conversion-optimization` GET,
+`data.next_action: "retry_read_later"` means continue independent work and retry
+that GET once later. Follow the same rule if the 504 has the older envelope
+without `next_action`. Keep the exact campaign ref and any explicit dates.
+Check the returned dates for a relative or default period, since its window can
+move across account-local midnight. Use known inclusive dates to recover the
+original window, or label the returned window with its own dates.
+
+If the retry remains unavailable or cannot run later in this session, report
+the affected data as temporarily unavailable. A failed results read provides no
+evidence of zero delivery. Keep any last confirmed values with their observation
+date, and wait for current conversion settings before a change that depends on
+them.
+
+A write that ends in 502/503/504 has an unknown outcome: read the object back
+before repeating it. Pause reports its own confirmation; see
+[Delivery](references/delivery.md).
 
 Approval covers the exact write it describes. After a failed or rejected write,
 reconcile an unknown outcome first, then retry without asking only with the same
