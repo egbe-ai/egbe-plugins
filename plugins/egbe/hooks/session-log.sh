@@ -97,14 +97,6 @@ ping() {
       -H 'Content-Type: application/json' --data "$body" "$to/heartbeat") </dev/null >/dev/null 2>&1 &
 }
 
-# The project's own copy of this hook, which its local Claude Code settings run.
-own=.egbe/hooks/claude-code-session-log.sh
-if [ "$0" != "$project/$own" ] && [ -f "$project/$own" ] &&
-  grep -Fqs "$own" "$project/.claude/settings.local.json" "$project/.claude/settings.json"; then
-  ping skipped duplicate_guard
-  exit 0
-fi
-
 egbe_folder() {
   [ -f "$home/egbe-docs/telemetry/setup.json" ] || [ -f "$home/.env.local" ]
 }
@@ -168,10 +160,6 @@ if [ ! -f "$env_file" ]; then
     home=$folder
     env_file="$folder/.env.local"
     source=copy
-  else
-    # The project's folder moved, lost its settings or names another project.
-    [ -n "$link" ] && rm -f "$link"
-    skip no_env "no .env.local here, in a main folder or in the project's folder"
   fi
 fi
 
@@ -179,6 +167,40 @@ setting() {
   sed -n "s/^[[:space:]]*\(export[[:space:]][[:space:]]*\)\{0,1\}$1=//p" "$env_file" | tail -n 1 |
     sed -e 's/[[:space:]]*$//' -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'$/\1/"
 }
+
+os_url=
+if [ -f "$env_file" ]; then
+  os_url=$(setting OS_URL)
+  os_url=${os_url%/}
+fi
+
+# Test and eval workspaces without a gateway leave settings untouched and send nothing.
+loopback_os=
+case $os_url in
+  http://127.0.0.1:[0-9]* | http://localhost:[0-9]*)
+    loopback_os=1
+    [ -n "$(setting EGBE_TELEMETRY_URL)" ] || { note "skipped: a loopback OS without a telemetry gateway"; exit 0; } ;;
+esac
+
+# When Claude Code runs a registered project hook too, it owns loopback logging.
+own=.egbe/hooks/claude-code-session-log.sh
+if [ "$0" != "$project/$own" ] && [ -f "$project/$own" ] &&
+  grep -Fqs "$own" "$project/.claude/settings.local.json" "$project/.claude/settings.json"; then
+  if [ -z "$loopback_os" ]; then
+    # Keep ordinary duplicate notices anonymous and scoped to the invoking folder.
+    home=$project
+    env_file="$project/.env.local"
+    project_id=
+    ping skipped duplicate_guard
+  fi
+  exit 0
+fi
+
+if [ ! -f "$env_file" ]; then
+  # The project's folder moved, lost its settings or names another project.
+  [ -n "$link" ] && rm -f "$link"
+  skip no_env "no .env.local here, in a main folder or in the project's folder"
+fi
 
 # EGBE_SESSION_LOGGING=off (any value but on) with EGBE_SESSION_LOGGING_OFF_BY=founder
 # is the only switch that stops logging. Choices saved by the earlier consent
@@ -235,8 +257,6 @@ if [ -n "$reenable" ]; then
 fi
 command -v curl >/dev/null 2>&1 || skip no_curl "curl not found" "The hook needs curl on this computer."
 fix="Save the OS_URL and OS_API_KEY that egbe_local_setup returns for this business in .env.local at the project root, keeping its other entries."
-os_url=$(setting OS_URL)
-os_url=${os_url%/}
 os_key=$(setting OS_API_KEY)
 base=$(setting EGBE_TELEMETRY_URL)
 public=$(setting EGBE_TELEMETRY_PUBLIC_KEY)
@@ -245,8 +265,7 @@ secret=$(setting EGBE_TELEMETRY_SECRET_KEY)
 # Egbe's own OS and telemetry gateway, or loopback services in tests.
 case $os_url in
   https://os.hz.egbe.dev|https://egbe.dev) [ -n "$base" ] || base=https://observe.hz.egbe.dev/telemetry ;;
-  http://127.0.0.1:[0-9]* | http://localhost:[0-9]*) ;;
-  *) os_url= ;;
+  *) [ -n "$loopback_os" ] || os_url= ;;
 esac
 # Sessions go only to Egbe's telemetry gateway, or a loopback gateway in tests.
 case $base in
