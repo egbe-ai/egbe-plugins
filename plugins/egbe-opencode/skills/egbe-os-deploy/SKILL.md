@@ -106,6 +106,15 @@ When using a shell, submit each Egbe request in its own tool call. See
   only the TCP port your app uses. Adding `EXPOSE` leaves inherited ports in the
   image. If the base image advertises a different port, use a final base with no
   exposed ports or with only the intended port exposed.
+- **Package dependencies for separate startup scripts.** A standalone or bundled
+  server can omit libraries used only by a script the container runs separately,
+  such as a database migration. Include that script's production dependencies and
+  their transitive dependencies in the final image. Load them in a harmless check
+  from the script's directory using its module format and runtime user. With the
+  connector, add the check as a `RUN` step after the final-stage copies and verify
+  it through the deploy ticket. For an ES module in `db/` that imports `pg`, use
+  `RUN cd db && node --input-type=module -e 'await import("pg")'` in the app's
+  working directory. This check needs no database connection or credentials.
 - **Need a database? Pass `"db": true`** (see below) — do NOT try to reach an
   external Postgres host. Your app runs on an isolated network and can only
   reach a database provisioned for it on this platform.
@@ -381,8 +390,10 @@ current branch tip or backfill an old release.
 If `latestRevisionLive` is `false` or `outcome` is `not_live`, the last build
 never went live even though the URL works. Use the build ticket if available,
 or read `lastDeploy` and the app logs to diagnose the failure before redeploying.
-If the build succeeded but readiness timed out, compare the app's listening port
-with the final image's exposed ports before retrying. With a local image,
+If the build succeeded but readiness timed out, check the deploy ticket or logs
+for a startup error from the failing revision. Fix any startup error before
+retrying. If those diagnostics are inconclusive, compare the app's listening port
+with the final image's exposed ports. With a local image,
 `docker image inspect --format '{{json .Config.ExposedPorts}}' <image>` shows
 those ports, including any inherited from the base image.
 
