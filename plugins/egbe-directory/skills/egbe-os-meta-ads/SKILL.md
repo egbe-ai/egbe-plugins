@@ -77,6 +77,12 @@ call Meta directly or request provider secrets.
 Use the requested targeting, objective, budget and assets for writes. A status,
 spend or pause request needs the exact owned ID, not a research package.
 
+List Meta campaigns with `GET /ads/meta/campaigns`. For a cross-channel
+inventory, combine `GET /ads/{source}/campaigns` results for the relevant
+connected sources. For paginated lists, use each non-null `data.next_offset`
+as `offset` to read the next page and stop when it is null.
+`GET /ads/campaigns` returns 404.
+
 For lifetime performance or spend so far, read
 `GET /ads/meta/campaigns/{id}/results?period=MAXIMUM`, which includes the current
 day. An omitted/default recent period can exclude today; do not label it lifetime
