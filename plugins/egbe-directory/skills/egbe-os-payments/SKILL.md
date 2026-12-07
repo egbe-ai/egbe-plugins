@@ -81,12 +81,29 @@ payment-gateway routes. Base URL: `https://egbe.dev`. Authenticate with
 
 Through the connector you can read and create the provider catalog with the
 `/payments` routes in the workflows below, and change and publish product code
-with `egbe-os-git` ("Without a terminal") and `egbe-os-deploy`. `npm run
-billing:sync` migrates the app database and stores the provider bindings in it,
-and local test runs need the app's own environment. Both need a set-up project
-workspace (in a persistent project workspace not set up yet, call
-`egbe_local_setup`); otherwise tell the founder which step needs it. Do not
-report checkout as working until it is verified on the deployed app.
+with `egbe-os-git` ("Without a terminal") and `egbe-os-deploy`. Local tests and
+the catalog sync below need a project workspace. In a persistent project
+workspace that still needs setup, call `egbe_local_setup`. Otherwise tell the
+founder which step needs a workspace.
+
+## Catalog setup and app startup
+
+Run `npm run billing:sync` as a separate, authorized setup step. It migrates the
+database, creates or reuses provider products and prices, verifies them, and
+writes their bindings to that database. Use a project workspace with Payments
+catalog permissions and authorized access to the intended app database. Keep
+the workspace credential in the workspace.
+
+Keep the Docker entrypoint and production start command limited to app startup
+and database preparation, such as migrations and applying already verified
+bindings. The deployed `OS_API_KEY` supports runtime calls within its purpose.
+It cannot run the provider catalog sync.
+
+If the intended database is private and unreachable from the setup workspace,
+use the project's authorized binding workflow if one exists. Verify the
+bindings in the app's own database and exercise checkout on the deployed app
+before reporting it works. Report binding or checkout readiness as unconfirmed
+when the corresponding check is unavailable.
 
 ## Reuse the existing integration
 
