@@ -15,7 +15,7 @@ Egbe account before setup continues, in a short message in their language:
   businesses, including ones they start later, and in each conversation Claude
   works on the business they name; the Egbe team can read what Claude does in Egbe to
   support them and improve Egbe, and they can disconnect Claude anytime under
-  [connected AI assistants](https://dashboard.egbe.ai/settings/connections).
+  [Connected agents](https://dashboard.egbe.ai/settings/connections).
 
 Give a sign-in address as a link with a short label, such as **Sign in to
 Egbe**, never as a bare address. Leave out its parameters, local callback

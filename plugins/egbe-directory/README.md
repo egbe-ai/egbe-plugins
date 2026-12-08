@@ -35,7 +35,7 @@ sites. Steps that run there and reach Egbe directly, such as publishing your app
 with Git, need `egbe.dev` allowed in Claude's network settings; Claude
 tells you when this applies.
 
-If you don't have an Egbe account yet, signing in creates one. Manage or disconnect connected assistants at
+If you don't have an Egbe account yet, signing in creates one. Manage or disconnect connected agents at
 <https://dashboard.egbe.ai/settings/connections>.
 
 ## What the plugin contains

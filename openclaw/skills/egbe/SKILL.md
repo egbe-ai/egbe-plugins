@@ -57,7 +57,7 @@ Tell them in one line what the connection allows: you work on the business it
 connects (with a browser sign-in, all their businesses, on the one they name);
 the Egbe team can read what you do in Egbe to support them and improve Egbe; and
 they can disconnect: a browser sign-in under
-[connected AI assistants](https://dashboard.egbe.ai/settings/connections), a code
+[Connected agents](https://dashboard.egbe.ai/settings/connections), a code
 connection by removing it from this OpenClaw (`openclaw mcp unset egbe`). The connection is shared by everyone who
 can message this OpenClaw, so suggest keeping its channels private.
 

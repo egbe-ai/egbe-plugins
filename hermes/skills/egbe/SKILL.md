@@ -48,7 +48,7 @@ Tell them in one line what the connection allows: it covers all their Egbe
 businesses, including ones they start later, and in each conversation you work
 on the business they name; the Egbe team can read what you do in Egbe to
 support them and improve Egbe; they can disconnect under
-[connected AI assistants](https://dashboard.egbe.ai/settings/connections) or
+[Connected agents](https://dashboard.egbe.ai/settings/connections) or
 with `hermes mcp remove egbe`. If Hermes serves a chat others can write to, the
 connection is shared with them, so suggest keeping it private.
 

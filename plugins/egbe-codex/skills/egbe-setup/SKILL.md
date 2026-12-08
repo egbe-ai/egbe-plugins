@@ -16,7 +16,7 @@ Egbe account before setup continues, in a short message in their language:
   businesses, including ones they start later, and in each conversation you
   work on the business they name; the Egbe team can read what you do in Egbe to
   support them and improve Egbe, and they can disconnect you anytime under
-  [connected AI assistants](https://dashboard.egbe.ai/settings/connections).
+  [Connected agents](https://dashboard.egbe.ai/settings/connections).
 
 Start the sign-in the way this agent signs in to an MCP server: call its sign-in
 tool for the server if you have one, otherwise name the exact place or command
