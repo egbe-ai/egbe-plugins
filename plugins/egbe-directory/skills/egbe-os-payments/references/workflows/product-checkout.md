@@ -385,18 +385,27 @@ state in the payment lifecycle workflow.
 
 ## Completion
 
-Each displayed paid plan preserves its identity through the accepted buyer flow
-to the validated checkout endpoint. A ready or done report names the outcome
-of both receipts verified through `POST /payments/validation-receipts/verify`
-(Preflight items 7-8) and the `GET /payments/evidence` readback taken before and after
-those requests. A build or type check alone does not make checkout ready;
-without both verified receipts and both readbacks, report checkout readiness as
-unconfirmed and name the missing check. If both receipts are verified and only
-the final provider readback is missing, first recover it or repeat only
-`GET /payments/evidence` for the same scope and compare it with the saved baseline.
-Repeat checkout validation only if that comparison can no longer establish what
-happened during the original attempts.
+When the applicable completion checks above pass, report that checkout is
+technically ready for the reviewed release and plan. Name both receipt outcomes
+verified through `POST /payments/validation-receipts/verify` (Preflight items 7–8)
+and confirm the matching `GET /payments/evidence` snapshots show unchanged
+provider state before and after the attempts. Reuse an existing verified record
+when it covers the requested link. If the link points to a different plan or
+release, give the recorded result and leave that link's readiness unconfirmed
+until matching evidence is available. An authorized fresh verification uses
+new validate-only receipts and matching provider readbacks.
 
-State separately whether the real Stripe handoff has been observed. Unknown plans, foreign
-provider ids, duplicate subscriptions, unsafe return URLs, and provider errors
-fail without changing entitlement state.
+For a sharing question, carry the verdict through to the link. A link covered
+by complete QA is technically ready to share within the reviewed scope. Report
+separately whether the real Stripe handoff, a successful payment, and entitlement
+delivery were observed. Treat a live handoff as a sharing prerequisite only when
+the agreed release criteria require it.
+
+If a required check is missing, report technical readiness as unconfirmed and
+name the gap. If both receipts are verified and only the final provider readback
+is missing, first recover it or repeat only `GET /payments/evidence` for the same
+scope and compare it with the saved baseline. Repeat checkout validation only if
+that comparison can no longer establish what happened during the original attempts.
+
+Unknown plans, foreign provider ids, duplicate subscriptions, unsafe return URLs,
+and provider errors fail without changing entitlement state.

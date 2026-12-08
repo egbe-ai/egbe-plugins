@@ -165,10 +165,9 @@ Read only the workflow relevant to the requested payment capability.
   an automatic discount.
 - Treat provider state from `GET /payments/evidence` as Stripe readback and the
   product database as the source of account entitlement state.
-- For signed-webhook Checkout, apply the existing completion check. Report
-  checkout ready or done only after naming both verified validation receipt
-  outcomes and the `GET /payments/evidence` readback before and after them;
-  otherwise report readiness as unconfirmed.
+- For signed-webhook Checkout, use the [completion check](references/workflows/product-checkout.md#completion)
+  to report technical readiness for the reviewed release or name a missing check.
+  Report the real Stripe handoff, payment and entitlement delivery separately.
 - Treat working Auth as an upstream input. Reuse its private validation identity
   and normal server-side session lookup for authenticated Billing work instead
   of replaying signup, password, or email-link entry. Never add a public
