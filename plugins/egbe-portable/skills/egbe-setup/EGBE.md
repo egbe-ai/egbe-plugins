@@ -63,9 +63,12 @@ Quickstart directory using this file's symlink if it points to Quickstart's
 Otherwise check its `egbe-os-quickstart` and `quickstart` entries for the declared
 `name: egbe-os-quickstart` in `SKILL.md` and `scripts/sync-catalog.py`. Use the
 only verified match or report the gap. Run its `scripts/sync-catalog.py --locate
-<name>` and use the returned path for the requested skill. Resolve it again
-after applying a refresh. Read files bundled with a loaded skill relative to that
-skill's `SKILL.md`. When the plugin provides the skill, open it by name and use
+<name> --file SKILL.md` for the verified skill entrypoint. For a known linked
+file, pass its relative filename without the heading fragment. If the filename
+is unknown or the helper lacks `--file`, locate the folder with `--locate
+<name>` and list the relevant directory or use the exact links in its `SKILL.md`.
+Resolve paths again after applying a refresh. Read files bundled with a loaded
+skill relative to its `SKILL.md`. When the plugin provides the skill, open it by name and use
 files beside the plugin's `SKILL.md`.
 For a business approach, read the relevant project playbook below; for tools and
 operations, read the relevant skills.

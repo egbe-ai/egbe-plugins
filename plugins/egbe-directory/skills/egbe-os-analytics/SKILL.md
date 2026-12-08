@@ -403,8 +403,11 @@ body), then read the snippet with `GET /analytics/<app>/tracking`.
 `GET /analytics/<app>` only reads a registered site: `POST /analytics/<app>`
 answers 405.
 
+Run the registration script beside this skill's `SKILL.md`. Use that actual
+directory for `<installed-analytics>` in the command below.
+
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<skills-directory>/analytics/scripts/register_site.py" my-app my-app-abc1234.n.egbe.app
+OS_AGENT_NAME="<your agent name>" python3 "<installed-analytics>/scripts/register_site.py" my-app my-app-abc1234.n.egbe.app
 
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/analytics/my-app/tracking" -s
 ```

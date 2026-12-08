@@ -197,11 +197,14 @@ ANALYTICS_REGISTER_SCRIPT = "EGBE_ANALYTICS_REGISTER_SCRIPT"
 def analytics_register_refusal(script=__file__):
     """The refusal naming register_site.py beside this quickstart (installed or source layout)."""
     quickstart = Path(script).resolve().parents[1]
-    analytics = "egbe-os-analytics" if quickstart.name.startswith("egbe-os-") else "analytics"
-    path = quickstart.parent / analytics / "scripts/register_site.py"
-    return ("egbe-curl: not sent. Register an analytics site with the analytics skill's script, which builds the "
-            f"exact JSON body:\n  python3 {shlex.quote(str(path))} <app-slug> "
-            "<deployed-public-host, e.g. my-app-abc1234.n.egbe.app>")
+    folders = ("egbe-os-analytics", "analytics") if quickstart.name.startswith("egbe-os-") else ("analytics", "egbe-os-analytics")
+    for folder in folders:
+        path = quickstart.parent / folder / "scripts/register_site.py"
+        if path.is_file():
+            return ("egbe-curl: not sent. Register an analytics site with the analytics skill's script, which builds the "
+                    f"exact JSON body:\n  python3 {shlex.quote(str(path))} <app-slug> "
+                    "<deployed-public-host, e.g. my-app-abc1234.n.egbe.app>")
+    return "egbe-curl: not sent. Open the installed Analytics skill and use its scripts/register_site.py to register the site."
 
 
 def is_inline_analytics_registration(arguments, environment):

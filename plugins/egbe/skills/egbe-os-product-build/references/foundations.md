@@ -6,14 +6,14 @@ stack. The shared auth database assets also support custom Node/Postgres apps.
 Another stack or working integration should keep its established implementation.
 Installing code does not select an offer, account-entry method or commercial model.
 
-The complete skill catalog includes a local helper at
-`<skills-directory>/egbe-os-product-build/scripts/scaffold.py`. It locates sibling
-bundles by their published names; no checkout, network call or credentials are
-needed. Discover the choices and preview a compatible new application:
+The complete skill catalog includes `scripts/scaffold.py` beside Product
+Build's `SKILL.md`. Use that actual directory for `<installed-product-build>`.
+The helper locates sibling bundles in the catalog without a checkout, network
+call or credentials. Discover the choices and preview a compatible new application:
 
 ```bash
-python3 <skills-directory>/egbe-os-product-build/scripts/scaffold.py list
-python3 <skills-directory>/egbe-os-product-build/scripts/scaffold.py plan --target <product-directory> --nextjs
+python3 "<installed-product-build>/scripts/scaffold.py" list
+python3 "<installed-product-build>/scripts/scaffold.py" plan --target <product-directory> --nextjs
 ```
 
 Select only the required pieces:

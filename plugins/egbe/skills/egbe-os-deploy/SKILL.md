@@ -243,9 +243,9 @@ public URL after deploy.
 Before ending a turn, account for every check that ran (build, push, deploy,
 status and HTTP requests): fix and re-run each one still failing, or report it
 to the founder as open with its redacted command and exit status or error. Never
-call the deployment done, live or verified while a check still fails. See
-Product Build's
-[failing-check rule](../egbe-os-product-build/references/execution.md#before-ending-a-turn).
+call the deployment done, live or verified while a check still fails. In
+`egbe-os-product-build`, open `references/execution.md` and read “Before ending
+a turn”.
 
 ## Publish without a terminal
 
