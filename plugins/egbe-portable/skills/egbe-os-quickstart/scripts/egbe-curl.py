@@ -411,7 +411,8 @@ def run_traced(args, arguments, url):
     if code in (0, 22) and request_id != "-" and advisory:
         line = (
             f"egbe-curl: {CATALOG_NOTICES[advisory]}. For a shell-installed catalog, run Quickstart's "
-            "sync-catalog.py --check. For a connector-managed workspace, compare releases with egbe_setup.\n"
+            "sync-catalog.py --check in its own shell tool call. "
+            "For a connector-managed workspace, compare releases with egbe_setup.\n"
             + line
         )
     hint = transport_failure(code, urlsplit(url).hostname)
@@ -492,6 +493,11 @@ def run_with_settings(arguments):
 
 
 def main():
+    if sys.argv[1:] == ["--egbe-request", "--help"]:
+        print("usage: egbe-curl.py --egbe-request /path [curl options]\n"
+              "Run each Egbe request or verification script in its own shell tool call. "
+              "Use -o to save the response.")
+        return 0
     if len(sys.argv) >= 2 and sys.argv[1] == "--egbe-run":
         try:
             return run_with_settings(sys.argv[2:])

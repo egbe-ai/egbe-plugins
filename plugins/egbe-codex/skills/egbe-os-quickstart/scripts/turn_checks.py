@@ -56,7 +56,8 @@ MAX_LEDGER_BYTES = 1024 * 1024
 MAX_STOP_INPUT = 4 * 1024 * 1024
 MAX_LISTED_CHECKS = 8
 USAGE = ("usage: turn_checks.py run [--name <label>] -- <command> [arguments...] | status | "
-         "resolve <check> <reason> | clear [--reported]")
+         "resolve <check> <reason> | clear [--reported]\n"
+         "Run each Egbe request or verification script in its own shell tool call.")
 SECRET_VALUE = re.compile(
     r"(?i)((?:authorization|x-api-key|cookie)\s*:\s*)[^'\"\n]+"
     r"|((?:api[_-]?key|token|secret|password|signature|sig)=)[^\s&'\"]+"
@@ -302,6 +303,9 @@ def run(arguments):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    if argv in (["-h"], ["--help"]):
+        print(USAGE)
+        return 0
     action, arguments = (argv[0], argv[1:]) if argv else ("status", [])
     if action == "run":
         return run(arguments)
