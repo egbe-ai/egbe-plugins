@@ -162,12 +162,12 @@ copies.
    `goal.md`, written with `PUT /artifacts/files/<path>` as artifact-sync
    describes (in a set-up workspace, in `egbe-docs/` with its exchange). Then
    call `egbe_complete_setup` once, with `profile` holding the facts from step 3
-   you established, each with its source. Give a concise handoff with the
-   verified connection state and chosen continuation. Use setup counts,
-   versions or logs only to explain an actionable problem. If input is needed,
-   ask the actual question now, unless the
-   founder asked to finish without questions: then give the next step and what
-   you will prepare, and keep any question for a later reply.
+   you established, each with its source. End the turn with a concise handoff,
+   as the `handoff` checklist in its result describes:
+   - the verified connection state;
+   - each failed or pending step, from its `open_steps` and what was declined
+     or blocked, as open;
+   - the goal or one easy goal question, and one concrete next step.
 
 For any later Egbe work, use its advertised `name` from the skills list with
 `egbe_skill` and perform

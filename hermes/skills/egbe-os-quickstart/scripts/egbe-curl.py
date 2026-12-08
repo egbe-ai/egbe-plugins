@@ -17,7 +17,8 @@ headers.
 `EGBE_ANALYTICS_REGISTER_SCRIPT=1`, which the analytics skill's `register_site.py`
 sets after building the exact body; the refusal prints that script's command.
 Each traced request is recorded in the workspace's turn-check ledger, so
-`turn_checks.py status` lists a request whose latest attempt failed.
+`turn_checks.py status` lists a request whose latest attempt failed. A
+`POST /me/setup-complete` also opens the ledger's `setup-handoff` item.
 """
 import os
 import json
@@ -35,6 +36,7 @@ try:
 except ImportError:  # e.g. a pre-install copy saved alone
     turn_checks = None
 
+SETUP_COMPLETE = "/me/setup-complete"
 CATALOG_DIGEST = re.compile(r"[a-f0-9]{64}")
 MAX_MANIFEST_BYTES = 8 * 1024 * 1024
 DATA_OPTIONS = {"-d", "--data", "--data-raw", "--data-binary", "--data-urlencode", "-F", "--form", "--form-string"}
@@ -416,8 +418,11 @@ def run_traced(args, arguments, url):
     # register_site.py skips its own checks but records here, so its result
     # replaces a refused hand-built registration in the ledger.
     if turn_checks is not None and (not turn_checks.skipped() or os.environ.get(ANALYTICS_REGISTER_SCRIPT) == "1"):
-        label = f"egbe-curl {request_method(arguments)} {urlsplit(url).path or '/'}"
+        method, path = request_method(arguments), urlsplit(url).path or "/"
+        label = f"egbe-curl {method} {path}"
         turn_checks.record(label, label, code, f"HTTP {status}")
+        if method == "POST" and path.rstrip("/").endswith(SETUP_COMPLETE):
+            turn_checks.open_setup_handoff()
     return code
 
 
