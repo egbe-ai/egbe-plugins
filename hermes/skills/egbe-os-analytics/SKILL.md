@@ -420,9 +420,10 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
 ```
 
 `register_site.py <app-slug> <deployed-public-host>` builds the exact JSON
-body (`{"app": ..., "domain": ...}`) and POSTs it through `egbe-curl.py`, so do
-not hand-write the body inline with `-d`. It refuses a missing domain or one
-with a scheme or path before sending (exit 2). Through an MCP connection
+body (`{"app": ..., "domain": ...}`) and POSTs it through `egbe-curl.py`. It
+refuses a missing domain or one with a scheme or path before sending (exit 2).
+`egbe-curl.py` refuses any other `POST /analytics` before sending (exit 2) and
+prints this command. Through an MCP connection
 without local scripts, send `POST /analytics` with the JSON body
 `{"app": "my-app", "domain": "my-app-abc1234.n.egbe.app"}` instead. Read the registration's `code` before fetching
 tracking:
@@ -608,4 +609,4 @@ When a step uses one, download it to the place that step needs it, for example
 
 | File | URL | SHA-256 |
 | --- | --- | --- |
-| `scripts/register_site.py` | https://egbe.dev/skills/egbe-os-analytics/resources/scripts/register_site.py | `2de86f6444b55bcbccb74b41028637a96c6e9895d2ff3a084e25c8b6b5aa12f6` |
+| `scripts/register_site.py` | https://egbe.dev/skills/egbe-os-analytics/resources/scripts/register_site.py | `f4d91c0bc141c820c2b56a9a6ae4de155709d1cd25189fcf9b964ad3039383f9` |

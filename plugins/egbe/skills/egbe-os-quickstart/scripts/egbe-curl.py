@@ -13,6 +13,9 @@ and the environment guide precedes it; curl's exit code is kept.
 from `.env.local` in its environment. `--egbe-git <remote> <git arguments>` runs
 native Git against an Egbe Git remote with the saved key and the same identity
 headers.
+`POST /analytics` (site registration) is refused before sending unless
+`EGBE_ANALYTICS_REGISTER_SCRIPT=1`, which the analytics skill's `register_site.py`
+sets after building the exact body; the refusal prints that script's command.
 Each traced request is recorded in the workspace's turn-check ledger, so
 `turn_checks.py status` lists a request whose latest attempt failed.
 """
@@ -184,6 +187,38 @@ def egbe_destinations(arguments, environment):
     if unsupported or not destinations or not all(is_egbe_url(url, base) for url in destinations):
         return []
     return destinations
+
+
+ANALYTICS_REGISTER_SCRIPT = "EGBE_ANALYTICS_REGISTER_SCRIPT"
+
+
+def analytics_register_refusal(script=__file__):
+    """The refusal naming register_site.py beside this quickstart (installed or source layout)."""
+    quickstart = Path(script).resolve().parents[1]
+    analytics = "egbe-os-analytics" if quickstart.name.startswith("egbe-os-") else "analytics"
+    path = quickstart.parent / analytics / "scripts/register_site.py"
+    return ("egbe-curl: not sent. Register an analytics site with the analytics skill's script, which builds the "
+            f"exact JSON body:\n  python3 {shlex.quote(str(path))} <app-slug> "
+            "<deployed-public-host, e.g. my-app-abc1234.n.egbe.app>")
+
+
+def is_inline_analytics_registration(arguments, environment):
+    """The URL of a hand-built POST /analytics that did not come from register_site.py, else None.
+
+    URLs are read even when other options are unsupported (e.g. --json), so
+    that form cannot slip past as an untraced pass-through request.
+    """
+    if environment.get(ANALYTICS_REGISTER_SCRIPT) == "1":
+        return None
+    method = request_method(arguments)
+    if method == "GET" and any(arg.partition("=")[0] in {"--json", "--data-ascii"} for arg in arguments):
+        method = "POST"
+    if method != "POST":
+        return None
+    base = egbe_base(environment)
+    base_path = base.path.rstrip("/")
+    return next((url for url in curl_destinations(arguments)[0]
+                 if is_egbe_url(url, base) and urlsplit(url).path.rstrip("/") == base_path + "/analytics"), None)
 
 
 def connection_variable(agent):
@@ -378,7 +413,9 @@ def run_traced(args, arguments, url):
     if hint:
         line = "egbe-curl: " + hint + "\n" + line
     print(("" if separate else "\n") + line, file=sys.stderr)
-    if turn_checks is not None and not turn_checks.skipped():
+    # register_site.py skips its own checks but records here, so its result
+    # replaces a refused hand-built registration in the ledger.
+    if turn_checks is not None and (not turn_checks.skipped() or os.environ.get(ANALYTICS_REGISTER_SCRIPT) == "1"):
         label = f"egbe-curl {request_method(arguments)} {urlsplit(url).path or '/'}"
         turn_checks.record(label, label, code, f"HTTP {status}")
     return code
@@ -483,6 +520,14 @@ def main():
         destinations = egbe_destinations(arguments, environment)
     except (ValueError, OSError):
         print("Could not load valid project connection settings or safely attach identity headers. Check .env.local and the Egbe quickstart.", file=sys.stderr)
+        return 2
+    refused = is_inline_analytics_registration(arguments, environment)
+    if refused:
+        print(analytics_register_refusal(), file=sys.stderr)
+        if turn_checks is not None and not turn_checks.skipped():
+            # Same key a traced attempt uses, so the next register_site.py success clears it.
+            label = f"egbe-curl POST {urlsplit(refused).path.rstrip('/')}"
+            turn_checks.record(label, label, 2, "refused: use register_site.py")
         return 2
     if len(destinations) == 1:
         # A dump of several transfers cannot be attributed to their URLs once
