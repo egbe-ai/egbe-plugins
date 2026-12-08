@@ -105,8 +105,9 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
   the same job and does not spend another quota unit. Use 1-128 characters from
   `A-Z a-z 0-9 . _ : -` only: no slashes or spaces, so never an artifact path.
 
-A 422 rejects the body without creating a job and names each invalid field
-(`Invalid request: <field>: <reason>`); fix that field and submit again.
+A 422 rejects the body without creating a job, names each invalid field
+(`Invalid request: <field>: <reason>`) and ends with a valid example body. Fix
+each named field before submitting again; never resubmit the same body.
 
 When submission fails otherwise (404, 5xx, a quota refusal) or the job fails,
 tell the founder what failed. Free search (`egbe-os-search`) can continue the
