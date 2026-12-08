@@ -4,6 +4,25 @@ Use this for a targeted email acquisition test, whether recipients already exist
 or need to be sourced. It supplements the shared market and acquisition method:
 keep concrete choices and results in the existing test plan, not in this playbook.
 
+## Plan for qualified conversations
+
+When the goal is useful conversations, draft the reply decisions in the plan or
+research checkpoint, even if sourcing is blocked. Define what a human exchange
+would need to show about the buyer's fit and interest for this offer. Name the
+agreed reply owner or leave ownership open with the decision needed before launch.
+
+Plan different responses to the signals you expect.
+
+- If delivery crosses an agreed stop limit, pause affected sends and check the
+  addresses, suppression list and sender health before considering a restart.
+- If delivered replies show poor buyer fit, revisit the targeting and verify
+  a revised sample before expanding.
+- If a suitable recipient shows concrete interest, pass the thread promptly to
+  the reply owner with context and a proposed next step, even if sending is paused.
+
+Keep these actions prospective during research-only work. Keep sourcing criteria
+and evidence intact, and wait for approval before any contact or scheduling.
+
 ## Recipient and source coverage
 
 Identify whose role, situation and ability to act make the message relevant to
