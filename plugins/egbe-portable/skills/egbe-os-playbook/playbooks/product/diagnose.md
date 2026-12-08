@@ -16,6 +16,13 @@ have had time to buy. Use `egbe-os-analytics` for events, session paths and coho
 counts; use `egbe-os-payments` to verify paid outcomes and refunds against
 provider records.
 
+For a first-result comparison, define eligibility and an observable entry before
+the step under investigation. Give each eligible starter the same time from that
+entry to reach the result. Include everyone whose window has elapsed, even if they
+took no further action. Report incomplete follow-up and gaps in observation
+separately. If historical data cannot support the same cohort and window, plan a
+prospective baseline on the current path or report descriptive counts only.
+
 Inspect both large early exits and late journeys, including customers who succeeded
 or paid. Compare relevant versions, sources, devices or segments when evidence
 supports them; small cuts remain directional, not established winners. Missing
@@ -59,6 +66,11 @@ missing next result, plausible explanation, evidence for/against and the check
 that would distinguish it from a serious alternative. Consider execution errors,
 waiting or lost work, offer exposure/value, audience fit, buying delay and coverage.
 An intentional authentication or price step is not inherently a defect.
+
+When competing explanations imply different changes, explain what evidence favors
+one. If the choice is still open, propose the smallest authorized observation that
+would resolve it and say which finding would favor each change before committing
+to a remedy. A demonstrated defect can move directly to approved repair planning.
 
 Inspect the code or live behavior where it can resolve that question, not as an
 exhaustive bug hunt. Recommend instrumentation only when the missing observation
