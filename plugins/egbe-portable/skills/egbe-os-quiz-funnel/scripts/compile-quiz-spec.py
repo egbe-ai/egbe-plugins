@@ -1127,7 +1127,7 @@ def _validate_results(
                 f"{path} is not_fit, but inputs.offer.not_for names nobody the "
                 "offer is not for; do not invent a disqualification"
             )
-        refs = _validate_proof_refs(
+        _validate_proof_refs(
             check, result.get("proof_ids", []), f"{path}.proof_ids", proof, used_proof
         )
         _validate_texts(check, result, path, tokens)

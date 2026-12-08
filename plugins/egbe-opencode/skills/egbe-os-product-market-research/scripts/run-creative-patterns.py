@@ -510,7 +510,6 @@ def collect_google_transparency(client: OsClient, spec: dict[str, Any], domains:
                 fmt = str(ad.get("format") or "").upper() or None
                 platform = "youtube" if fmt == "VIDEO" else "google"
                 image = ad.get("imageUrl") if fmt in ("TEXT", "IMAGE") and isinstance(ad.get("imageUrl"), str) else None
-                gap = _days(last, as_of.isoformat()) if last else None
                 rows.append(_creative(
                     domain=domain, platform=platform, source="google_transparency", ad_id=creative_id,
                     advertiser=str(ad.get("advertiserName") or "").strip() or None, headline=None, body=None, format_raw=fmt, image_url=image,
@@ -558,7 +557,6 @@ def collect_google_search(client: OsClient, domain: str, country: str, as_of: da
                 group["observations"].append(dict(row))
                 group["dates"].append(seen_on)
     creatives = []
-    recent_start = (as_of - timedelta(days=recent_days)).isoformat()
     for key, group in groups.items():
         first, last = min(group["dates"]), max(group["dates"])
         landing = destination_url([row.get("url") for row in group["observations"]])
@@ -1543,7 +1541,6 @@ def candidate_cells(footprint: dict[str, Any], max_channels: int) -> set[tuple[s
     channel = lambda row: row.get("channel") or row.get("platform")  # Footprint presence rows name it `platform`
     current = {(r.get("country"), channel(r)) for r in rows if r.get("type") == "library_presence"
                and r.get("relevance") == "relevant" and channel(r)}
-    ranks = {(r.get("country"), channel(r)): r.get("rank", 999) for r in rows if r.get("type") == "channel_observation"}
     cells: set[tuple[str | None, str]] = set()
     for country in {country for country, _ in current}:
         channels = sorted((name for market, name in current if market == country), key=str)
