@@ -1,0 +1,278 @@
+---
+name: egbe-os-payments
+description: Build or repair Stripe checkout for one-time purchases or subscriptions, discounts, billing and entitlements.
+metadata:
+  egbe-when: "Use for monetization work; offer when an agreed paid offer lacks a working payment flow."
+  egbe-visible: "true"
+  egbe-title: "Payments & subscriptions"
+  egbe-description: "Accept payments, offer subscriptions and promo codes, and let customers manage their billing."
+  egbe-category: "Payments & accounts"
+---
+
+<!-- egbe-mcp-connection:v1 -->
+This skill comes with the Egbe plugin. If this project has its own installed copy
+of the skill, use that copy instead. Otherwise make every Egbe API call it
+describes with the Egbe connector: `egbe_read` for GET and `egbe_write` for POST,
+PUT, PATCH and DELETE (with `method`). Pass the API path (for example
+`/me/limits`), query parameters in `query` and the JSON body in `body`. Leave out `OS_URL`, the Authorization header, `.env.local`,
+`egbe-curl.py` and catalog update checks; the connection authenticates and
+identifies the request. Also pass the `business` that `egbe_setup` returned.
+Where this skill sends an `Idempotency-Key` header, pass the same value as
+`idempotency_key` and reuse it when retrying. A result with a `continuation`
+holds one part of a long body; read the next part with `egbe_read`, the same
+`path` and `business`, and that `continuation`.
+Read bundled files beside this `SKILL.md`. For published skill resources on
+Egbe OS, use `egbe_skill`. Follow "Files downloaded on demand" for listed downloads.
+
+Publishing works through the connector: commit the app's files with the JSON
+commit requests in `egbe-os-git` ("Without a terminal") and deploy the returned
+commit SHA; no git push or workspace setup is needed. A step that needs a local
+project key or a bundled script, such as a local `npx convex deploy`, needs a
+set-up project workspace. In a persistent
+project workspace that is not set up yet, set it up as the `egbe-setup` skill's
+project setup describes.
+Without such a workspace, or if it refuses, tell the founder that this step needs
+an agent with a set-up project folder, and continue with the rest of the work.
+
+If the connector's tools (`egbe_read` and the other `egbe_*` tools) are not
+available, the plugin's connector is not signed in for this agent. Tell
+the founder how to connect it, as the `egbe-setup` skill describes, rather than
+saying Egbe is unavailable.
+
+The connector's tools work even where this environment's shell cannot reach
+Egbe: their calls travel through this agent's connection, not through the
+shell's network. A step that runs in the shell, such as a bundled script, a `git
+push` to Egbe's Git endpoint or a deploy upload, needs the shell to reach the
+Egbe host (`egbe.dev`). If a proxy or allowlist refuses that request before Egbe
+answers, for example HTTP 403 on CONNECT or curl status `000`, tell the founder:
+they allow that host in this agent's network settings or continue with an agent
+on their own computer. Code can also be published without the shell by
+committing through the connector (`egbe-os-git`, "Without a terminal"). Until
+the shell step or that commit and its deploy succeed, do not report the work as
+published: a preview in this agent or on this computer is not an Egbe
+deployment.
+
+The harness can also refuse a step before Egbe answers: a denied file read or
+command (`EPERM`, `operation not permitted`), a certificate error, or a
+connector call that fails as a whole with HTTP 403. Read the affected
+operation's own result. An explicit harness denial leaves that step pending even
+when an outer tool reports exit 0 or other work succeeds. Egbe's own refusals of
+an API request come back as a result with a `status` and Egbe's `message`, and
+the `egbe_skill` tool never answers 403. Egbe refuses a whole call with 403 only
+for a browser `Origin` it does not accept, so such a 403 most likely comes from
+the harness, a proxy or a policy in front of Egbe. Don't retry it in a loop,
+route around it or disable certificate verification. If `egbe_skill` was
+refused, read that skill from an installed Egbe catalog or plugin copy, if this
+session has one. Name the blocked file, command, host or tool and ask the
+founder to allow it, or to trust the host through the environment's network
+setting. Then continue the work that doesn't need it and say what waits on that
+permission. While `egbe_skill` works, `egbe-os-quickstart`'s
+`references/environment.md` lists these cases.
+
+
+# Payments
+
+When using a shell, submit each Egbe request in its own tool call. See
+[harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
+
+Build payments through Egbe OS, not through provider credentials or direct
+payment-gateway routes. Base URL: `https://egbe.dev`. Authenticate with
+`Authorization: Bearer $OS_API_KEY`.
+
+## Through the Egbe connector
+
+Through the connector you can read and create the provider catalog with the
+`/payments` routes in the workflows below, and change and publish product code
+with `egbe-os-git` ("Without a terminal") and `egbe-os-deploy`. Local tests and
+the catalog sync below need a project workspace. In a persistent project
+workspace that still needs setup, call `egbe_local_setup`. Otherwise tell the
+founder which step needs a workspace.
+
+## Catalog setup and app startup
+
+Run `npm run billing:sync` as a separate, authorized setup step. It migrates the
+database, creates or reuses provider products and prices, verifies them, and
+writes their bindings to that database. Use a project workspace with Payments
+catalog permissions and authorized access to the intended app database. Keep
+the workspace credential in the workspace.
+
+Keep the Docker entrypoint and production start command limited to app startup
+and database preparation, such as migrations and applying already verified
+bindings. The deployed `OS_API_KEY` supports runtime calls within its purpose.
+It cannot run the provider catalog sync.
+
+If the intended database is private and unreachable from the setup workspace,
+use the project's authorized binding workflow if one exists. Verify the
+bindings in the app's own database and exercise checkout on the deployed app
+before reporting it works. Report binding or checkout readiness as unconfirmed
+when the corresponding check is unavailable.
+
+## Reuse the existing integration
+
+Inspect the product repository and its `AGENTS.md`. When it contains
+`EGBE:BILLING-FOUNDATION`, reuse the existing subscription foundation: plan
+catalog, provider-binding sync, checkout attempt and endpoint, signed webhook
+and lifecycle reducer, durable subscription state, entitlement helper, Billing
+status and Portal endpoints, and neutral `/account/billing` surface. Do not
+copy, replace, or rebuild that core. Complete only the product-specific catalog,
+CTA/auth continuation, product enforcement or usage behavior, design and
+navigation adaptation, analytics, and semantic verification. Repair integration
+defects without creating competing billing state or bypassing its contracts.
+
+For a new integration, use the [payment status API](references/security/server-integration.md#checkout-and-status-through-os)
+to create Checkout and read the outcome through OS. It works on Egbe and
+external hosts. Keep signed webhook delivery for products already using it
+until the founder chooses to switch and existing payment records are verified.
+
+For a repository without it, implement against the established application and
+database conventions. The bundled `assets/scaffolds/billing-nextjs-subscription/`
+contains the signed-webhook subscription foundation. Do not overwrite working
+code or add a marker without the implementation it describes.
+
+Product Build's `references/foundations.md` documents the optional local scaffold
+helper's `--subscriptions` selection, which previews and installs this foundation
+and its required account/session pieces. Use it only for an accepted subscription
+offer on a compatible stack; provider setup and product integration remain here.
+
+## Route The Work
+
+- For customer purchase, buyer, or revenue reports, follow **Reporting customer
+  metrics** in the `egbe-os-analytics` skill (`GET /analytics/skill`).
+- For catalog, provider setup, checkout, and pricing handoff,
+  read [references/workflows/product-checkout.md](references/workflows/product-checkout.md).
+- For app-bound checkout and status reads on either hosting path,
+  read [Checkout and status through OS](references/security/server-integration.md#checkout-and-status-through-os).
+- For a one-time purchase and its delivery/access lifecycle, also read
+  [references/workflows/one-time-purchase.md](references/workflows/one-time-purchase.md).
+- For coupons, customer-entered promotion codes, automatic Checkout discounts,
+  and discount operations, read
+  [references/workflows/discounts-and-promotion-codes.md](references/workflows/discounts-and-promotion-codes.md).
+- For signed webhooks, normalized subscription state, and entitlements, read
+  [references/workflows/subscription-lifecycle.md](references/workflows/subscription-lifecycle.md).
+- For the account billing page, user-menu plan state, and Customer Portal, read
+  [references/workflows/account-billing.md](references/workflows/account-billing.md).
+
+Those workflows select the supporting contract, security, and UX references.
+Read only the workflow relevant to the requested payment capability.
+
+## Platform Rules
+
+- Use only `$OS_URL/payments/*`; never request Stripe keys or call Stripe or the
+  internal payment gateway directly.
+- Use one app-owned plan catalog across landing pricing, checkout, billing UI,
+  and entitlements.
+- Enable customer-entered promotion codes by default in new Checkout and
+  Payment Link implementations. Do not create a coupon or code implicitly;
+  follow the discounts workflow when the product needs provider resources or
+  an automatic discount.
+- Treat provider state from `GET /payments/evidence` as Stripe readback and the
+  product database as the source of account entitlement state.
+- For signed-webhook Checkout, use the [completion check](references/workflows/product-checkout.md#completion)
+  to report technical readiness for the reviewed release or name a missing check.
+  Report the real Stripe handoff, payment and entitlement delivery separately.
+- Treat working Auth as an upstream input. Reuse its private validation identity
+  and normal server-side session lookup for authenticated Billing work instead
+  of replaying signup, password, or email-link entry. Never add a public
+  test-login route or alternate Billing-only auth path.
+- Send an `Idempotency-Key` on every provider create operation. Reuse the same
+  key when retrying the same logical operation.
+- Keep provider ids, scoped keys, webhook secrets, customer ids, and checkout
+  creation on the server. Never expose them through `NEXT_PUBLIC_*` or browser
+  code.
+- On Egbe hosting, Site Gateway supplies `OS_URL` and `OS_API_KEY`. For external
+  hosting the owner installs the app-bound key in the server environment as
+  described in the payment status workflow.
+- Use the checkout return URL to resume navigation. Grant access only after
+  verifying live payment facts and applying them durably and idempotently
+  through the selected integration.
+- Reading account or billing state must not create a provider customer,
+  Checkout Session, or Customer Portal Session. Provider creates happen only
+  from an explicit user mutation and remain idempotent.
+- Signed-webhook checkout and portal server actions implement the portable validate-only
+  request contract documented in their workflows. Probe requests reuse the
+  normal auth and binding path, return an opaque short-lived OS receipt, and
+  never fall through to provider create.
+- Use the Egbe OS `egbe-os-analytics` skill as the sole source of payment event names,
+  payloads, attribution, and delivery rules.
+
+## Seller of record, payouts and refunds
+
+Checkout runs on Egbe's shared payment account, not a provider account owned by
+the founder or the product. Under the current
+[Egbe commercial terms](https://egbe.ai/terms/), Egbe is the merchant of record
+for these sales, so the Checkout page and the buyer's card statement can name
+Egbe rather than the product.
+
+- Read those terms for who sells and is paid, what reduces a payout, how a
+  buyer requests a refund and who issues it. Cite them instead of restating
+  amounts, windows or contacts from memory or from a direct-Stripe integration.
+- Keep the product's Terms, pricing and checkout-adjacent copy consistent with
+  them. Where a buyer would otherwise meet an unexplained payee, say that Egbe
+  processes the payment and link those terms. Send order, billing and refund
+  requests to the contact the terms name. Never present the project mailbox or
+  the founder as the party that issues refunds; they remain the contact for the
+  product itself.
+- Never tell a founder they can issue refunds or manage payouts in a
+  payment-provider dashboard. Egbe OS gives a project no refund or payout
+  operation and no provider credentials or dashboard. The product receives a
+  refund as a signed webhook event and records it. For a payout, point the
+  founder to the Payouts section of the Wallet page in their Egbe Dashboard,
+  which states how to request one; do not open a support ticket to ask.
+- The accepted offer still decides what the product promises about refunds and
+  access, within those terms. It does not decide who executes a refund.
+- When the terms do not answer a question the work depends on, report it as
+  unconfirmed and ask through the `egbe-os-support` skill; do not guess.
+
+## Discovery And Readback
+
+```bash
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/payments/skill" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/payments/evidence" -s
+```
+
+A create reply confirms the provider object exists. Successful creates for
+products, prices, payment links and checkout sessions return a `next_step`
+pointing to `GET /payments/evidence`. Read that evidence and verify checkout on
+the deployed app before reporting checkout, prices or payments as working.
+Report them as unconfirmed until those checks pass.
+
+A successful coupon create points to `GET /payments/coupons/<id>` in its
+`next_step`. Use the returned coupon ID to verify the coupon through that route.
+
+Evidence is scoped to the current instance and intentionally omits customer
+email values. Use it to verify provider objects; do not copy it into a second
+payment-state artifact.
+
+When this readback first shows checkout working in the live product, or the
+first paid sales, a milestone, the reply's next step is the offer from
+**egbe-os-product-routines** → `references/run-preset.md`, "Offer a Business
+Loop". Run the saved-loop lookup in "Check what already exists" before
+offering. `GET /payments/evidence`
+carries a `next_step` for live paid sales. `GET /payments/metrics` carries it for
+any paid record, because its rows have no mode: confirm live mode in evidence
+before treating a sale as the milestone. Neither carries it once the business has
+a saved loop.
+
+This GET automatically retries only failures to establish the gateway connection:
+at most four attempts with 0.5/1/2-second backoff, within one 55-second budget.
+Each connection attempt is capped at five seconds or the smaller remaining budget.
+HTTP errors and failures while reading a response are returned without automatic
+replay. Payment writes do not inherit this retry behavior.
+
+An error envelope means provider readiness is unconfirmed; it does not establish
+that Stripe is unconfigured or that a charge failed. After recovery is exhausted,
+a later read may recheck readiness. Preserve the intended integration and the
+reported failure; do not replace unavailable evidence with empty records or
+change credentials based on a transient connection error.
+
+## Missing product webhook recovery
+
+Products stay active independently of their founder's agent runtime. When a
+product webhook returns 404 or 405, Egbe records a deduplicated repair notice in
+`GET /notifications` for local-agent projects. Read that notice, fix the signed
+receiver, redeploy, and verify actual event delivery. Paid events continue to
+return a retryable failure to Stripe until the product accepts them; an inbox
+notice does not grant an entitlement or complete delivery. Expired checkout
+notices may be acknowledged after the repair notice is durably recorded.
+Retries share one unread notice; another failure after it is read reopens the
+action. Marking a notice read does not resolve or repair the webhook.

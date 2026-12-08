@@ -8,7 +8,7 @@
       "name": "egbe",
       "source": {
         "source": "local",
-        "path": "./plugins/egbe-portable"
+        "path": "./plugins/egbe-codex"
       },
       "policy": {
         "installation": "AVAILABLE",

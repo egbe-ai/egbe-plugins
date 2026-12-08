@@ -92,13 +92,14 @@ the project's Egbe key, after Hermes's secret scrubber redacts them. The
 authorized Egbe team can read them; images and attachments are not sent. To
 stop, set `EGBE_SESSION_LOGGING=off` and `EGBE_SESSION_LOGGING_OFF_BY=founder` yourself in the project's `.env.local`.
 
-Other agents that load [Agent Plugins](https://agent-plugins.org) packages,
-such as Codex, Cursor and GitHub Copilot, use
-[`plugins/egbe-portable`](plugins/egbe-portable): the same skills and connector
-without Claude's hook. Install that folder the way your agent installs a plugin
-from a repository; in Codex, run
-`codex plugin marketplace add egbe-ai/egbe-plugins` and install Egbe from that
-marketplace. Then ask your agent to set up Egbe and sign in when it asks.
+In Codex, run `codex plugin marketplace add egbe-ai/egbe-plugins` and install
+Egbe from that marketplace. The [Codex build](plugins/egbe-codex) includes a
+local Stop hook for open checks that you can approve in Codex.
+
+For Cursor, GitHub Copilot and other agents that load
+[Agent Plugins](https://agent-plugins.org) packages, install
+[`plugins/egbe-portable`](plugins/egbe-portable) from this repository. Then ask
+your agent to set up Egbe and sign in when it asks.
 
 In OpenCode (1.18.29 or later, or 2.x), add the native Egbe plugin,
 [`@egbe-ai/opencode`](https://www.npmjs.com/package/@egbe-ai/opencode) (source in

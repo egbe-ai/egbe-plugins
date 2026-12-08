@@ -417,7 +417,6 @@ def run_traced(args, arguments, url):
     hint = transport_failure(code, urlsplit(url).hostname)
     if hint:
         line = "egbe-curl: " + hint + "\n" + line
-    print(("" if separate else "\n") + line, file=sys.stderr)
     # register_site.py skips its own checks but records here, so its result
     # replaces a refused hand-built registration in the ledger.
     if turn_checks is not None and (not turn_checks.skipped() or os.environ.get(ANALYTICS_REGISTER_SCRIPT) == "1"):
@@ -426,6 +425,10 @@ def run_traced(args, arguments, url):
         turn_checks.record(label, label, code, f"HTTP {status}")
         if method == "POST" and path.rstrip("/").endswith(SETUP_COMPLETE):
             turn_checks.open_setup_handoff()
+        reminder = turn_checks.pending_reminder()
+        if reminder:
+            line = reminder + "\n" + line
+    print(("" if separate else "\n") + line, file=sys.stderr)
     return code
 
 
@@ -536,6 +539,9 @@ def main():
             # Same key a traced attempt uses, so the next register_site.py success clears it.
             label = f"egbe-curl POST {urlsplit(refused).path.rstrip('/')}"
             turn_checks.record(label, label, 2, "refused: use register_site.py")
+            reminder = turn_checks.pending_reminder()
+            if reminder:
+                print(reminder, file=sys.stderr)
         return 2
     if len(destinations) == 1:
         # A dump of several transfers cannot be attributed to their URLs once

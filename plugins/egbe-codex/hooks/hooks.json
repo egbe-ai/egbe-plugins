@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${PLUGIN_ROOT}/skills/egbe-os-quickstart/scripts/turn_checks.py\" codex-stop",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
