@@ -57,7 +57,9 @@ published: a Claude Artifact or a local preview is not an Egbe deployment.
 
 The harness can also refuse a step before Egbe answers: a denied file read or
 command (`EPERM`, `operation not permitted`), a certificate error, or a connector
-call that fails as a whole with HTTP 403. Egbe's own refusals of an API request
+call that fails as a whole with HTTP 403. Read the affected operation's own
+result. An explicit harness denial leaves that step pending even when an outer
+tool reports exit 0 or other work succeeds. Egbe's own refusals of an API request
 come back as a result with a `status` and Egbe's `message`, and the `egbe_skill`
 tool never answers 403. Egbe refuses a whole call with 403 only for a browser
 `Origin` it does not accept, so such a 403 most likely comes from the harness, a

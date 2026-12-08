@@ -311,12 +311,14 @@ operator to resolve the problem. Continue independent authorized work.
 The harness or machine can also block a step: `operation not permitted`,
 `EPERM`, a sandbox or approval refusal, a denied command or interactive input
 step (such as `write_stdin`), a certificate error or a timeout before any Egbe
-response. These are environment blockers, not failed Egbe services or
-missing work. Follow the installed quickstart's `references/environment.md`: name
-the exact command, file or host to allow and who can allow it, once, then retry
+response. Read the affected operation's own result. An explicit harness denial
+leaves that step pending even when an outer tool reports exit 0 or other work
+succeeds. Follow the installed quickstart's `references/environment.md`. Name
+the exact command, file or host to allow and who can allow it, once, then recheck
 that step after the change. Do not retry it in a loop, disable certificate checks
 or route around the denial. Finish the turn with what you completed, what waits
-on that permission and what you will do once it is granted; never end silently.
+on that permission and what you will recheck once it is granted. Do not end the
+turn silently.
 
 Save the last verified result, remaining dependency, next action and your next
 verification in the existing working notes. Use safe product locations, not
