@@ -14,6 +14,14 @@ question for later. For an open-ended request, state useful assumptions and
 compare plausible directions.
 For an existing product, identify the decision at stake and reuse its evidence.
 
+For a first-customer plan, reuse the demand-check and channel steps of the
+`first-paying-user` preset in `egbe-os-product-routines` when it fits. If access
+to likely buyers is unknown, name one plausible source, what would identify a
+buyer with a relevant need, and how to verify the founder can use that route.
+Ask one focused question if the founder's answer is needed to choose the route.
+Until access is verified, keep outreach and sales steps conditional and continue
+preparation that can be done without them.
+
 Choose the smallest useful investigation after reading the relevant project
 materials, prior decisions and founder context. Establish what is already known,
 which consequential gap remains and what decision its answer could change;
