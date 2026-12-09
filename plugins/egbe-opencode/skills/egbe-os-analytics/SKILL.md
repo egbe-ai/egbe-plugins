@@ -104,6 +104,17 @@ complete measurement inventory for every product. Derive applicable coverage
 additively from the caller-supplied product requirements and real behavior.
 Never select one product-type minimum as a substitute for that inventory.
 
+For site registration with an installed catalog, locate the helper before
+following [Register a Site and Get Tracking](#register-a-site-and-get-tracking):
+
+```sh
+python3 "<installed-quickstart>/scripts/sync-catalog.py" --locate analytics --file scripts/register_site.py
+```
+
+For activation or payment tracking, the installed resources are
+`references/workflows/activation-tracking.md` and
+`references/workflows/payment-lifecycle-tracking.md`.
+
 ## Reporting customer metrics
 
 For a paid-channel comparison, fetch a dedicated performance report for every
@@ -415,8 +426,10 @@ body), then read the snippet with `GET /analytics/<app>/tracking`.
 `GET /analytics/<app>` only reads a registered site: `POST /analytics/<app>`
 answers 405.
 
-Run the registration script beside this skill's `SKILL.md`. Use that actual
-directory for `<installed-analytics>` in the command below.
+Use the `scripts/register_site.py` path returned by the catalog lookup above.
+In the example, `<installed-analytics>` is the installed bundle containing that
+file. Through a connector without local scripts, use the registration request
+described below.
 
 ```bash
 OS_AGENT_NAME="<your agent name>" python3 "<installed-analytics>/scripts/register_site.py" my-app my-app-abc1234.n.egbe.app

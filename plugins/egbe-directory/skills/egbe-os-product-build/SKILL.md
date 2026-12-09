@@ -108,9 +108,21 @@ Use only what the accepted behavior requires; these are not sequential stages.
 | New application foundation or main page | `egbe-os-design-landing-page`: its application-preparation reference; preserve an existing application |
 | Accounts, sessions, protected access | `egbe-os-product-auth` |
 | Purchases, subscriptions, payment state | `egbe-os-payments`: select the workflow matching the accepted model |
-| Outcome and payment measurement | `egbe-os-analytics`: activation-tracking or payment-lifecycle-tracking as applicable |
+| Outcome and payment measurement | `egbe-os-analytics`: `references/workflows/activation-tracking.md` or `references/workflows/payment-lifecycle-tracking.md` as applicable |
+| Analytics site registration | `egbe-os-analytics`: registration guidance in `SKILL.md` and the installed helper `scripts/register_site.py` |
 | Storage, generated output and other integrations | Discover DB, LLM, images or other capabilities through OS |
 | Source control and serving release | `egbe-os-git`, `egbe-os-deploy` within the authorized publication scope |
+
+With an installed catalog, resolve the selected Analytics file with the
+installed Quickstart helper and use its returned path when it reports `found`:
+
+```sh
+python3 "<installed-quickstart>/scripts/sync-catalog.py" --locate analytics --file references/workflows/activation-tracking.md
+```
+
+For payment tracking or registration, pass the corresponding path from the
+table. Through the Egbe connector, read the Analytics instructions and
+workflow files with `egbe_skill(name="egbe-os-analytics", resource=<path>)`.
 
 Read accepted product decisions by meaning, not a prescribed PRD heading. Account
 entry, a public preview and payment are independent choices, not universal gates.

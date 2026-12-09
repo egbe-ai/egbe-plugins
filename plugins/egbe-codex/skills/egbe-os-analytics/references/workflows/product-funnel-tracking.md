@@ -42,10 +42,10 @@ success or invent a product-specific event name when semantics differ.
 
 Read only the focused workflows required by this inventory:
 
-- `landing-click-tracking.md` for meaningful CTA and button interactions;
-- `signup-lifecycle-tracking.md` for signup and conditional verification;
-- `activation-tracking.md` for first value and core outcome completion;
-- `payment-lifecycle-tracking.md` for real payment boundaries.
+- `references/workflows/landing-click-tracking.md` for meaningful CTA and button interactions;
+- `references/workflows/signup-lifecycle-tracking.md` for signup and conditional verification;
+- `references/workflows/activation-tracking.md` for first value and core outcome completion;
+- `references/workflows/payment-lifecycle-tracking.md` for real payment boundaries.
 
 ## Implement one bounded integration pass
 
