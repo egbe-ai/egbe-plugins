@@ -80,8 +80,10 @@ Use the founder's existing `OS_API_KEY` and configured `OS_URL` (normally
 `Authorization: Bearer $OS_API_KEY` and return the usual `{code,message,data}` envelope.
 
 The attached PostgreSQL/Supabase schema is shared by your account's apps. OS
-selects it from your key. If no database exists, provision it through
-`POST /deploy/<slug>/db` as described by `/deploy/skill`.
+selects it from your key. Without one, the SQL routes return 404
+`database_not_provisioned` with `data.next_step`. A product that keeps its data
+in Convex reads it through [Convex](#convex), not SQL; provision PostgreSQL
+through `POST /deploy/<slug>/db` (see `/deploy/skill`) only if the product needs one.
 
 ## Read and inspect
 
