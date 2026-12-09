@@ -52,6 +52,11 @@ You are connected to the founder's Egbe project through MCP. If this result name
 a `business`, pass it to every later egbe_read, egbe_write, egbe_local_setup and
 egbe_complete_setup call.
 
+In a handoff after setup or on a return, say who takes the next action and
+which approval is still needed. If you prepared a check to run on request,
+name who can run it and when. Keep that information when you explain the check
+in more detail.
+
 **First setup or a return.** `setup_completed: true` in this result, or saved
 records with earlier goals and work (step 3), mean the founder already uses Egbe:
 skip step 1's introduction, read the saved records (step 3), say in a line or
