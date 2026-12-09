@@ -207,8 +207,14 @@ def analytics_register_refusal(script=__file__):
     return "egbe-curl: not sent. Open the installed Analytics skill and use its scripts/register_site.py to register the site."
 
 
+# The OS's only POSTs below /analytics/; any other POST there is a hand-built
+# registration the OS answers 404 or 405 (#5801). A test keeps this in sync.
+ANALYTICS_SITE_WRITES = re.compile(r"/analytics/[^/]+/(replay|share)")
+
+
 def is_inline_analytics_registration(arguments, environment):
-    """The URL of a hand-built POST /analytics that did not come from register_site.py, else None.
+    """The URL of a hand-built POST /analytics, or a POST to an analytics path
+    the OS does not serve, that did not come from register_site.py, else None.
 
     URLs are read even when other options are unsupported (e.g. --json), so
     that form cannot slip past as an untraced pass-through request.
@@ -222,8 +228,11 @@ def is_inline_analytics_registration(arguments, environment):
         return None
     base = egbe_base(environment)
     base_path = base.path.rstrip("/")
-    return next((url for url in curl_destinations(arguments)[0]
-                 if is_egbe_url(url, base) and urlsplit(url).path.rstrip("/") == base_path + "/analytics"), None)
+
+    def registration(url):
+        path = urlsplit(url).path.rstrip("/")[len(base_path):]
+        return path == "/analytics" or (path.startswith("/analytics/") and not ANALYTICS_SITE_WRITES.fullmatch(path))
+    return next((url for url in curl_destinations(arguments)[0] if is_egbe_url(url, base) and registration(url)), None)
 
 
 def connection_variable(agent):
@@ -542,8 +551,9 @@ def main():
     if refused:
         print(analytics_register_refusal(), file=sys.stderr)
         if turn_checks is not None and not turn_checks.skipped():
-            # Same key a traced attempt uses, so the next register_site.py success clears it.
-            label = f"egbe-curl POST {urlsplit(refused).path.rstrip('/')}"
+            # Same key register_site.py's traced POST /analytics uses, so its
+            # next success clears a refusal for any hand-built analytics path.
+            label = f"egbe-curl POST {egbe_base(environment).path.rstrip('/')}/analytics"
             turn_checks.record(label, label, 2, "refused: use register_site.py")
             reminder = turn_checks.pending_reminder()
             if reminder:

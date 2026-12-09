@@ -427,8 +427,10 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
 `register_site.py <app-slug> <deployed-public-host>` builds the exact JSON
 body (`{"app": ..., "domain": ...}`) and POSTs it through `egbe-curl.py`. It
 refuses a missing domain or one with a scheme or path before sending (exit 2).
-`egbe-curl.py` refuses any other `POST /analytics` before sending (exit 2) and
-prints this command. Through an MCP connection
+`egbe-curl.py` refuses any other `POST /analytics`, and any POST below
+`/analytics/` other than `/analytics/<app>/replay` and `/analytics/<app>/share`,
+before sending (exit 2) and prints this command. The OS answers such a write
+with the same registration step. Through an MCP connection
 without local scripts, send `POST /analytics` with the JSON body
 `{"app": "my-app", "domain": "my-app-abc1234.n.egbe.app"}` instead. Read the registration's `code` before fetching
 tracking:
