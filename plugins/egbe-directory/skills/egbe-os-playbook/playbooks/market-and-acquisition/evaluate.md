@@ -81,6 +81,15 @@ buyers against the extra cash and founder hours the test took. If a few sales
 could be explained by timing or chance, suggest repeating within the agreed
 limits or pausing. Ask the founder before increasing those limits.
 
+When a follow-up changes the recommendation or what needs to be established
+before acting, update the existing results or working notes in that turn.
+Record the revised conditions, the assumptions that still need evidence, and
+the current authorization, including any hold on spending. If reconsidering a
+paid test depends on why customers would pay or on a plausible acquisition-cost
+ceiling, keep those conditions explicit. Distinguish the loss the founder might
+accept to learn something from the observed customer contribution needed to
+justify ongoing acquisition.
+
 Make changes interpretable: retain what changed and when; separate hypotheses
 where feasible. Do not erase a test's original criteria or relabel its historical
 results to fit the new approach. Keep the conclusion, useful lessons and their
