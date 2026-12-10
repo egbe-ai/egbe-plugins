@@ -25,15 +25,24 @@ preparation that can be done without them.
 Choose the smallest useful investigation after reading the relevant project
 materials, prior decisions and founder context. Establish what is already known,
 which consequential gap remains and what decision its answer could change;
-clarify missing context or use external sources only where that matters. For
-substantial research, prepare `egbe-docs/research/<id>/brief.md` with the question,
-relevant context and evidence, gaps, needed result and constraints such as market,
-period or budget. Link sources instead of copying full reports. A narrow operation
-can use a short assignment in the existing task or explicit inputs; no fixed form
-is needed. Use search, scraping,
-keyword data or `egbe-os-product-market-research` for the relevant question, not
-every available research section. Existing evidence can be sufficient; a research
-request does not itself authorize paid queries, contacting people or launching.
+clarify missing context or use external sources only where that matters.
+
+For substantial research, save a short local brief before handing back a scope or
+cost decision, including when the founder has asked only for planning. Update the
+existing notes for that study or use `egbe-docs/research/<id>/brief.md`. Record the
+question, relevant evidence, scope, deliverable, timing and limits in a few bullets.
+Include known costs, unresolved billing or spending-cap questions, the current
+approval status and who owns the next step. Update superseded estimates in place.
+Link to sources and tell the founder where you saved the brief. If only planning is
+authorized, save within the local permissions and leave collection, job submission
+and polling pending. Publish the brief remotely only within the project's write
+authorization.
+
+A narrow operation can use a short assignment in the existing task or explicit
+inputs; no fixed form is needed. Use search, scraping, keyword data or
+`egbe-os-product-market-research` for the relevant question, not every available
+research section. Existing evidence can be sufficient; a research request does not
+itself authorize paid queries, contacting people or launching.
 
 ## Examine the relevant parts
 
