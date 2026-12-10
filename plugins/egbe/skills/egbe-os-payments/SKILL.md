@@ -244,14 +244,13 @@ email values. Use it to verify provider objects; do not copy it into a second
 payment-state artifact.
 
 When this readback first shows checkout working in the live product, or the
-first paid sales, a milestone, the reply's next step is the offer from
-**egbe-os-product-routines** → `references/run-preset.md`, "Offer a Business
-Loop". Run the saved-loop lookup in "Check what already exists" before
-offering. `GET /payments/evidence`
-carries a `next_step` for live paid sales. `GET /payments/metrics` carries it for
-any paid record, because its rows have no mode: confirm live mode in evidence
-before treating a sale as the milestone. Neither carries it once the business has
-a saved loop.
+first paid sales, use "Offer a Business Loop" in **egbe-os-product-routines** →
+`references/run-preset.md` for the reply's next step. Run the saved-loop lookup
+in "Check what already exists" before offering. That section also explains how
+to continue a loop that already fits.
+`GET /payments/evidence` carries a `next_step` for live paid sales.
+`GET /payments/metrics` carries it for any paid record. Its rows have no mode,
+so confirm live mode in evidence before treating a sale as the milestone.
 
 This GET automatically retries only failures to establish the gateway connection:
 at most four attempts with 0.5/1/2-second backoff, within one 55-second budget.
