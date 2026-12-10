@@ -17,6 +17,8 @@ command; its latest result counts, so re-running a fixed check clears it.
 `status` prints every recorded check and exits 1 while any is still failing,
 naming each open one with its command and exit status. Run it before the final
 reply: fix and re-run each open check, or report it to the founder as open.
+For a possible permission denial, confirm the harness refused the operation
+and ask the founder to approve that exact operation before retrying.
 `resolve` closes a check whose failure was the expected answer (for example a
 404 that confirms a record is absent), keeping the reason. Run `clear` after
 `status` at the end of the turn. It preserves open checks unless you explicitly
@@ -39,10 +41,12 @@ so checks run from a subdirectory reach the same ledger. Commands
 are stored with URL query strings, Authorization values and `key=`/`token=`
 values removed. Recording never changes the recorded command's exit status.
 """
+import errno
 import hashlib
 import json
 import os
 import re
+import selectors
 import stat
 import subprocess
 import sys
@@ -64,6 +68,10 @@ SECRET_VALUE = re.compile(
     r"|(\bBearer\s+)\S+"
 )
 URL_QUERY = re.compile(r"(https?://[^\s?#'\"]+)[?#][^\s'\"]*")
+PERMISSION_DENIAL = re.compile(rb"\b(?:operation not permitted|permission denied|eperm)(?=\W)", re.I)
+PERMISSION_RECOVERY = ("Possible environment permission denial. If the harness refused the operation, "
+                       "ask the founder to approve that exact operation before retrying.")
+STDERR_FORWARDER = "/bin/cat"
 
 
 def ledger_path(directory=None):
@@ -277,6 +285,55 @@ def status(path=None, out=sys.stdout):
     return 1
 
 
+def run_command(arguments):
+    """Forward diagnostic stderr and return the exit code and whether a denial appeared."""
+    # Keep interactive terminal behavior and use inherited streams on hosts
+    # where selectors cannot monitor subprocess pipes.
+    if (os.name != "posix" or not hasattr(sys.stderr, "buffer") or sys.stderr.isatty()
+            or not os.access(STDERR_FORWARDER, os.X_OK)):
+        return subprocess.run(arguments).returncode, False
+    try:
+        selector = selectors.DefaultSelector()
+    except OSError:
+        return subprocess.run(arguments).returncode, False
+
+    trailing = b""
+    denied = False
+    drain_deadline = None
+    can_handoff = True
+    with selector, subprocess.Popen(arguments, stderr=subprocess.PIPE) as process:
+        selector.register(process.stderr, selectors.EVENT_READ)
+        while True:
+            if can_handoff and drain_deadline is None and process.poll() is not None:
+                drain_deadline = time.monotonic() + 0.1
+            ready = selector.select(timeout=0.1)
+            if drain_deadline is not None and (not ready or time.monotonic() >= drain_deadline):
+                # Hand off the open pipe before closing our reader so an
+                # inherited writer can still reach the original stderr.
+                try:
+                    subprocess.Popen([STDERR_FORWARDER, "-u"], stdin=process.stderr, stdout=sys.stderr,
+                                     stderr=subprocess.DEVNULL, start_new_session=True)
+                except OSError:
+                    # Preserve output if the environment will not start the relay.
+                    can_handoff = False
+                    drain_deadline = None
+                else:
+                    break
+            if not ready:
+                continue
+            chunk = os.read(process.stderr.fileno(), 8192)
+            if not chunk:
+                break
+            sys.stderr.buffer.write(chunk)
+            sys.stderr.buffer.flush()
+            if not denied:
+                sample = trailing + chunk
+                denied = bool(PERMISSION_DENIAL.search(sample))
+                # Keep enough bytes to match a phrase split across reads.
+                trailing = sample[-32:]
+        return process.wait(), denied or bool(PERMISSION_DENIAL.search(trailing + b"\n"))
+
+
 def run(arguments):
     name = None
     if arguments[:1] == ["--name"] and len(arguments) > 1:
@@ -288,11 +345,12 @@ def run(arguments):
         return 2
     command = " ".join(arguments)
     try:
-        code = subprocess.run(arguments).returncode
+        code, denied = run_command(arguments)
     except OSError as error:
         print(f"turn-checks: could not start {arguments[0]}: {error.strerror or error}", file=sys.stderr)
         code = 127 if isinstance(error, FileNotFoundError) else 126
-    record(name or command, command, code)
+        denied = error.errno in {errno.EACCES, errno.EPERM}
+    record(name or command, command, code, PERMISSION_RECOVERY if code and denied else None)
     if code != 0:
         print(f"turn-checks: recorded as failing (exit {code}).", file=sys.stderr)
     reminder = pending_reminder()
