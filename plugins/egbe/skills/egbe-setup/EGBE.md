@@ -459,9 +459,9 @@ Does: Read wallet funds, current operating charges and service limits, or prepar
 
 #### egbe-os-db
 
-When: Use for inspecting, exporting or correcting stored product data.
+When: Choose the backend for the requested records before reading data. Convex tables use GET /db/convex/tables/<table>. POST /db/query requires attached PostgreSQL.
 
-Does: Query/export attached PostgreSQL data; update or delete individual rows by primary key.
+Does: Read stored product data in Convex or attached PostgreSQL. Query or export PostgreSQL data and correct individual rows by primary key.
 
 #### egbe-os-deploy
 

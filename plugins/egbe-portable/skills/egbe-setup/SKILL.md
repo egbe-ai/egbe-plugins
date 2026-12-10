@@ -163,7 +163,9 @@ copies.
 
 For any later Egbe work, use its advertised `name` from the skills list with
 `egbe_skill` and perform
-its API steps with `egbe_read` (GET) and `egbe_write` (other methods). Connection alone does not authorize
+its API steps with `egbe_read` (GET) and `egbe_write` (other methods). Read
+`egbe-os-db` before choosing a route for stored product records.
+Connection alone does not authorize
 development, publishing, spending, outreach or recurring work; ask the founder
 for the missing decision. When the goal or the next step changes, update the
 saved note. When you learn a profile fact later, or one changes, record it with

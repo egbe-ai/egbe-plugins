@@ -1,11 +1,11 @@
 ---
 name: egbe-os-db
-description: Query/export attached PostgreSQL data; update or delete individual rows by primary key.
+description: Read stored product data in Convex or attached PostgreSQL. Query or export PostgreSQL data and correct individual rows by primary key.
 metadata:
-  egbe-when: "Use for inspecting, exporting or correcting stored product data."
+  egbe-when: "Choose the backend for the requested records before reading data. Convex tables use GET /db/convex/tables/<table>. POST /db/query requires attached PostgreSQL."
   egbe-visible: "true"
   egbe-title: "Database access"
-  egbe-description: "Inspect and correct your app's PostgreSQL data without redeploying your app."
+  egbe-description: "Read your app's Convex or PostgreSQL data and correct individual PostgreSQL records."
   egbe-category: "Development & hosting"
 ---
 
@@ -72,6 +72,25 @@ doesn't need it and say what waits on that permission. While `egbe_skill` works,
 
 # Work with your database
 
+## Identify where the requested records live
+
+Use the product's repository, schema or deployment evidence to choose the
+backend before sending a database request. When you need deployment evidence,
+`GET /deploy` can confirm Convex for a matching app with `kind: "convex"`.
+For a regular app, confirm a PostgreSQL attachment from the project's records
+before using SQL. A project can use more than one store, so follow the schema
+for the records you were asked to inspect.
+
+- **Convex.** Read the known table with `GET /db/convex/tables/<table>`. Use the
+  table name from `convex/schema.ts` or other project evidence. Continue with
+  that table's pagination when needed.
+- **Attached PostgreSQL.** Use `POST /db/query` with the product's PostgreSQL
+  schema.
+- **Backend unknown.** Check the product evidence first. If you still cannot
+  tell where the records are stored, say what is missing. Use analytics for
+  tracked totals when it answers the question. Keep SQL probes, credential
+  export and provisioning out of backend discovery.
+
 When using a shell, submit each Egbe request in its own tool call. See
 [harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
 
@@ -81,9 +100,8 @@ Use the founder's existing `OS_API_KEY` and configured `OS_URL` (normally
 
 The attached PostgreSQL/Supabase schema is shared by your account's apps. OS
 selects it from your key. Without one, the SQL routes return 404
-`database_not_provisioned` with `data.next_step`. A product that keeps its data
-in Convex reads it through [Convex](#convex), not SQL; provision PostgreSQL
-through `POST /deploy/<slug>/db` (see `/deploy/skill`) only if the product needs one.
+`database_not_provisioned` with `data.next_step`. Provision PostgreSQL through
+`POST /deploy/<slug>/db` (see `/deploy/skill`) only if the product needs one.
 
 ## Read and inspect
 
@@ -204,8 +222,6 @@ Migrations stay in the product's existing deployment workflow; this API does
 not execute arbitrary write SQL, INSERT, bulk changes or DDL.
 
 ## Convex
-
-These SQL endpoints operate on attached PostgreSQL, not Convex.
 
 ### Read Convex documents through OS
 
