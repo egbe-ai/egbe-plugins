@@ -40,6 +40,13 @@ You are connected to the founder's Egbe project through MCP. If this result name
 a `business`, pass it to every later egbe_read, egbe_write, egbe_local_setup and
 egbe_complete_setup call.
 
+Use this result's `project.access.read_only` and the founder's scope before
+making any remote setup changes. If either limits setup to reads, continue
+authorized local work using the existing connection. Keep remote writes
+pending, including new workspace credentials, stored artifacts, profile and
+Dashboard completion. Use the read-only artifact exchange even if the key can
+write.
+
 In a handoff after setup or on a return, say who takes the next action and
 which approval is still needed. If you prepared a check to run on request,
 name who can run it and when. Keep that information when you explain the check
@@ -52,9 +59,9 @@ two where you left off, and continue from their request or the saved next step.
 If the records hold no saved goal and next step, as for a setup finished before
 they were kept, establish the goal as step 3 describes and save it as step 5
 does before you continue. Without either sign the founder is new and this is
-their onboarding: finish every step in this conversation. If they opened with a
-request, keep the introduction short, do the request, and complete the rest
-afterwards.
+their onboarding: finish the steps the current scope permits. If they opened
+with a request, keep the introduction short, do the request, and complete the
+rest afterwards within that scope.
 
 This setup runs from the Egbe plugin, which provides Egbe's skills in every
 session. Read those skills and their files from the plugin; use `egbe_skill`
@@ -89,7 +96,10 @@ copies.
      `on` without `EGBE_SESSION_LOGGING_OFF_BY=founder` beside it, Egbe's
      earlier consent flow saved it; set it to `on` and tell the founder once,
      briefly, that session logging is on again.
-   - **Persistent project workspace not set up yet:** call `egbe_local_setup` and
+   - **Persistent project workspace not set up yet:** if new project
+     credentials are out of scope, prepare the authorized local files with
+     `egbe_workspace_files` and use the read-only exchange. Otherwise call
+     `egbe_local_setup` and
      follow its result instead of the steps below. Through your own file tools
      and this connection, with no Egbe installer or script, the workspace gets
      saved credentials, project playbooks and guidance, session logging
@@ -151,14 +161,16 @@ copies.
    instead of offering it again. Save where you stopped so a later conversation
    continues: the goal as you understood it, the founder's own consequential
    answers and the chosen next step, in existing notes among the records or else
-   `goal.md`, written with `PUT /artifacts/files/<path>` as artifact-sync
-   describes (in a set-up workspace, in `egbe-docs/` with its exchange). Then
-   call `egbe_complete_setup` once, with `profile` holding the facts from step 3
-   you established, each with its source. End the turn with a concise handoff,
-   as the `handoff` checklist in its result describes:
+   `goal.md`. In a persistent workspace save it in `egbe-docs/` and exchange
+   it within scope. Use `PUT /artifacts/files/<path>` only with remote write
+   authority; if local saving is unavailable, give the continuation in chat.
+   When authorized to record remote setup, call `egbe_complete_setup` once
+   with the known `profile` facts from step 3 and their sources. Check the
+   completion and profile statuses separately. If remote setup writes are
+   out of scope, skip the tool and keep both steps pending in the authorized
+   local notes or handoff. Give the concise handoff in either case:
    - the verified connection state;
-   - each failed or pending step, from its `open_steps` and what was declined
-     or blocked, as open;
+   - each failed or pending step, including returned `open_steps` if available;
    - the goal or one easy goal question, and one concrete next step.
 
 For any later Egbe work, use its advertised `name` from the skills list with
@@ -168,7 +180,7 @@ its API steps with `egbe_read` (GET) and `egbe_write` (other methods). Read
 Connection alone does not authorize
 development, publishing, spending, outreach or recurring work; ask the founder
 for the missing decision. When the goal or the next step changes, update the
-saved note. When you learn a profile fact later, or one changes, record it with
+saved note within scope. When authorized to update a profile fact later, use
 `PUT /me/business-profile` as `egbe_skill(name="egbe-os-me")` describes.
 
 To start another business, call `egbe_create_business` with the name the founder

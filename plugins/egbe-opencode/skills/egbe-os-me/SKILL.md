@@ -141,9 +141,10 @@ again — `current` goes up by one and `remaining` drops.
 ## Record the business profile
 
 Egbe keeps a short profile of each business: facts only, each with where it
-came from. Record a fact when you learn it during setup or later, and correct it
-when it changes. Send only what you know; a fact left out stays as it was, and
-`null` removes one that turned out wrong.
+came from. With remote profile write authority, record known facts during
+setup or later and correct them as they change. For read-only work, keep
+new facts in the authorized local notes or handoff. A fact left out stays
+as it was, and `null` removes one that turned out wrong.
 
 ```bash
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/me/business-profile" -s \
