@@ -208,6 +208,11 @@ def inspect_section(workspace: Path, section: str, *, require_materialized: bool
             accepted_versions = (1, 2) if section in ("channel_footprint", "creative_patterns", "funnel_teardown") else (2,) if section == "keyword_economics" else (1,)
             if data.get("section_id") != section or data.get("schema_version") not in accepted_versions:
                 raise ValueError("Unsupported evidence version; refresh the bundle and rerun this section")
+            if section == "competitor_ads":
+                version = load_script("research-policy").COMPETITOR_ADS_IDENTITY_VERSION
+                if data.get("identity_policy_version") != version or state.get("identity_policy_version") != version:
+                    raise ValueError("Competitor Ads identity policy is unverified for this evidence; "
+                                     "try --cache-only in an isolated copy before using counts or exclusions")
             if section == "competitor_set":
                 _bound_file(workspace, state, RUNTIME / section / "inputs.json", "inputs")
                 intake_name = state.get("intake_path")

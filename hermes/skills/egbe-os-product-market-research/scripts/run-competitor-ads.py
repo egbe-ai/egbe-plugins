@@ -145,6 +145,7 @@ class OsClient:
     touched: set[str] = None  # type: ignore[assignment]  # set in __post_init__
     request: Callable[..., dict[str, Any]] | None = None
     sleep: Callable[[float], None] | None = None
+    cache_only: bool = False
 
     def __post_init__(self) -> None:
         if self.touched is None:
@@ -182,6 +183,21 @@ class OsClient:
             )
         return data
 
+    def _replay_cache(self, cache_file: Path, kind: str, path: str, payload: dict[str, Any]) -> tuple[dict[str, Any], str]:
+        try:
+            entry = json.loads(cache_file.read_text(encoding="utf-8"))
+            response = entry["response"]
+            rows = response["rows" if kind == "actor" else "data"]
+            retrieved_on = entry["retrieved_on"]
+            if (entry.get("kind") != kind or entry.get("path") != path or entry.get("payload") != payload
+                or not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows)
+                or date.fromisoformat(retrieved_on).isoformat() != retrieved_on):
+                raise ValueError("Invalid cached response")
+        except (OSError, ValueError, KeyError, TypeError):
+            raise CompetitorAdsError(f"cache-only replay needs a usable cached response at {cache_file.name}") from None
+        self.cache_hits += 1
+        return response, retrieved_on
+
     def _cached(self, kind: str, path: str, payload: dict[str, Any], timeout: float, budget_check: Callable[[], None], count: Callable[[], None], retry_transient: bool = False) -> tuple[dict[str, Any], str]:
         """Return (response, retrieved_on). Paid starts are counted BEFORE the
         transport call (fail closed): an ambiguous sync failure may still have
@@ -191,6 +207,8 @@ class OsClient:
         digest = hashlib.sha256(key_raw.encode("utf-8")).hexdigest()
         cache_file = self.cache_dir / f"{digest}.json"
         self.touched.add(digest)
+        if self.cache_only:
+            return self._replay_cache(cache_file, kind, path, payload)
         if cache_file.is_file():
             try:
                 entry = json.loads(cache_file.read_text(encoding="utf-8"))
@@ -770,7 +788,8 @@ def render_section(
         "domain or, when the destination is missing or unresolved (an app "
         "store, link hub, shortener or redirect), the page name is an exact "
         "brand match; foreign destinations, social-platform or messaging "
-        "links and same-name lookalikes are excluded and listed below."
+        "links and same-name lookalikes are excluded and listed below. "
+        f"Competitor Ads identity policy version {POLICY.COMPETITOR_ADS_IDENTITY_VERSION}."
     )
     add("")
     add(
@@ -1037,6 +1056,7 @@ def run_pipeline(client: OsClient, inputs: RunInputs) -> dict[str, Any]:
         "schema_version": SCHEMA_VERSION,
         "section_id": SECTION_ID,
         "generated_by": Path(__file__).name,
+        "identity_policy_version": POLICY.COMPETITOR_ADS_IDENTITY_VERSION,
         "retrieved_on": retrieved_on,
         "inputs": {
             "domains": inputs.domains,
@@ -1085,21 +1105,42 @@ def _write_atomic(path: Path, content: str) -> None:
 def run(workspace: Path, args: argparse.Namespace) -> dict[str, Any]:
     workspace = workspace.resolve()
     io = _load_script("research-artifact-io.py", "pmr_artifact_io")
+    if getattr(args, "cache_only", False):
+        # A failed replay must leave the saved scope and publication intact.
+        with io.file_lock(workspace / RUNTIME_REL / ".run.lock", timeout=1):
+            inputs = _replay_inputs(workspace, io)
+            return _run(workspace, args, inputs)
     with io.section_attempt(workspace, SECTION_ID, context_file=getattr(args, "context_file", None)):
         return _run(workspace, args)
 
 
-def _run(workspace: Path, args: argparse.Namespace) -> dict[str, Any]:
-    workspace = workspace.resolve()
-    runtime = workspace / RUNTIME_REL
-    cache_dir = runtime / "cache"
-    runtime.mkdir(parents=True, exist_ok=True)
+def _replay_inputs(workspace: Path, io: ModuleType) -> RunInputs:
+    try:
+        state = json.loads((workspace / RUNTIME_REL / "request.json").read_text(encoding="utf-8"))
+        saved = (workspace / EVIDENCE_REL).read_bytes()
+        evidence = json.loads(saved)
+        recorded = evidence["inputs"]
+        fields = ("domains", "domain_sources", "eu_country")
+        if (state["schema_version"] != SCHEMA_VERSION or state["section_id"] != SECTION_ID
+            or state["status"] != "completed" or state.get("error")
+            or state["evidence_path"] != EVIDENCE_REL.as_posix()
+            or state["evidence_sha256"] != hashlib.sha256(saved).hexdigest()
+            or evidence["schema_version"] != SCHEMA_VERSION or evidence["section_id"] != SECTION_ID
+            or any(state[field] != recorded[field] for field in fields)):
+            raise ValueError("Invalid saved scope")
+        domains, sources, country = (recorded[field] for field in fields)
+        if (not isinstance(domains, list) or not domains or not isinstance(sources, dict)
+            or not all(isinstance(domain, str) and domain and isinstance(sources.get(domain), str) for domain in domains)
+            or not isinstance(country, str) or not country):
+            raise ValueError("Invalid saved inputs")
+        binding = state["research_context"]
+    except (OSError, ValueError, KeyError, TypeError):
+        raise CompetitorAdsError("cache-only replay needs the saved completed receipt and its matching evidence") from None
+    io.verify_context(workspace, SECTION_ID, binding)
+    return RunInputs(domains=domains, domain_sources=sources, eu_country=country)
 
-    api_key = (os.environ.get("OS_API_KEY") or "").strip()
-    if not api_key:
-        raise CompetitorAdsError("OS_API_KEY is required")
-    os_url = (os.environ.get("OS_URL") or DEFAULT_OS_URL).strip() or DEFAULT_OS_URL
-    effective_policy, policy_sha256 = POLICY.load_policy()
+
+def _choose_inputs(workspace: Path, args: argparse.Namespace) -> RunInputs:
     explicit = parse_terms(args.domains or "", MAX_COMPETITORS)
     explicit = [registrable_domain(d) for d in explicit if registrable_domain(d)]
     # Explicit domains first, then the tiered Competitor Set, then the
@@ -1130,17 +1171,31 @@ def _run(workspace: Path, args: argparse.Namespace) -> dict[str, Any]:
     # first attempt must be able to complete).
     domains = domains[: max(1, args.max_actor_runs // 2)]
 
-    inputs = RunInputs(
+    return RunInputs(
         domains=domains,
         domain_sources=domain_sources,
         eu_country=args.eu_country.strip().upper() or "DE",
         long_running_days=None,
     )
+
+
+def _run(workspace: Path, args: argparse.Namespace, inputs: RunInputs | None = None) -> dict[str, Any]:
+    runtime = workspace / RUNTIME_REL
+    runtime.mkdir(parents=True, exist_ok=True)
+    replay = inputs is not None
+    api_key = (os.environ.get("OS_API_KEY") or "").strip()
+    if not replay and not api_key:
+        raise CompetitorAdsError("OS_API_KEY is required")
+    os_url = (os.environ.get("OS_URL") or DEFAULT_OS_URL).strip() or DEFAULT_OS_URL
+    effective_policy, policy_sha256 = POLICY.load_policy()
+    if inputs is None:
+        inputs = _choose_inputs(workspace, args)
     client = OsClient(
         os_url=os_url,
         api_key=api_key,
-        cache_dir=cache_dir,
+        cache_dir=runtime / "cache",
         max_actor_runs=args.max_actor_runs,
+        cache_only=replay,
     )
 
     outcome = run_pipeline(client, inputs)
@@ -1187,6 +1242,7 @@ def _run(workspace: Path, args: argparse.Namespace) -> dict[str, Any]:
         "research_context": _load_script("research-artifact-io.py", "pmr_input_io").context_binding(workspace, SECTION_ID),
         "effective_policy": effective_policy,
         "policy_sha256": policy_sha256,
+        "identity_policy_version": POLICY.COMPETITOR_ADS_IDENTITY_VERSION,
         "error": None,
     }
     _write_atomic(runtime / "request.json", json.dumps(state, indent=1))
@@ -1197,22 +1253,36 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--context-file", type=Path, help="Explicit context for this study; no project files are discovered implicitly.")
     parser.add_argument("--workspace", type=Path, required=True)
+    parser.add_argument("--cache-only", action="store_true", help="Regenerate from a completed receipt and its cached responses without provider calls.")
     parser.add_argument(
         "--domains",
-        default="",
         help="Comma-separated competitor domains; merged ahead of the "
         "domains discovered by Keyword Economics.",
     )
-    parser.add_argument("--max-competitors", type=int, default=MAX_COMPETITORS)
-    parser.add_argument("--eu-country", default="DE")
-    parser.add_argument("--max-actor-runs", type=int, default=MAX_ACTOR_RUNS_PER_ATTEMPT)
+    parser.add_argument("--max-competitors", type=int)
+    parser.add_argument("--eu-country")
+    parser.add_argument("--max-actor-runs", type=int)
     args = parser.parse_args()
+    if args.cache_only and any(value is not None for value in (
+        args.context_file, args.domains, args.max_competitors, args.eu_country, args.max_actor_runs,
+    )):
+        parser.error("--cache-only uses the saved scope and context; omit collection options")
+    if args.max_competitors is None:
+        args.max_competitors = MAX_COMPETITORS
+    if args.eu_country is None:
+        args.eu_country = "DE"
+    if args.max_actor_runs is None:
+        args.max_actor_runs = MAX_ACTOR_RUNS_PER_ATTEMPT
 
     try:
         state = run(args.workspace, args)
-    except (CompetitorAdsError, ValueError) as exc:
+    except (CompetitorAdsError, ValueError, OSError) as exc:
         print(f"{DISPLAY_NAME}: {exc}", file=sys.stderr)
         return 1
+    if args.cache_only:
+        print(f"{DISPLAY_NAME}: regenerated evidence at {state['evidence_path']} from "
+              f"{state['attempt_cache_hits']} cached responses with no new provider calls.")
+        return 0
     print(
         f"{DISPLAY_NAME}: completed — {state['actor_runs']} actor run(s) + "
         f"{state['meta_searches']} Meta library search(es), evidence at "

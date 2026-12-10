@@ -45,6 +45,11 @@ explain material differences before carrying an idea into a new setting.
 Visible messaging and ad longevity do not establish sales or profitability;
 a teaser or partial screenshot does not verify the rest of the funnel.
 Borrow a testable idea, not another company's promises or unverified proof.
+Before relying on saved Competitor Ads counts or exclusions, check whether
+they were generated with the current identity policy. If the policy is
+unverified, follow the cache-only replay in `egbe-os-product-market-research`
+or explain the gap and use individually verified examples. A dated sample's
+coverage cannot establish whether a competitor advertises today.
 
 Explain significant choices through evidence, reasoning, uncertainty and their
 expected benefit. When data cannot settle a choice, expose the assumption and

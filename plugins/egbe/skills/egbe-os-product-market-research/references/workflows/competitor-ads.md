@@ -55,7 +55,31 @@ mentions without interpreting them as profitable campaigns, and:
 Every provider response is cached in the runtime directory, so re-running the
 same command replays cached data instead of spending actor runs again.
 
-## 3. Known limits and failure handling
+## 3. Regenerate saved evidence without collection
+
+Check the `identity_policy_version` in the evidence and its completed receipt
+before using saved competitor counts or exclusions. Older unversioned results
+can still supply individually verified, dated examples. Their exclusions and
+counts need review before they support a current conclusion.
+
+Use the latest installed runner from an isolated copy of the study that keeps
+its report, evidence, completed receipt, frozen context and raw cache together.
+Keep the original `EGBE_RESEARCH_ID` for a named study. Run:
+
+```bash
+python3 <skill-root>/scripts/run-competitor-ads.py --workspace <isolated-copy> --cache-only
+```
+
+The runner uses the saved scope and retrieval dates and needs no API key.
+It stops on a missing or invalid response before replacing the output. The
+regenerated evidence records the current identity policy and retains the
+original sample's coverage. Compare the generated section and receipt before
+relying on them. If replay is unavailable, state which evidence is missing
+and use only separately supported examples. A dependent summary can remain
+stale until reviewed against the regenerated evidence. Keep any new paid
+collection subject to the existing authorization.
+
+## 4. Known limits and failure handling
 
 Identity is destination-verified: Google ads are collected by the domain
 their ads point to (advertiser legal names — e.g. ClickUp advertising as
