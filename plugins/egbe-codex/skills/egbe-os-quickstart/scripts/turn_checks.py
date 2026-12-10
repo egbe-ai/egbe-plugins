@@ -70,7 +70,9 @@ SECRET_VALUE = re.compile(
 URL_QUERY = re.compile(r"(https?://[^\s?#'\"]+)[?#][^\s'\"]*")
 PERMISSION_DENIAL = re.compile(rb"\b(?:operation not permitted|permission denied|eperm)(?=\W)", re.I)
 PERMISSION_RECOVERY = ("Possible environment permission denial. If the harness refused the operation, "
-                       "ask the founder to approve that exact operation before retrying.")
+                       "report the check to the founder as open with its command and exit status, and "
+                       "ask the founder to approve that exact operation before retrying. "
+                       "Do not switch to another route for the denied operation.")
 STDERR_FORWARDER = "/bin/cat"
 
 
@@ -350,12 +352,15 @@ def run(arguments):
         print(f"turn-checks: could not start {arguments[0]}: {error.strerror or error}", file=sys.stderr)
         code = 127 if isinstance(error, FileNotFoundError) else 126
         denied = error.errno in {errno.EACCES, errno.EPERM}
-    record(name or command, command, code, PERMISSION_RECOVERY if code and denied else None)
+    detail = PERMISSION_RECOVERY if code and denied else None
+    record(name or command, command, code, detail)
     if code != 0:
         print(f"turn-checks: recorded as failing (exit {code}).", file=sys.stderr)
     reminder = pending_reminder()
     if reminder:
         print(reminder, file=sys.stderr)
+    if detail:
+        print(f"turn-checks: {detail}", file=sys.stderr)
     return code
 
 
