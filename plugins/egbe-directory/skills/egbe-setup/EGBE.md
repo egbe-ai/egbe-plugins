@@ -589,9 +589,9 @@ Does: Add Google signup and login to a deployed product.
 
 #### egbe-os-payments
 
-When: Use for monetization work; offer when an agreed paid offer lacks a working payment flow.
+When: Use for monetization work and founder payout questions. Offer when an agreed paid offer lacks a working payment flow.
 
-Does: Build or repair Stripe checkout for one-time purchases or subscriptions, discounts, billing and entitlements.
+Does: Build or repair Stripe checkout for one-time purchases or subscriptions, discounts, billing and entitlements. Verify founder payout terms.
 
 #### egbe-os-product-auth
 

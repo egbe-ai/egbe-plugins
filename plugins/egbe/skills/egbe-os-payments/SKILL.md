@@ -1,8 +1,8 @@
 ---
 name: egbe-os-payments
-description: Build or repair Stripe checkout for one-time purchases or subscriptions, discounts, billing and entitlements.
+description: Build or repair Stripe checkout for one-time purchases or subscriptions, discounts, billing and entitlements. Verify founder payout terms.
 metadata:
-  egbe-when: "Use for monetization work; offer when an agreed paid offer lacks a working payment flow."
+  egbe-when: "Use for monetization work and founder payout questions. Offer when an agreed paid offer lacks a working payment flow."
   egbe-visible: "true"
   egbe-title: "Payments & subscriptions"
   egbe-description: "Accept payments, offer subscriptions and promo codes, and let customers manage their billing."
@@ -138,6 +138,8 @@ offer on a compatible stack; provider setup and product integration remain here.
 
 - For customer purchase, buyer, or revenue reports, follow **Reporting customer
   metrics** in the `egbe-os-analytics` skill (`GET /analytics/skill`).
+- For founder take-home estimates, payout eligibility or how to request a
+  payout, [read the current payout terms](#read-payout-terms).
 - For catalog, provider setup, checkout, and pricing handoff,
   read [references/workflows/product-checkout.md](references/workflows/product-checkout.md).
 - For app-bound checkout and status reads on either hosting path,
@@ -203,9 +205,8 @@ the founder or the product. Under the current
 for these sales, so the Checkout page and the buyer's card statement can name
 Egbe rather than the product.
 
-- Read those terms for who sells and is paid, what reduces a payout, how a
-  buyer requests a refund and who issues it. Cite them instead of restating
-  amounts, windows or contacts from memory or from a direct-Stripe integration.
+- Read the current terms for who sells and how buyer refunds work. Cite the
+  relevant section when reporting its terms.
 - Keep the product's Terms, pricing and checkout-adjacent copy consistent with
   them. Where a buyer would otherwise meet an unexplained payee, say that Egbe
   processes the payment and link those terms. Send order, billing and refund
@@ -215,13 +216,36 @@ Egbe rather than the product.
 - Never tell a founder they can issue refunds or manage payouts in a
   payment-provider dashboard. Egbe OS gives a project no refund or payout
   operation and no provider credentials or dashboard. The product receives a
-  refund as a signed webhook event and records it. For a payout, point the
-  founder to the Payouts section of the Wallet page in their Egbe Dashboard,
-  which states how to request one; do not open a support ticket to ask.
+  refund as a signed webhook event and records it.
 - The accepted offer still decides what the product promises about refunds and
   access, within those terms. It does not decide who executes a refund.
-- When the terms do not answer a question the work depends on, report it as
-  unconfirmed and ask through the `egbe-os-support` skill; do not guess.
+- For unresolved seller or refund questions the work depends on, report what
+  remains unconfirmed and use the `egbe-os-support` skill.
+
+### Read payout terms
+
+Before reporting what the founder can withdraw, how to request it or when
+funds can be paid out, open [Section 9 of the current Egbe commercial terms](https://egbe.ai/terms/#fees).
+Use a browser, a web fetch or a public HTTP GET without project credentials.
+Read the section even if the plan, product or Wallet policy already links
+to it. Use what the section says about the qualifying balance, any minimum,
+the request method and any disclosed holds or timing. Give the relevant facts
+in the existing plan or reply and cite the section.
+
+Use the verified amount available for payout to assess a business's current
+eligibility. A spendable Wallet balance or sales total alone cannot establish
+it. Keep earnings estimates conditional on deductions and currency when
+applicable. Give a payout date only when there is evidence for it.
+
+If the page is unavailable, state which payout facts remain unverified and
+continue the parts of the plan that have evidence. The founder can read the
+request instructions in the Payouts section of their Dashboard Wallet. Refer
+to that section as a place to read instructions and leave the request method
+unverified until it has been checked.
+
+Do not open a support ticket to ask about payouts. The founder handles the
+payout request and shares any required bank details through the verified
+channel.
 
 ## Discovery And Readback
 

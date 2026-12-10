@@ -186,6 +186,8 @@ Read the current [Egbe commercial terms](https://egbe.ai/terms/) separately for
 sale and top-up fees, merchant responsibilities, payouts and refunds. Do not
 substitute a generic direct-provider tariff. If policy discovery is unavailable
 during rollout, report that gap; do not infer a zero-cost policy or buy credit.
+For founder payout claims, use **Read payout terms** in `egbe-os-payments`.
+The spendable balance reported here describes capacity to pay for work.
 
 ## Work within an authorized amount
 

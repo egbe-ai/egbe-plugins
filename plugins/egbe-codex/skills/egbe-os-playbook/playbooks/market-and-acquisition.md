@@ -37,6 +37,12 @@ check what changed rather than repeating work or copying it into another format.
 Distinguish facts, interpretations and hypotheses. Collect missing evidence only
 when it can affect the next decision, using a bounded research assignment.
 
+When a paid offer or acquisition plan discusses what the founder keeps, payout
+timing or whether proceeds can fund the next step, use **Read payout terms** in
+`egbe-os-payments` before writing that part of the plan. Show expected net
+earnings and payout eligibility separately. Keep the agreed sales and delivery
+signals as the measure of the acquisition test.
+
 When proposing creative work or a test, inspect saved competitor examples that bear
 on the choice. Show which observed detail informed the framing, format or
 destination and why it fits this audience, or why a plausible example was ruled
