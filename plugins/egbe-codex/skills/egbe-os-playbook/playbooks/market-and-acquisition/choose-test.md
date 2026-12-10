@@ -66,6 +66,27 @@ cannot be repaired by silently extending spending. No fixed daily budget or
 universal winner/dead threshold substitutes for this reasoning. Zero media cost
 does not mean zero founder effort or preparation cost.
 
+### Fit paid options inside the total loss limit
+
+Before quoting a paid-test budget or a maximum-loss option, use the channel
+skill's read-only account evidence to establish who pays for the media. Use
+`egbe-os-wallet` to read the current Wallet policy for applicable managed
+usage fees. If a Wallet notice read is denied, check pricing through the
+separate policy read with the access already granted. For direct billing, use
+the provider's terms and account currency. Price any separately managed
+operations under the Wallet policy even when the media is billed directly.
+
+For each option, set aside the full incremental operations cost, including
+applicable fees, and any other known charges. If media carries a percentage
+fee on its underlying price, divide the remaining allowance by one plus the
+fee rate and round down to the provider's budget unit. Show the media amount,
+fees, operations and total. Estimate clicks from the resulting media amount
+using the applicable cost per click. If funding or pricing is unverified, use
+clearly labelled conditional figures where documented terms support them and
+leave the remaining cost open. A planning-only request authorizes calculations
+and reads within scope. Reservations, spending and campaign changes need
+separate authorization.
+
 Recommend the test, why it beats the relevant alternatives, and what would change
 the choice. Record concrete assumptions and agreed limits in the existing plan,
 or `egbe-docs/marketing/plans/<id>/plan.md` if a new cross-channel plan is needed.

@@ -24,6 +24,9 @@ Carry forward applicable research and decisions; use [choose-test](choose-test.m
 only for unresolved choices. Budget, window and stop/checkpoint conditions must
 fit the intended learning, available resources and uncertainty. State which
 agreed limit ends the test first, and what remains inconclusive if it does.
+If the chosen paid test still needs costing, apply the
+[fee-inclusive budget check](choose-test.md#fit-paid-options-inside-the-total-loss-limit)
+before treating a proposed amount as the total exposure.
 
 Keep material launch and continuation conditions with their coverage in the
 existing plan:
