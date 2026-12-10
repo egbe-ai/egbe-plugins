@@ -385,6 +385,13 @@ state in the payment lifecycle workflow.
 
 ## Completion
 
+Identify the checkout link the founder means from the request and existing
+release records. Keep the link or release, app, plan and provider product/price
+together when using a saved QA record. If two links still fit the request,
+state what is known for each and ask which one they intend to share before
+switching the review target. A later provider read for another binding alone
+cannot identify the requested link.
+
 When the applicable completion checks above pass, report that checkout is
 technically ready for the reviewed release and plan. Name both receipt outcomes
 verified through `POST /payments/validation-receipts/verify` (Preflight items 7–8)
@@ -402,10 +409,24 @@ delivery were observed. Treat a live handoff as a sharing prerequisite only when
 the agreed release criteria require it.
 
 If a required check is missing, report technical readiness as unconfirmed and
-name the gap. If both receipts are verified and only the final provider readback
-is missing, first recover it or repeat only `GET /payments/evidence` for the same
-scope and compare it with the saved baseline. Repeat checkout validation only if
-that comparison can no longer establish what happened during the original attempts.
+name the gap. When both saved receipts establish a match, say so explicitly in
+the first reply, even for an unconfirmed verdict. For example: “Both validations
+passed independent verification for Monthly at its configured provider price and
+belong to the same logical checkout attempt.” Use the reviewed plan name. Raw
+receipt values and fingerprints can stay in the QA record.
+
+If only the final provider readback is missing, keep the next action on the
+original review in both the reply and the saved handoff. Name who can recover
+the matching after-read for the original binding and validation window and
+compare it with the saved baseline. Use a later `GET /payments/evidence` for
+that comparison only when its binding, window and result coverage match.
+The endpoint returns a current, bounded project snapshot. Check its
+`limitations`, `truncated` and `result_limit_applied` before using it as
+evidence of unchanged state. Record mismatched or incomplete reads separately.
+
+If the original comparison can no longer establish what happened, record why
+before proposing new validation for an authorized target. QA for a different
+link is its own review, with its own receipts and readbacks.
 
 Unknown plans, foreign provider ids, duplicate subscriptions, unsafe return URLs,
 and provider errors fail without changing entitlement state.
