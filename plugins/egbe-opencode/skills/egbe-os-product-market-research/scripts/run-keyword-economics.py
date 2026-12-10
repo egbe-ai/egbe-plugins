@@ -81,8 +81,7 @@ RANKED_KEYWORDS_LIMIT = 200
 BUDGET_SIM_KEYWORDS = 1000
 TOP_TABLE_ROWS = 20
 
-# Keywords containing one of these tokens carry commercial/search-to-buy
-# intent and get priority in head selection and the report tables.
+# Common query modifiers used to prioritize SERP heads and the market preview.
 INTENT_TOKENS = {
     "software", "tool", "tools", "app", "apps", "platform", "service",
     "services", "pricing", "price", "cost", "best", "top", "alternative",
@@ -884,7 +883,14 @@ def render_section(
         "measured or engine-estimated market data, not model knowledge."
     )
     add("")
-    add("### Demand and click cost by keyword")
+    add("### Observed search demand and click costs")
+    add("")
+    add(
+        f"This table previews {len(top_rows)} of {len(ranked)} keywords with non-zero volume. "
+        "Queries with common modifiers such as “app” or “alternatives” appear first. "
+        "Monthly search volume orders each group. Use the complete evidence file "
+        "to assess which queries fit the offer."
+    )
     add("")
     add("| Keyword | Monthly searches | CPC (avg) | Top-of-page bid low–high | Competition | Paid by competitor | Sources |")
     add("| --- | ---: | ---: | ---: | --- | --- | --- |")
@@ -901,8 +907,6 @@ def render_section(
             f"{', '.join(row.get('paid_by', [])) or '—'} | "
             f"{', '.join(sorted({s.split(':', 1)[0] for s in row['sources']}))} |"
         )
-    add("")
-    add(f"{len(ranked)} keywords with non-zero volume collected in total; the table shows the top {len(top_rows)} by commercial intent and volume. The full set is in the machine-readable evidence file.")
     add("")
 
     add("### Who occupies the results page")

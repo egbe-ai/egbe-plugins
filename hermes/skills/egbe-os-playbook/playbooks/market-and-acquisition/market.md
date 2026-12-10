@@ -44,6 +44,9 @@ inputs; no fixed form is needed. Use search, scraping, keyword data or
 research section. Existing evidence can be sufficient; a research request does not
 itself authorize paid queries, contacting people or launching.
 
+For a product keyword report with click prices, use the
+[Google Search report method](channels/google-search.md#keyword-reports).
+
 ## Examine the relevant parts
 
 Use these lenses as needed, not as required stages:

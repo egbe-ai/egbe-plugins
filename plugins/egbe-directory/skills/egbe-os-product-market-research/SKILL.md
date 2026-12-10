@@ -91,6 +91,10 @@ The caller need not know an internal workflow ID. Select the operations that
 serve the question; their real input dependencies, not a fixed catalog sequence,
 determine execution order. Finishing a section does not stop the surrounding task.
 
+For a product keyword report with click prices, use the Keyword reports
+section of the market and acquisition playbook's Google Search method for
+the founder-facing result. This applies to both local and connector work.
+
 ## Through the Egbe connector
 
 The bundled runners, adapters, publishers and resume journals need a set-up

@@ -33,6 +33,10 @@ The OS response includes `data.ideas` and the provider response in `data.raw`.
 Retain relevant rows with their query, geography/language, source and retrieval
 time. No separate keyword-plan file is required.
 
+For a product keyword report with click prices, follow Keyword reports in the
+market and acquisition playbook's Google Search method for the founder-facing
+result.
+
 Historical search volume and top-of-page low/high bids describe the provider's
 observed market. Read monetary units as returned; micros are millionths of the
 account currency, not an FX conversion. Historical bid ranges are not a

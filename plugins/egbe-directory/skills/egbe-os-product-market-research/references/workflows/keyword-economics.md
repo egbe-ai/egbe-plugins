@@ -57,6 +57,11 @@ top head keywords (who ranks organically, who pays in the ads block), confirms
 - records the completed state receipt under
   `egbe-docs/research/market/work/keyword_economics/`.
 
+The displayed table previews measured rows by common query modifiers and
+monthly search volume. For a product-specific report with click prices, use
+the complete evidence for the relevant locales and follow Keyword reports in
+the market and acquisition playbook's Google Search method.
+
 Every upstream response is cached in the runtime directory, so re-running the
 same command replays cached data instead of spending the metered budget again.
 The default forecast covers all eligible seed/expansion candidates up to 1000,

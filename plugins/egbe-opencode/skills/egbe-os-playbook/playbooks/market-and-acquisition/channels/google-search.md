@@ -21,6 +21,29 @@ and match types against wanted queries so they do not exclude the intended
 audience. Explain the starting maximum CPC using available evidence and the
 agreed spending limits; keep it distinct from expected average click cost.
 
+## Keyword reports
+
+When a founder asks for a product's keyword report with click prices, start
+with the intended buyer and the paid outcome the landing page delivers. Apply
+this check while researching options, including when ads are paused. Honor a
+request scoped to a raw export or organic visibility.
+
+Use the complete measured rows for each requested market and language. A
+preview can leave out low-volume queries. Read the query as a request from a
+potential customer and check whether the offer would satisfy it. Use existing
+search results to resolve important ambiguity where available. Domain
+rankings, competitor keywords and volume can suggest candidates. A match with
+the offer is needed before recommending a query.
+
+Lead the founder-facing report with the likely buyer queries and why they fit.
+Include their available volume and historical click costs with market,
+currency and source. If a market has no measured queries that fit, state the
+gap and leave unmeasured ideas open for validation. Keep materially different
+or ambiguous intents below the shortlist with reasons. Link any generated
+evidence table from the report or existing research handoff. Check the opening
+of the document the founder will receive. Reporting does not authorize paid
+collection or campaign changes.
+
 ## Ads and measurement
 
 Prepare the full keyword selection, exclusions, groups, headlines, descriptions
