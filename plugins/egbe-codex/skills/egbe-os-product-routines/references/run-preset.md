@@ -36,7 +36,11 @@ Before every offer, read this business's `loop_offers` record in the project's
 business has a connected OS, its saved loops with `GET /loops` (through MCP,
 `egbe_read` with the selected `business`). A missing file or an empty list
 is a result; a skipped read is not. A good saved match already has a command
-and Dashboard link.
+and Dashboard link. A successful deploy poll through the saved Quickstart shell
+connection may show these reads under `Business Loop offer lookup`. Use the
+scoped statuses and saved IDs it reports, then read candidate plans and any
+saved loop you need to identify a match. If the result is absent, do the reads
+yourself. If a local read is unavailable, recover it before making a new offer.
 
 Make no offer when the founder asked you to stop suggesting things, declined or
 paused recurring work in general, or declined two offers in a row, or when the

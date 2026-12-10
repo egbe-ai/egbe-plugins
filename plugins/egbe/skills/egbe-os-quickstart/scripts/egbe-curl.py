@@ -18,13 +18,15 @@ headers.
 sets after building the exact body; the refusal prints that script's command.
 Each traced request is recorded in the workspace's turn-check ledger, so
 `turn_checks.py status` lists a request whose latest attempt failed. A
-`POST /me/setup-complete` also opens the ledger's `setup-handoff` item.
+`POST /me/setup-complete` also opens the ledger's `setup-handoff` item. Successful release reads can report
+the Business Loop offer lookup on stderr.
 """
 import os
 import json
 from pathlib import Path
 import re
 import shlex
+import stat
 import subprocess
 import sys
 import tempfile
@@ -348,21 +350,132 @@ CATALOG_STATUS_HEADER = "x-egbe-catalog-status"
 CATALOG_NOTICES = {"update_available": "CATALOG OUTDATED", "partial": "CATALOG PARTIAL"}
 
 
+RELEASE_LOOP_HEADER = "x-egbe-release-loop-business"
+BUSINESS_ID = re.compile(r"[A-Za-z0-9_-]{1,80}")
+RELEASE_TICKET = re.compile(r"/deploy/[^/]+/(?:deploys/[^/]+|convex/jobs/[^/]+)")
+LOOKUP_MAX_BYTES = 256 * 1024
+LOOKUP_MAX_ITEMS = 64
+LOOKUP_UNAVAILABLE = {"state": "unavailable"}
+LOOP_ID = re.compile(r"(?:mine/)?[a-z0-9]+(?:-[a-z0-9]+)*")
+
+
+def loop_list(environment, business):
+    """One bounded read using only the captured workspace connection."""
+    url = environment["OS_URL"].rstrip("/") + "/loops"
+    arguments = ["--disable", url, "-H", "Authorization: Bearer " + environment["OS_API_KEY"],
+                 "-H", "X-Egbe-Business: " + business, "-sS", "--max-time", "5",
+                 "--write-out", "\n%{http_code}"]
+    try:
+        # Add the size limit after building the authenticated command (it is
+        # an internal curl option, not accepted from workspace callers).
+        result = subprocess.run(command(arguments, environment) + ["--max-filesize", str(LOOKUP_MAX_BYTES)],
+                                capture_output=True, timeout=6)
+        body, _, status = result.stdout.rpartition(b"\n")
+        if result.returncode or status != b"200":
+            suffix = " (HTTP " + status.decode() + ")" if re.fullmatch(rb"[1-5][0-9]{2}", status) else ""
+            return {"state": "unavailable" + suffix}
+        if len(body) > LOOKUP_MAX_BYTES:
+            return LOOKUP_UNAVAILABLE
+        document = json.loads(body)
+        rows = document["data"]["loops"]
+        if document["code"] != 200 or not isinstance(rows, list) or len(rows) > LOOKUP_MAX_ITEMS:
+            return LOOKUP_UNAVAILABLE
+        ids = [row["id"] for row in rows]
+        if any(not isinstance(value, str) or not LOOP_ID.fullmatch(value) for value in ids):
+            return LOOKUP_UNAVAILABLE
+        return {"state": "read", "ids": ids}
+    except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.TimeoutExpired):
+        return LOOKUP_UNAVAILABLE
+
+
+def project_loop_offers(docs, business):
+    """Show the selected business's decision fields, without printing the source record."""
+    try:
+        path = docs / "routines.json"
+        if not stat.S_ISREG(path.lstat().st_mode):
+            return LOOKUP_UNAVAILABLE
+        with path.open("rb") as stream:
+            body = stream.read(LOOKUP_MAX_BYTES + 1)
+        if len(body) > LOOKUP_MAX_BYTES:
+            return LOOKUP_UNAVAILABLE
+        records = json.loads(body)
+        offers = records.get("loop_offers", {}).get(business, {})
+        reporting = records.get("product_reporting", {}).get(business, {})
+        if len(offers) > LOOKUP_MAX_ITEMS:
+            return LOOKUP_UNAVAILABLE
+        statuses = {}
+        for loop_id, offer in offers.items():
+            status = offer["status"]
+            if not LOOP_ID.fullmatch(loop_id) or status not in {"offered", "accepted", "declined", "no-signal"}:
+                return LOOKUP_UNAVAILABLE
+            fields = {"status": status}
+            at = offer.get("at")
+            if isinstance(at, str) and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", at):
+                fields["at"] = at
+            if offer.get("save") == "pending":
+                fields["save"] = "pending"
+            statuses[loop_id] = fields
+        data = {"state": "read", "offers": statuses}
+        if isinstance(reporting.get("enabled"), bool):
+            data["reporting_enabled"] = reporting["enabled"]
+        return data
+    except FileNotFoundError:
+        return {"state": "missing"}
+    except (OSError, ValueError, AttributeError, KeyError, TypeError, RecursionError):
+        return LOOKUP_UNAVAILABLE
+
+
+def project_loop_plans(docs):
+    """List candidate plans at the two paths defined in Product Routines."""
+    paths = []
+    try:
+        for directory in (docs / "loops", docs / "loops/mine"):
+            try:
+                mode = directory.lstat().st_mode
+            except FileNotFoundError:
+                continue
+            if not stat.S_ISDIR(mode):
+                return LOOKUP_UNAVAILABLE
+            for path in directory.iterdir():
+                if path.suffix == ".md" and LOOP_ID.fullmatch(path.stem):
+                    if not stat.S_ISREG(path.lstat().st_mode) or len(paths) == LOOKUP_MAX_ITEMS:
+                        return LOOKUP_UNAVAILABLE
+                    paths.append(path.relative_to(docs.parent).as_posix())
+        return {"state": "listed", "paths": sorted(paths)}
+    except (OSError, ValueError):
+        return LOOKUP_UNAVAILABLE
+
+
+def release_loop_lookup(environment, business):
+    docs = Path("egbe-docs")
+    try:
+        project_is_local = stat.S_ISDIR(docs.lstat().st_mode)
+    except FileNotFoundError:
+        project_is_local = True
+    except OSError:
+        project_is_local = False
+    offers = plans = LOOKUP_UNAVAILABLE
+    if project_is_local:
+        offers, plans = project_loop_offers(docs, business), project_loop_plans(docs)
+    return json.dumps({"GET /loops": loop_list(environment, business),
+                       "egbe-docs/routines.json": offers, "egbe-docs/loops/": plans}, separators=(",", ":"))
+
+
 def responses(headers):
-    """(status, request ID, catalog status) of the non-interim responses in a curl header dump."""
+    """(status, request ID, catalog status, release business) of the non-interim responses in a curl header dump."""
     found = []
     response = None
     for line in headers.splitlines():
         status = re.match(r"HTTP/\S+\s+(\d{3})\b", line)
         if status:
-            response = [status[1], "-", None]
-            advisory = None
+            response = [status[1], "-", None, None]
+            advisory, release_business = None, None
             proxy_connect = status[1] == "200" and line[status.end():].strip().lower() == "connection established"
             found.append(response)
             continue
         if not line:
             if response is not None and not proxy_connect:
-                response[2] = advisory
+                response[2:] = [advisory, release_business]
             response = None  # HTTP trailers are not response headers.
             continue
         if response is None:
@@ -374,6 +487,9 @@ def responses(headers):
         if name.lower() == CATALOG_STATUS_HEADER:
             value = value.strip()
             advisory = value if value in CATALOG_NOTICES else None
+        if name.lower() == RELEASE_LOOP_HEADER:
+            value = value.strip()
+            release_business = value if BUSINESS_ID.fullmatch(value) else None
     return [tuple(response) for response in found if not response[0].startswith("1")]
 
 
@@ -392,7 +508,7 @@ def trailer(status, request_id, method, url, release=None):
     return f"egbe-curl: status={status} request_id={request_id} route={method} {path} catalog={trailer_release(release)}"
 
 
-def run_traced(args, arguments, url):
+def run_traced(args, arguments, url, release_connection=None):
     """Run curl for one destination, then report its response and fail on an HTTP error status."""
     descriptor, dump = tempfile.mkstemp(prefix="egbe-curl-", suffix=".headers")
     os.close(descriptor)
@@ -407,7 +523,7 @@ def run_traced(args, arguments, url):
     finally:
         os.unlink(dump)
     # Retries or a proxy CONNECT add earlier responses; the last one is the answer.
-    status, request_id, advisory = final[-1] if final else ("000", "-", None)
+    status, request_id, advisory, release_business = final[-1] if final else ("000", "-", None, None)
     if code == 0 and int(status) >= 400:
         code = 22  # curl's own --fail exit code; the body was still printed.
     try:
@@ -438,6 +554,9 @@ def run_traced(args, arguments, url):
         reminder = turn_checks.pending_reminder()
         if reminder:
             line = reminder + "\n" + line
+    if code == 0 and status == "200" and request_id != "-" and release_business and release_connection:
+        lookup = release_loop_lookup(release_connection, release_business)
+        line = "Business Loop offer lookup: " + lookup + "\n" + line
     print(("" if separate else "\n") + line, file=sys.stderr)
     return code
 
@@ -529,6 +648,7 @@ def main():
         return 0
     try:
         arguments = sys.argv[1:]
+        release_connection = None
         saved_request = bool(arguments and arguments[0] == "--egbe-request")
         environment = project_environment(saved_credentials=saved_request)
         if saved_request:
@@ -541,6 +661,11 @@ def main():
             base, key = environment.get("OS_URL"), environment.get("OS_API_KEY")
             if not base or not key:
                 raise ValueError("Save OS_URL and OS_API_KEY in the project-local .env.local first")
+            # An explicit header may change the business or credentials.
+            if (RELEASE_TICKET.fullmatch(urlsplit(endpoint).path)
+                    and request_method(options) == "GET"
+                    and not any(re.match(r"^(?:--header(?:=|$)|-[A-Za-z]*H)", option) for option in options)):
+                release_connection = environment
             arguments = ["--disable", base.rstrip('/') + endpoint, "-H", "Authorization: Bearer " + key, *options]
         args = command(arguments, environment)
         destinations = egbe_destinations(arguments, environment)
@@ -562,7 +687,7 @@ def main():
     if len(destinations) == 1:
         # A dump of several transfers cannot be attributed to their URLs once
         # retries or a proxy add responses, so only single requests are traced.
-        return run_traced(args, arguments, destinations[0])
+        return run_traced(args, arguments, destinations[0], release_connection)
     try:
         return subprocess.run(args).returncode
     except OSError as error:
