@@ -175,3 +175,13 @@ routes keep Registry/wallet accounting aligned.
 
 `scripts/validate-meta-artifacts.py` checks saved operation evidence locally.
 It neither approves a plan nor proves live freshness; refresh state as needed.
+
+## Files downloaded on demand
+
+These files belong to this skill but are not bundled with the Egbe plugin.
+When a step uses one, download it to the place that step needs it, for example
+`curl -fsSL <url> -o <destination>`, and check that its SHA-256 matches.
+
+| File | URL | SHA-256 |
+| --- | --- | --- |
+| `scripts/validate-meta-artifacts.py` | https://egbe.dev/skills/egbe-os-meta-ads/resources/scripts/validate-meta-artifacts.py | `6988a7a897e9ccb6455cc0912520027b0dc78bae0e38ed4ddb9e08e91191355e` |

@@ -181,10 +181,13 @@ copies.
    with the known `profile` facts from step 3 and their sources. Check the
    completion and profile statuses separately. If remote setup writes are
    out of scope, skip the tool and keep both steps pending in the authorized
-   local notes or handoff. Give the concise handoff in either case:
+   local notes or handoff. Give the handoff even if a setup read failed, or
+   the local helper or native hook is unavailable:
    - the verified connection state;
    - each failed or pending step, including returned `open_steps` if available;
-   - the goal or one easy goal question, and one concrete next step.
+   - the grounded goal, or one easy goal question and what you will prepare;
+   - one concrete next step and what it will deliver. If access prevents any
+     further work, give the specific step that can restore access.
 
 For any later Egbe work, use its advertised `name` from the skills list with
 `egbe_skill` and perform

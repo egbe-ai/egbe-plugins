@@ -2,6 +2,7 @@
 """Record this workspace's checks and list the ones still failing before a turn ends.
 
     python3 turn_checks.py run [--name <label>] -- <command> [arguments...]
+    python3 turn_checks.py setup-start
     python3 turn_checks.py status
     python3 turn_checks.py resolve <check> <reason>
     python3 turn_checks.py clear [--reported]
@@ -24,14 +25,16 @@ and ask the founder to approve that exact operation before retrying.
 `status` at the end of the turn. It preserves open checks unless you explicitly
 acknowledge that you reported them with `clear --reported`.
 
-The request and command wrappers surface pending checks automatically. Codex's
-Egbe marketplace plugin also checks them at Stop when its hook is trusted.
+The request and command wrappers surface pending checks automatically. Trusted
+Egbe hooks also check recorded work at Codex Stop and the setup handoff at Claude
+Code Stop.
 
-An Egbe `POST /me/setup-complete` through `egbe-curl.py` (whatever its status) also
-opens `setup-handoff`: the reply that ends setup still owes the founder the setup
-state, each failed or pending step and one goal question or next step. It is a
-reminder, not a step to report: once that reply is drafted, close it with
-`turn_checks.py resolve setup-handoff <the question or next step>` before sending.
+`setup-start` records a handoff before setup can fail, including local-only setup.
+The trusted Claude hook also records one at `egbe_local_setup`. A direct
+`POST /me/setup-complete` is still recorded by the request helper. Close the
+handoff with `turn_checks.py resolve setup-handoff <the concrete next step>` once
+the draft covers verified setup state, open items, the grounded goal or focused
+goal question, and the next step with its deliverable.
 
 The ledger lives outside the project (in a per-user directory under the system
 temporary directory, one file per workspace) unless EGBE_TURN_CHECKS names a
@@ -55,11 +58,12 @@ import time
 
 LEDGER_ENV = "EGBE_TURN_CHECKS"
 SKIP_ENV = "EGBE_TURN_CHECKS_SKIP"
+CLAUDE_SESSION_ENV = "CLAUDE_CODE_SESSION_ID"
 MAX_COMMAND = 300
 MAX_LEDGER_BYTES = 1024 * 1024
 MAX_STOP_INPUT = 4 * 1024 * 1024
 MAX_LISTED_CHECKS = 8
-USAGE = ("usage: turn_checks.py run [--name <label>] -- <command> [arguments...] | status | "
+USAGE = ("usage: turn_checks.py run [--name <label>] -- <command> [arguments...] | setup-start | status | "
          "resolve <check> <reason> | clear [--reported]\n"
          "Run each Egbe request or verification script in its own shell tool call.")
 SECRET_VALUE = re.compile(
@@ -83,8 +87,20 @@ def ledger_path(directory=None):
         return configured
     workspace = workspace_root(directory or os.getcwd())
     digest = hashlib.sha256(workspace.encode()).hexdigest()[:16]
+    return os.path.join(ledger_directory(), digest + ".jsonl")
+
+
+def ledger_directory():
     owner = getattr(os, "getuid", lambda: "user")()
-    return os.path.join(tempfile.gettempdir(), f"egbe-turn-checks-{owner}", digest + ".jsonl")
+    return os.path.join(tempfile.gettempdir(), f"egbe-turn-checks-{owner}")
+
+
+def claude_setup_path(session):
+    """The Claude prompt's setup marker is separate from the workspace ledger."""
+    if not isinstance(session, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", session):
+        return None
+    digest = hashlib.sha256(session.encode()).hexdigest()[:32]
+    return os.path.join(ledger_directory(), f"claude-setup-{digest}.jsonl")
 
 
 def workspace_root(directory):
@@ -120,7 +136,7 @@ def record(key, command, code, detail=None, path=None):
         directory = os.path.dirname(path)
         os.makedirs(directory, mode=0o700, exist_ok=True)
         if not os.environ.get(LEDGER_ENV) and not private_directory(directory):
-            return
+            return False
         with open(path, "a+b") as stream:
             data = (json.dumps(entry) + "\n").encode("utf-8")
             if stream.seek(0, os.SEEK_END):
@@ -128,19 +144,22 @@ def record(key, command, code, detail=None, path=None):
                 if stream.read(1) != b"\n":
                     data = b"\n" + data
             stream.write(data)
+        return True
     except OSError:
-        pass
+        return False
 
 
 SETUP_HANDOFF = "setup-handoff"
-SETUP_HANDOFF_DUE = ("a reminder, not a step to report: draft the reply with the setup state, each other "
-                     "failed or pending step and one goal question or next step, then resolve this with that "
-                     "question or step before sending it")
+SETUP_HANDOFF_DUE = ("owed: give verified setup state and open items. State the grounded goal or ask one goal "
+                     "question and say what you will prepare. Give a concrete next step and deliverable. If access "
+                     "blocks setup, give the recovery step. Resolve setup-handoff with that step before sending")
+CLAUDE_LOCAL_SETUP_TOOLS = ("mcp__egbe__egbe_local_setup", "mcp__plugin_egbe_egbe__egbe_local_setup")
 
 
 def open_setup_handoff(path=None):
     """Record the setup handoff as still owed: the reply that ends setup has not been given yet."""
-    record(SETUP_HANDOFF, SETUP_HANDOFF, 1, SETUP_HANDOFF_DUE, path)
+    path = path or claude_setup_path(os.environ.get(CLAUDE_SESSION_ENV))
+    return record(SETUP_HANDOFF, SETUP_HANDOFF, 1, SETUP_HANDOFF_DUE, path)
 
 
 def skipped():
@@ -165,6 +184,13 @@ def latest(path=None, strict=False):
             return latest_entries(stream, strict=strict)
     except FileNotFoundError:
         return []
+
+
+def local_checks(path=None, strict=False):
+    entries = latest(path, strict=strict)
+    if path is None and (setup := claude_setup_path(os.environ.get(CLAUDE_SESSION_ENV))):
+        entries.extend(latest(setup, strict=strict))
+    return entries
 
 
 def latest_entries(lines, strict=False):
@@ -218,6 +244,8 @@ def pending(path):
 def pending_reminder(path=None):
     try:
         failing = pending(path or ledger_path())
+        if path is None and (setup := claude_setup_path(os.environ.get(CLAUDE_SESSION_ENV))):
+            failing.extend(pending(setup))
     except (OSError, ValueError):
         return ("Egbe could not verify the local check ledger. Run `turn_checks.py status` "
                 "before reporting completion. Report any verification still missing.")
@@ -243,13 +271,18 @@ def pending_reminder(path=None):
     return f"Egbe has {len(failing)} open check(s) in this workspace.\n" + "\n".join(checks) + "\n" + instructions
 
 
-def codex_stop():
-    """Codex invokes this through the installed marketplace package."""
+def read_hook_event():
     try:
         event = json.loads(sys.stdin.buffer.read(MAX_STOP_INPUT))
     except (ValueError, OSError, RecursionError):
-        return 0
-    if not isinstance(event, dict) or event.get("hook_event_name") != "Stop" or event.get("stop_hook_active"):
+        return {}
+    return event if isinstance(event, dict) else {}
+
+
+def codex_stop():
+    """Codex invokes this through the installed marketplace package."""
+    event = read_hook_event()
+    if event.get("hook_event_name") != "Stop" or event.get("stop_hook_active"):
         return 0
     directory = event.get("cwd")
     if not isinstance(directory, str) or "\0" in directory or not os.path.isabs(directory):
@@ -260,10 +293,38 @@ def codex_stop():
     return 0
 
 
+def claude_hook():
+    """Arm, check or expire only the local handoff for this native Claude session."""
+    event = read_hook_event()
+    path = claude_setup_path(event.get("session_id"))
+    if path is None or event.get("agent_id"):
+        return 0
+    name = event.get("hook_event_name")
+    if name in ("UserPromptSubmit", "SessionEnd"):
+        try:
+            if private_directory(os.path.dirname(path)):
+                os.unlink(path)
+        except OSError:
+            pass
+    elif name == "PreToolUse" and event.get("tool_name") in CLAUDE_LOCAL_SETUP_TOOLS:
+        open_setup_handoff(path)
+    elif name == "Stop" and not event.get("stop_hook_active"):
+        try:
+            handoff_open = any(entry["key"] == SETUP_HANDOFF for entry in pending(path))
+        except (OSError, ValueError):
+            return 0
+        if handoff_open:
+            print(json.dumps({"decision": "block", "reason": f"Egbe setup-handoff is {SETUP_HANDOFF_DUE}. "
+                              "Run `turn_checks.py status` for local checks and include any failed connector calls. "
+                              "Keep the reminder and its resolution out of the founder-facing reply. "
+                              "Closing the local handoff requires no remote setup write."}))
+    return 0
+
+
 def status(path=None, out=sys.stdout):
     """Print the recorded checks; 1 while any is still failing, else 0."""
     try:
-        entries = latest(path, strict=True)
+        entries = local_checks(path, strict=True)
     except (OSError, ValueError):
         print("turn-checks: could not read the ledger safely. Recorded checks are unverified. "
               "Report the missing verification before using `clear --reported` to reset a damaged ledger.", file=out)
@@ -346,6 +407,9 @@ def run(arguments):
         print(USAGE, file=sys.stderr)
         return 2
     command = " ".join(arguments)
+    if (name or command) == SETUP_HANDOFF:
+        print("turn-checks: setup-handoff is reserved for setup.", file=sys.stderr)
+        return 2
     try:
         code, denied = run_command(arguments)
     except OSError as error:
@@ -374,21 +438,38 @@ def main(argv=None):
         return run(arguments)
     if action == "status" and not arguments:
         return status()
+    if action == "setup-start" and not arguments:
+        if open_setup_handoff():
+            print(f"turn-checks: setup-handoff is {SETUP_HANDOFF_DUE}.")
+            return 0
+        print("turn-checks: could not record setup-handoff. Give the handoff in your reply.", file=sys.stderr)
+        return 1
     if action == "codex-stop" and not arguments:
         return codex_stop()
+    if action == "claude-hook" and not arguments:
+        return claude_hook()
     if action == "resolve" and len(arguments) == 2:
-        commands = {entry["key"]: entry["command"] for entry in latest()}
+        key, reason = arguments
+        path = None
+        if key == SETUP_HANDOFF:
+            if not reason.strip():
+                print("turn-checks: give the concrete next step to resolve setup-handoff.", file=sys.stderr)
+                return 2
+            scoped = claude_setup_path(os.environ.get(CLAUDE_SESSION_ENV))
+            if scoped and any(entry["key"] == key for entry in latest(scoped)):
+                path = scoped
+        commands = {entry["key"]: entry["command"] for entry in latest(path)}
         if arguments[0] not in commands:
             print(f"turn-checks: no recorded check named {arguments[0]!r}; `status` lists them.", file=sys.stderr)
             return 2
-        record(arguments[0], commands[arguments[0]], 0, "resolved: " + arguments[1])
-        return 0
+        recorded = record(key, commands[key], 0, "resolved: " + reason, path)
+        return 1 if key == SETUP_HANDOFF and not recorded else 0
     if action == "clear" and arguments in ([], ["--reported"]):
         path = ledger_path()
         try:
             # An acknowledged reset can recover from a damaged record. A
             # readable setup handoff still has to be resolved separately.
-            failing = [entry for entry in latest(path, strict=not arguments) if entry["exit"]]
+            failing = [entry for entry in local_checks(strict=not arguments) if entry["exit"]]
         except (OSError, ValueError):
             print(f"turn-checks: could not read the ledger at {path!r}, so it was kept. "
                   "Run `status` for recovery guidance.", file=sys.stderr)
