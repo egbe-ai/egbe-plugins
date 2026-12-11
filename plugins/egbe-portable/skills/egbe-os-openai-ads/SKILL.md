@@ -69,18 +69,6 @@ setting. Then continue the work that doesn't need it and say what waits on that
 permission. While `egbe_skill` works, `egbe-os-quickstart`'s
 `references/environment.md` lists these cases.
 
-Run a script bundled with this skill from the root of a project folder set up
-for Egbe, with `OS_AGENT_NAME="<your agent name>"` set inline, such as `Codex`.
-A script that calls Egbe reads `OS_URL`, `OS_API_KEY` and this agent's connection
-ID from `.env.local` through Egbe's request helper, which comes with the plugin at
-`../egbe-os-quickstart/scripts/egbe-curl.py` from this skill's folder. Where this
-skill says a script needs `OS_URL` or `OS_API_KEY` in its environment, start it
-through the helper, which loads `.env.local` without executing it:
-`python3 <helper> --egbe-run <command>`, with the helper's absolute path. Where
-this skill writes `<skills-directory>`, use the plugin's `skills` folder, which
-holds this skill's folder. In paths for the request helper, `<installed-quickstart>`
-is the plugin's `skills/egbe-os-quickstart` folder.
-
 
 # OpenAI Ads
 
@@ -185,3 +173,13 @@ Scheduling is external to these API operations.
 For a later checkpoint or recurring oversight, offer a Business Loop or scheduled
 check through `egbe-os-product-routines` rather than only asking the founder to
 come back.
+
+## Files downloaded on demand
+
+These files belong to this skill but are not bundled with the Egbe plugin.
+When a step uses one, download it to the place that step needs it, for example
+`curl -fsSL <url> -o <destination>`, and check that its SHA-256 matches.
+
+| File | URL | SHA-256 |
+| --- | --- | --- |
+| `scripts/validate-openai-artifacts.py` | https://egbe.dev/skills/egbe-os-openai-ads/resources/scripts/validate-openai-artifacts.py | `a0c4efe5e58f8caabb5babe17fa1596894ce8ca8d8587be95bb5b6918d862600` |
