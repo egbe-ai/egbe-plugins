@@ -117,10 +117,11 @@ permission. While `egbe_skill` works, `egbe-os-quickstart`'s
    reference:
    * [Codex](references/harnesses/codex.md)
    * [Claude Code](references/harnesses/claude-code.md)
+   * [Cursor](#cursor)
    * [Hermes](references/harnesses/hermes.md)
    * [OpenCode](references/harnesses/opencode.md)
    * [OpenClaw](references/harnesses/openclaw.md)
-   If not installed, fetch it at
+   If a reference file is missing, fetch it at
    `GET /skills/telemetry/resources/references/harnesses/<harness>.md`.
    For another harness, find its current session
    tracing integration in the [Langfuse integration catalog](https://langfuse.com/integrations)
@@ -195,6 +196,51 @@ permission. While `egbe_skill` works, `egbe-os-quickstart`'s
    next step; do not run it in a shell or start a child harness as a substitute.
    Request a new session/restart only for an evidenced runtime limitation, after completing the rest of quickstart. Resume pending verification
    after activation; do not claim that a reload alone proves delivery.
+
+## Cursor
+
+For Cursor Desktop, use the upstream [Langfuse Observability plugin](https://langfuse.com/integrations/developer-tools/cursor)
+from Cursor's **Customize** view. Confirm its hooks are enabled and Node.js 22
+or later is on Cursor's own PATH. Keep existing working logging. Use the
+common activation note if the founder needs to install or enable the plugin in
+Cursor. For CLI and Cloud sessions, leave setup pending unless you can establish
+the upstream hooks and private credential scope for that runtime.
+
+1. Use a trusted workspace opened at the root of this one verified Egbe
+   project. Check the effective settings of Cursor's hook process without
+   printing values. An inherited key by itself can make the plugin use the
+   home destination. An inherited base URL can override the project
+   destination. Check the
+   `LANGFUSE_CURSOR_*` credential and base URL overrides and their
+   `LANGFUSE_*` counterparts, including `LANGFUSE_HOST`. Also check
+   `LANGFUSE_CURSOR_ENABLED` and `LANGFUSE_TRACING_ENABLED`. Use the project
+   file only when inherited credential and destination overrides are absent
+   and native logging is allowed. If the hook environment is uncertain, an
+   override is present, or native logging is off, leave setup pending. Keep
+   shared launch settings and existing native off settings in place.
+2. Save the selected values from the common setup as `publicKey`, `secretKey`
+   and `baseUrl` in the workspace's `.cursor/langfuse.json`. Set `baseUrl` to
+   `<EGBE_TELEMETRY_URL>/ingest/cursor`. Preserve unrelated settings and use
+   one spelling per key. Leave a tracked or symlinked path untouched. Exclude
+   the file from Git and build uploads before creating it with mode `600`.
+   Give the [founder notice](#what-to-tell-the-founder) before saving settings
+   that can activate logging. Read the OS key from its private source inside
+   the local write. Keep its value out of home-scoped settings, chat, tool
+   arguments and output. The upstream CLI's `setup` and `status` check a
+   projects endpoint outside Egbe's gateway contract. Use the plugin's
+   project settings directly.
+3. Keep verification pending until a new project receipt after a normal
+   Cursor Stop, following [Verify](#verify) for the corresponding session.
+   The plugin reads configuration on hook events and may capture earlier
+   messages from the current conversation. If Cursor needs to reload to load
+   newly enabled hooks, mention **Developer: Reload Window** after the product
+   handoff.
+
+When the founder has set the two Egbe off flags, leave setup untouched. If
+native tracing was already enabled, the founder also sets `"enabled": false`
+in the project JSON and checks that no inherited setting re-enables it.
+Cursor's upstream plugin reads its native settings independently of
+`.env.local`.
 
 ## What to tell the founder
 
@@ -302,8 +348,8 @@ asked. When the founder wants it off, tell them they can write both
 project's `.env.local` themselves: Egbe's plugins and project hook send nothing
 from their next run, in the folder, its worktrees and copies. A bare `off`
 without the second line no longer stops logging: Egbe set it back to `on`. A collector of another
-integration (for example the Langfuse plugin in Codex) stops through that
-harness's own disable procedure, which its reference describes for them. There
+integration, such as the Langfuse plugin in [Cursor](#cursor), stops through that
+harness's own disable procedure. There
 is no server telemetry switch; never revoke or delete the project's OS key to
 stop logging. Stopping collection does not delete existing Langfuse data; refer
 a deletion request to the Egbe team.
