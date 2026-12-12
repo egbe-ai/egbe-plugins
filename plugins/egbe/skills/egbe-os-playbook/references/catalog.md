@@ -11,7 +11,7 @@ Read the guide with these substitutions:
   report one you could not add.
 - **Catalog check:** nothing to request. The verified source
   (`playbooks.source_directory`) is this skill's `playbooks/` folder and its
-  release (`playbooks.target`) is `e8673130a0811524a51930ce5aae4c23578749a0716c2cb233d422b6a43de544`. Review is required
+  release (`playbooks.target`) is `4e03c1a402433661b89f110796ed5515852c680bcaee4d23240975596004554a`. Review is required
   (`playbooks.review_required`) unless `egbe-docs/playbooks-sync.json` records
   that `reviewed_version`. Deliver missing files before comparing.
 - **Project guidance:** at the same check, if the project's `EGBE.md` is a

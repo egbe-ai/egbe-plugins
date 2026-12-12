@@ -90,6 +90,11 @@ handoff, say who would assess which observations and how their findings would
 change the next action. If the accepted stage ends before the business goal,
 retain the remaining outcome, the proposed next action or decision, who would
 carry it forward, and a useful trigger or checkpoint.
+
+When a plan uses a free result to invite a product next step, read
+`references/presets/lead-magnet-to-product.md` in `egbe-os-product-routines` and
+apply its **Check whether people use it** step in the proposed plan.
+
 Distinguish proposed continuation from accepted responsibility. Use the applicable
 delivery or channel method and technical skills to do agreed agent-owned work,
 not merely repeat an offer to begin it.
