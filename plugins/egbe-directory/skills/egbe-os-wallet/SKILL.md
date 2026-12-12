@@ -214,12 +214,25 @@ to skip authorized preparation.
 
 ## Top up
 
+### Dashboard Wallet
+
+A custom USD top-up in Dashboard Wallet must be from US$5 to US$10,000.
+Use this range when guiding a founder to the Dashboard or when their top-up
+route is unspecified. If the shortfall is below the minimum, state the
+shortfall and the US$5 minimum deposit separately.
+
+### Prepare an Egbe OS payment link
+
+Use `POST /wallet/topup` when the founder asks you to prepare a link for a
+specific amount. The USD API request minimum is `100` cents (US$1.00).
+Optional `currency` defaults to `"usd"`. Use the amount the founder requested.
+
 ```bash
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/wallet/topup" -s -X POST  \
  -H 'Content-Type: application/json' \
   -d '{"amount_cents":1000}'
 ```
 
-Optional `currency` (default `"usd"`). Starts a top-up (min `100` cents = $1.00) and returns a top-up intent with a
-`checkout_url`. Open that Stripe checkout link and complete payment; your wallet is credited automatically once the
-payment succeeds. If `checkout_url` is `null`, retry shortly.
+Give the founder the returned `checkout_url` to complete payment. The Wallet
+is credited automatically after payment succeeds. If `checkout_url` is `null`,
+report the intent status and that a payment link is unavailable.
