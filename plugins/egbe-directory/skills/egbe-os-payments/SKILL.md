@@ -288,6 +288,22 @@ a later read may recheck readiness. Preserve the intended integration and the
 reported failure; do not replace unavailable evidence with empty records or
 change credentials based on a transient connection error.
 
+### Verify a storefront quote
+
+For current purchase terms, verify what the storefront displays for the requested
+offer and which price the deployed app currently selects for it. Use the current
+app-owned binding or another authorized read-only record that establishes that
+selection. If the binding gives a price ID, use scoped provider evidence for its
+amount, currency and one-time or recurring terms. Provider evidence identifies
+catalog objects. Older deployment notes document the selection on their date.
+
+If only the listing is verified, state the displayed terms and say that the
+purchase price remains unverified. Give a dated quote as the last documented
+amount when only historical terms are available. If the sources disagree or a
+read is unavailable, name the gap and the next read-only check for the same
+offer. Keep quote verification read-only. Checkout validation, session creation,
+charges and business changes require separate authorization.
+
 ## Missing product webhook recovery
 
 Products stay active independently of their founder's agent runtime. When a
