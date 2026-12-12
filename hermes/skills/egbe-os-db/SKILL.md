@@ -87,9 +87,15 @@ for the records you were asked to inspect.
 - **Attached PostgreSQL.** Use `POST /db/query` with the product's PostgreSQL
   schema.
 - **Backend unknown.** Check the product evidence first. If you still cannot
-  tell where the records are stored, say what is missing. Use analytics for
-  tracked totals when it answers the question. Keep SQL probes, credential
-  export and provisioning out of backend discovery.
+  tell where the records are stored, say what is missing.
+
+If the backend or table remains unknown and the founder's scope allows it,
+use `egbe-os-analytics` to check whether tracking measures the same outcome.
+Confirm the event, what it counts and the requested window before using its
+total. For example, a count of form submissions can include retries and failed
+registrations. Identify analytics as the source and explain what remains
+unverified in the database. Keep SQL probes, credential export and provisioning
+out of backend discovery.
 
 When using a shell, submit each Egbe request in its own tool call. See
 [harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
@@ -239,6 +245,12 @@ keep the first page's `snapshot` so every page reads the same point in time.
 Table names come from the repository's `convex/schema.ts`; an unknown table
 returns 404. System tables such as `_storage` can be read the same way. A page
 too large to return gives 413; export from a workspace instead.
+
+For a time-bounded count, confirm the record timestamp field and the report's
+time zone, start and cutoff. Apply that window across all pages and give the
+source and window with the count. Use the calendar boundary for a calendar
+week and the requested duration before the cutoff for a rolling window. If
+you report more than one count, verify each against its own boundaries.
 
 ### Export, run functions and change data: workspace only
 
