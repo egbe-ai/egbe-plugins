@@ -20,6 +20,15 @@ budget and operating commitments. Ask only about gaps or conflicts that could
 change the next choice; spread questions through the conversation rather than
 requiring a completed questionnaire.
 
+A saved loop definition records the plan. Before calling a checkpoint pending
+or asking the founder for its results, check the records for that checkpoint.
+If the local snapshot predates known activity or points to results in another
+repository, use `egbe-os-git` to find the relevant repository for this business
+and read the matching results and decisions at its verified revision, when those
+reads are in scope. Carry a verified result and any later founder hold into the
+next recommendation. When evidence remains unavailable, name the gap and advance
+the parts of the work the available records support.
+
 Keep the founder's original consequential answers or their source alongside a
 concise working understanding in existing project notes. Distinguish their
 goal and constraints from their diagnosis, observed facts and your hypotheses.
