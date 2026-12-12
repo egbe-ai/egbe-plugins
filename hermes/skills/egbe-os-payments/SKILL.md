@@ -224,9 +224,13 @@ Egbe rather than the product.
 
 ### Read payout terms
 
-Before reporting what the founder can withdraw, how to request it or when
-funds can be paid out, open [Section 9 of the current Egbe commercial terms](https://egbe.ai/terms/#fees).
-Use a browser, a web fetch or a public HTTP GET without project credentials.
+When the founder scopes the answer to a saved packet or named records, use those
+sources for the payout assessment. State which current terms or eligibility
+facts they leave unverified. Defer live checks until the founder expands the scope.
+
+When live verification is in scope, open [Section 9 of the current Egbe commercial terms](https://egbe.ai/terms/#fees)
+before reporting what the founder can withdraw, how to request it or when funds
+can be paid out. Use a browser, a web fetch or a public HTTP GET without project credentials.
 Read the section even if the plan, product or Wallet policy already links
 to it. Use what the section says about the qualifying balance, any minimum,
 the request method and any disclosed holds or timing. Give the relevant facts

@@ -66,6 +66,15 @@ cannot be repaired by silently extending spending. No fixed daily budget or
 universal winner/dead threshold substitutes for this reasoning. Zero media cost
 does not mean zero founder effort or preparation cost.
 
+If a test would rely on payout proceeds, leave all allocations open, including
+illustrative reserves and spending ceilings, until the permitted evidence
+establishes available funding and supports the test size. Start with the
+pricing or acquisition decision, the observation that could change it and a
+next step within the founder's scope. Size a later proposal from available
+funds, existing obligations, relevant costs and what a feasible sample can show.
+If you already recommended an unsupported allocation, withdraw it explicitly
+before giving the revised plan.
+
 ### Fit paid options inside the total loss limit
 
 Before quoting a paid-test budget or a maximum-loss option, use the channel
