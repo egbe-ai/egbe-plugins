@@ -5,6 +5,15 @@ delivery or operating obligations. Reuse the accepted [value](value.md), custome
 evidence and existing terms; an ordinary implementation or balance check does
 not require a pricing exercise.
 
+When the founder limits the review to a saved packet or named records, carry
+that limit into follow-ups until they expand it. Before recommending a price
+comparison, check what the permitted records establish about what customers
+bought, the price they paid and the cost to deliver it. If those facts are
+missing, say what the records do support, identify the missing inputs and outline
+how to compare prices once they are known. Leave the starting and challenger
+prices open. Use other project notes or live readings only when the founder
+includes them in scope.
+
 ## Connect payment to experienced value
 
 Explain why someone would choose this over their current alternative, what could
