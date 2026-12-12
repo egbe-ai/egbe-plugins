@@ -49,11 +49,15 @@ timing or whether proceeds can fund the next step, use **Read payout terms** in
 earnings and payout eligibility separately. Keep the agreed sales and delivery
 signals as the measure of the acquisition test.
 
-When proposing creative work or a test, inspect saved competitor examples that bear
-on the choice. Show which observed detail informed the framing, format or
-destination and why it fits this audience, or why a plausible example was ruled
-out. Keep the source market, channel and destination with what you adapt;
-explain material differences before carrying an idea into a new setting.
+When proposing creative work or a test, inspect saved competitor examples that
+bear on the choice. If a summary has empty copy fields or only metadata, follow
+its references and check relevant saved creatives or ad histories for
+attributable messages before deciding the evidence is unusable. In the draft
+rationale, identify the saved example and explain which detail informed the
+framing, format or destination, or why the example does not fit. Keep its
+recorded date and what it refers to, such as capture or delivery, and the known
+market, channel and destination. Explain material gaps and differences before
+carrying an idea into a new setting.
 Visible messaging and ad longevity do not establish sales or profitability;
 a teaser or partial screenshot does not verify the rest of the funnel.
 Borrow a testable idea, not another company's promises or unverified proof.
