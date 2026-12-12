@@ -179,6 +179,33 @@ list answer is cut to the rows left and says `limited_by_quota: true`, and
 whether another page exists. `found: false` from `domain-stats` means SpyFu
 has no data for the domain, not zero spend.
 
+## When a call answers 429
+
+Pause new calls for that provider and handle one call at a time. Read the
+refusal. Check `GET /me/limits?resource=<named counter or provider prefix>`
+and use the relevant row, including how many units this call needs.
+
+- **Project allowance.** `limit_exceeded:<resource>` means this call exceeds
+  the allowance, even if some units remain. `limit_not_configured:<resource>`
+  means the resource is unavailable, including when there is no matching row.
+  If the allowance is unavailable or insufficient, tell the founder which
+  resource blocked the call and when it resets, if the service gives a reset.
+  If the provider reports its own quota, stop and report that provider limit.
+  A short cooldown cannot resolve either quota.
+- **Running jobs.** If the response says the project already has too many
+  running jobs, poll the existing job handles at the supplied interval. Start
+  the refused work once a job is confirmed finished and the work is still
+  authorized. Keep using any handle already returned for this work.
+- **Temporary provider throttle.** A positive or missing limit row alone
+  cannot explain a 429. If the provider confirms a temporary throttle and
+  rejected the call before running it, use the actual `Retry-After` header
+  or `data.retry_after` (seconds or HTTP date). Wait the full delay and retry
+  the authorized call once, on its own. For a failed async job, inspect
+  `result.data.retry_after` and confirm the provider rejected the work before
+  starting a fresh job. If it is unclear whether work ran, a delay is missing
+  or exceeds the available time, or the retry answers 429, stop new starts
+  and tell the founder what was refused and what you could verify.
+
 ## Long calls: async mode (DataForSEO, SpyFu)
 
 A DataForSEO live call can take up to two minutes, longer than some clients wait
@@ -187,14 +214,15 @@ for one tool call. Through the Egbe connector, add `?async=1` to a
 with query `{"async": "1"}`; the provider body is unchanged). It answers `202`
 with a `job_id` at once. Poll `GET /tools/jobs/<job_id>` (`egbe_read`) about every
 10 seconds until `status` is `succeeded` or `failed`; `result` then holds the
-call's own response (`code`, `message`, `data`), provider errors included. The
-provider call runs and bills once per job. Retry a start with the same
-`idempotency_key` to get the existing job back instead of a second call. Results
-are kept for an hour. A `404` on the returned `poll` path means the job is gone
-for good (expired, forgotten by a restart of Egbe, or never started): stop
-polling it and start the original call again, with the same `idempotency_key`
-if you sent one; that runs and bills it again. Other
-providers have no async mode; OS forwards the flag to them unchanged.
+call's own response (`code`, `message`, `data`), provider errors included.
+If the start returned a job handle, keep it and poll that job. The same
+`idempotency_key` on the same request returns the job while Egbe still holds
+its record. Results are kept for an hour after the job finishes. On a `404`
+from the returned `poll` path, stop polling and tell the founder that the
+result is unavailable and the original call may already have billed. Once the
+record is gone, even the same key can start and bill another call. Start fresh
+only if the founder has authorized another potentially billable run. Other
+providers have no async mode and OS forwards the flag to them unchanged.
 
 ## More providers
 
