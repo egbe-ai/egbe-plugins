@@ -29,6 +29,17 @@ Work from the requested purpose, community and author's actual role. Clarify
 only gaps that materially change the draft. Preserve any agreed audience and
 offer; a post request is not permission to redesign the test.
 
+When proposing Reddit replies, make a plan for public research and drafts that
+can start now. Name who would post. Check the rules of the specific community
+and thread for the intended reply, including any product mention, sample or
+link. Confirm that the proposed poster can use a suitable, eligible account and
+has permission to post.
+Keep publishing conditional on those checks. The agent may post for the
+founder only with the founder's authorization and a confirmed posting route.
+Otherwise, hand drafts back for founder review and possible manual posting by
+an authorized person. Public research and drafting can proceed within their
+own scope while posting access is unknown.
+
 Give the community something useful on its own: a specific question, observed
 problem, honest story, comparison or practical breakdown may fit. Match its
 language, title/flair/format rules and expected depth. Choose links, product
@@ -69,10 +80,8 @@ in the same comment. A new account has little standing, and moderators and spam
 filters treat its early promotion harshly: if the founder chooses to comment from
 one, it names no product for a period the founder sets. That period is not a way
 to build reputation or meet karma or account-age thresholds; the account still
-comments only where it has a real answer. The agent comments on the founder's
-behalf only with the founder's authorization and a confirmed way to post;
-without one, it hands the drafts to the founder. For ongoing commenting, also
-agree caps on comments and product mentions per day, so the account stays a
+comments only where it has a real answer. For ongoing commenting, also agree
+caps on comments and product mentions per day, so the account stays a
 participant rather than a promotion channel. Never use a second account or ask
 others to vote.
 
