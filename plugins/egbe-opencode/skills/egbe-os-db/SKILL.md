@@ -81,9 +81,11 @@ For a regular app, confirm a PostgreSQL attachment from the project's records
 before using SQL. A project can use more than one store, so follow the schema
 for the records you were asked to inspect.
 
-- **Convex.** Read the known table with `GET /db/convex/tables/<table>`. Use the
-  table name from `convex/schema.ts` or other project evidence. Continue with
-  that table's pagination when needed.
+- **Convex.** Look in `convex/schema.ts` or existing project records for the
+  table holding the requested records. Read that named table with
+  `GET /db/convex/tables/<table>` and continue with its pagination when needed.
+  The API provides named-table reads only. Use project evidence to verify what
+  the records represent before reporting a count.
 - **Attached PostgreSQL.** Use `POST /db/query` with the product's PostgreSQL
   schema.
 - **Backend unknown.** Check the product evidence first. If you still cannot
@@ -94,8 +96,14 @@ use `egbe-os-analytics` to check whether tracking measures the same outcome.
 Confirm the event, what it counts and the requested window before using its
 total. For example, a count of form submissions can include retries and failed
 registrations. Identify analytics as the source and explain what remains
-unverified in the database. Keep SQL probes, credential export and provisioning
-out of backend discovery.
+unverified in the database. If the evidence supports only a count of tracked
+events, label that unit. If the requested count remains unverified, explain the
+specific evidence gap. Keep SQL probes, credential export and provisioning out
+of backend discovery.
+
+A request to check or count records is read-only. Report the result in your
+reply. Save a report only when the founder asks for one or an agreed workflow
+calls for it.
 
 When using a shell, submit each Egbe request in its own tool call. See
 [harness-rejected commands](https://egbe.dev/skills/egbe-os-quickstart/resources/references/environment.md#harness-rejected-commands).
