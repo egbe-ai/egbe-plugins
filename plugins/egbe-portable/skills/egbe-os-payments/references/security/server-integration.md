@@ -37,6 +37,8 @@ Keep local account, order, and entitlement records in the product database.
 Payment Gateway reads Stripe on demand. This integration uses a server OS key
 and outgoing HTTPS requests.
 
+Before catalog setup or paid activation, [check the paid offer](../../SKILL.md#check-the-paid-offer).
+
 ### Connect the app
 
 1. Create the catalogue with the founder's existing Payments capability. Set

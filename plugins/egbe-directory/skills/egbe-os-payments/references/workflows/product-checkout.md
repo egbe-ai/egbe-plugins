@@ -1,5 +1,7 @@
 # Product Checkout Workflow
 
+Before catalog setup or paid activation, [check the paid offer](../../SKILL.md#check-the-paid-offer).
+
 For the app-bound status API, use [Checkout and status through OS](../security/server-integration.md#checkout-and-status-through-os) for
 checkout, runtime credentials and payment verification. The signed delivery
 steps here apply to apps using the webhook integration. App-bound status

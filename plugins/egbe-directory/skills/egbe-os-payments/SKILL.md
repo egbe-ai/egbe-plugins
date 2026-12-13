@@ -79,6 +79,29 @@ Build payments through Egbe OS, not through provider credentials or direct
 payment-gateway routes. Base URL: `https://egbe.dev`. Authenticate with
 `Authorization: Bearer $OS_API_KEY`.
 
+## Check the paid offer
+
+Before setting up checkout, identify what the buyer pays to receive and when
+they can access it. Under the [Egbe Terms](https://egbe.ai/terms/) (§§1, 4 and 12),
+Egbe's shared checkout and merchant-of-record arrangement cover digital Founder
+Products made available promptly after payment by download or online access.
+A ready-to-use digital product can include optional human support.
+
+If the buyer pays for a physical item, a live lesson, bespoke work a person
+must fulfill, or a bundle that includes one of these, ask Egbe Support to
+confirm coverage for the specific offer. The same check applies when coverage
+is unclear. It applies to live work booked online and to custom work delivered
+later as a digital file. Use `egbe-os-support` and follow its authorization
+rules.
+
+Until coverage is confirmed, keep live Egbe checkout and the paid CTA disabled
+for that offer. Do not create or publish payable Payment Links or live Checkout
+Sessions for it. Keep unconfirmed Egbe seller, tax, refund and payout claims
+out of buyer-facing copy and drafts. Describe the deliverable in the draft and
+tell the founder which terms need confirmation. An existing Stripe page and a
+successful no-charge validation show only technical setup. Continue authorized
+preparation while coverage is pending.
+
 ## Through the Egbe connector
 
 Through the connector you can read and create the provider catalog with the
@@ -199,11 +222,10 @@ Read only the workflow relevant to the requested payment capability.
 
 ## Seller of record, payouts and refunds
 
-Checkout runs on Egbe's shared payment account, not a provider account owned by
-the founder or the product. Under the current
+For [covered Founder Products](#check-the-paid-offer), checkout runs on Egbe's
+shared payment account. Under the current
 [Egbe commercial terms](https://egbe.ai/terms/), Egbe is the merchant of record
-for these sales, so the Checkout page and the buyer's card statement can name
-Egbe rather than the product.
+for those sales. The Checkout page and the buyer's card statement can name Egbe.
 
 - Read the current terms for who sells and how buyer refunds work. Cite the
   relevant section when reporting its terms.
