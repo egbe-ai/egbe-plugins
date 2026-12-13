@@ -33,6 +33,11 @@ import tempfile
 from urllib.parse import quote, urlsplit
 from uuid import UUID
 
+# The helper imports its neighbours from the installed catalog, which must stay
+# exactly as published. A caller that starts it with its own environment drops
+# PYTHONDONTWRITEBYTECODE, so the helper must not depend on that variable.
+sys.dont_write_bytecode = True
+
 try:
     import turn_checks  # beside this script in an installed quickstart
 except ImportError:  # e.g. a pre-install copy saved alone
