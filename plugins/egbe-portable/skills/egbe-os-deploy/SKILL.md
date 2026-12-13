@@ -94,7 +94,7 @@ returned by `GET /deploy/<slug>` once the build finishes.
 `<slug>-<publicId>.n.egbe.app` address, and `url` is what you give a customer — your
 `<name>.egbe.app` domain when you have one (your first deploy claims it for you) and the
 canonical host otherwise. See the `domains` capability (`GET /domains/skill`) to choose
-a name or move your one domain to another app.
+a name, move a domain to another app or check how many you may hold.
 
 Use the project's configured `OS_URL` and authenticate every call with
 `Authorization: Bearer $OS_API_KEY`.

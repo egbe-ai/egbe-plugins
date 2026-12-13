@@ -117,6 +117,12 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
   -d '{"slug":"my-app","name":"acme"}'      # -> https://acme.egbe.app
 ```
 
+**One app holds one name.** If the app already has one (check `GET /domains`), this
+request comes back `app_domain_exists`, even when your limit has room. To rename
+the app, release the old name with the founder's approval, then claim the new
+one. Links to the old name stop working at once, and another business can take it;
+the canonical host keeps serving throughout.
+
 `name` is the label only — letters, digits and dashes, no dots. `acme` becomes
 `acme.egbe.app`. Names are first-come, first-served across the whole platform: a
 name another business already holds comes back as `domain_taken`, and a handful
@@ -135,24 +141,31 @@ the message names the body to send instead:
 - `name` with **dots** — `"acme.egbe.app"` becomes `"name": "acme"`; a full
   domain such as `try.client.tld` goes in `host` (see below).
 
-## One domain per business
+## How many domains a business may hold
 
-The limit is `site-gateway:domains`, **1**. It is an inventory limit — it never
-resets; you free it by releasing the domain.
+The limit is `site-gateway:domains`, **1 by default**. The Egbe team can raise it
+for a business that needs several addresses, such as one per ad landing. It is an
+inventory limit — it never resets; you free a slot by releasing a domain.
 
 ```bash
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/me/limits?resource=site-gateway:domains" -s
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/domains" -s   # what you hold, and where it points
 ```
 
-So a second app does **not** get a pretty address — it stays on its canonical
-host, and the deploy response says so in `warnings`. That is deliberate: a
-business ships one brand.
+Only the first app gets a pretty address automatically. A later app stays on its
+canonical host, and the deploy response says so in `warnings`. Read the limit
+before deciding what to do:
 
-## Moving it to another app
+- **`allowed` is `true`** (a negative `max_allowed` means unlimited) — claim another name for that app with
+  `POST /domains`, as in [Choosing a different name](#choosing-a-different-name).
+  Your other domains stay where they are.
+- **`allowed` is `false`** — keep the canonical host, move a domain, release one,
+  or ask the Egbe team to raise the limit through the `support` capability.
 
-Pointing your existing domain at a different app is a move, not a second claim —
-it does not need a release first:
+## Moving a domain to another app
+
+Pointing a domain you hold at a different app is a move, not a second claim —
+it does not need a release first. The receiving app must not have a name of its own:
 
 ```bash
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/domains" -s -X POST  \
@@ -160,13 +173,14 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
   -d '{"slug":"my-other-app","name":"acme"}'
 ```
 
-To give the name up entirely and free your slot:
+To give the name up entirely and free its slot (this releases **every** address on
+the app; add `?host=acme.egbe.app` to release just one):
 
 ```bash
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/domains/my-other-app" -s -X DELETE
 ```
 
-Deleting an app (`DELETE /deploy/<slug>`) releases its domain for you.
+Deleting an app (`DELETE /deploy/<slug>`) releases its domains for you.
 
 ## Bring your own domain (client landings, requires Egbe admin setup)
 
@@ -213,7 +227,8 @@ Release just the external one and keep the alias with
 | Response | What it means |
 | --- | --- |
 | `domain_taken` | Another business holds that name or host. Pick a different one. |
-| `domain_limit_reached` | You already use your one domain. Release it, or move it instead. |
+| `app_domain_exists` | This app already has a name. Release it first to rename the app. |
+| `domain_limit_reached` | You already use every domain your `site-gateway:domains` limit allows. Move or release one, or ask the Egbe team to raise the limit. |
 | `reserved_domain_name` | Platform-reserved label. Pick a different one. |
 | `app_not_found` | Deploy the app first — a domain points at a live app. |
 | `external_domain_limit_reached` | Bring-your-own domains are not enabled for this business. Contact the Egbe team. |
