@@ -117,6 +117,12 @@ denied`) or a denied git write (a `git` commit or push exiting 128 with
 `operation not permitted` or `permission denied`, not a credential or network
 error) is the same blocker: do not retry the install, install elsewhere or otherwise work
 around the sandbox; report it once and continue the steps that do not need it.
+A denied chained read (several `cat`, `ls` or `jq` reads joined with `&&`, `;`
+or a pipe that reports such a denial, even with exit 0) does not show which path
+was denied. Handle it by the denied chained read row in quickstart's
+`references/environment.md`: re-run its reads once as separate commands,
+continue with what they return, and report only the paths that stay denied,
+once, with the exact read to allow and who can allow it; do not stop the turn.
 
 ## Observe what can change the next decision
 
