@@ -44,17 +44,16 @@ URL_QUERY = re.compile(r"(https?://[^\s?#'\"]+)[?#][^\s'\"]*")
 PERMISSION_DENIAL = re.compile(
     rb"\b(?:operation not permitted|permission denied|read-only file system|eperm|eacces|erofs)(?=\W)", re.I)
 DENIAL_MARKER = "Possible environment permission denial."
-PERMISSION_RECOVERY = (DENIAL_MARKER + " If the harness refused the operation, "
-                       "report the check to the founder as open with its command and exit status, and "
-                       "ask the founder to approve that exact operation before retrying. "
+PERMISSION_RECOVERY = (DENIAL_MARKER + " Confirm the cause and report the check to the founder as open with its "
+                       "command and exit status. If the harness offers approval, ask the founder to approve "
+                       "that exact operation before retrying. In a managed runner without approval, ask its "
+                       "operator to provide the prerequisite through supported setup. "
                        "Do not switch to another route for the denied operation.")
-DENIED_REMINDER = ("Each check marked as a possible permission denial is still open: confirm the harness refused "
-                   "it, then ask the founder to approve that exact operation, including running it outside the "
-                   "sandbox if that is what was refused, and re-run it only after approval. Until it passes, "
-                   "report it to the founder as open with its command and exit status. "
-                   "Do not switch to another route for the denied operation.")
-DENIED_NEXT_STEP_POINTER = ("`turn_checks.py status` prints the request to put in your final reply as NEXT STEP "
-                            "for each DENIED check.")
+DENIED_REMINDER = ("Confirm the cause and report each DENIED check as open with its command and exit status. "
+                   "Use exact-operation approval where the harness offers it. In a managed runner without "
+                   "approval, request supported setup from the runner operator.")
+DENIED_NEXT_STEP_POINTER = ("Use the NEXT STEP listed by `turn_checks.py status` for each DENIED check "
+                            "in your final reply.")
 SAME_BLOCKER = ("In a scheduled routine run, a blocker the founder was already told about follows "
                 "product-routines' Same blocker again rule instead of a repeated request.")
 PENDING_MARKER = "Started without a recorded result."
@@ -256,7 +255,10 @@ def check_label(entry):
 
 
 def describe(entry):
-    detail = f" ({entry['detail']})" if entry.get("detail") else ""
+    # Older wrapped checks stored the recovery wording. Use the current
+    # handoff at render time and keep the probe's recorded diagnostic.
+    recorded_detail = DENIAL_MARKER if is_denied(entry) and not is_probe(entry) else entry.get("detail")
+    detail = f" ({recorded_detail})" if recorded_detail else ""
     if entry["key"].startswith(PAYMENT_READBACK):
         return PAYMENT_SNAPSHOT + detail
     label = f"{check_label(entry)}: " if entry["key"] != entry["command"] else ""
@@ -403,17 +405,19 @@ def claude_hook():
 
 
 def denied_next_step(entry):
-    """The approval request for one DENIED check, so the final reply cannot leave it implicit."""
+    """Describe the available recovery for a denied check in the final reply."""
     shown = " ".join(entry["command"].split())
     label = " ".join(check_label(entry).split())
-    return (f"NEXT STEP for DENIED check {label} ({exit_text(entry)}): if the harness refused it, "
-            f"in your final reply, ask the founder: \"This step failed with a permission denial "
-            f"({exit_text(entry)}): `{shown}`. If my environment blocked it, may I run this operation with your "
-            "approval, outside the sandbox if that is what blocked it? Until then it stays open.\" "
-            "The quoted command is the recorded form, without shell quoting and with credentials, query strings "
-            "and long tails removed; re-run the original only after the founder approves. If something else "
-            "refused it, such as a missing SSH key or file ownership, fix it or report it as open instead. "
-            f"{SAME_BLOCKER}")
+    return (f"NEXT STEP for DENIED check {label} ({exit_text(entry)}): In your final reply, report the open "
+            f"check and the refused operation `{shown}`, and say what verification you will repeat. "
+            "If the harness offers approval for this exact operation, ask the founder to approve it through "
+            "that mechanism before retrying. If the managed runner has no such approval, ask its operator to "
+            "provide the specific missing prerequisite through supported setup, such as provisioning the "
+            "required dependency in the runner image. Keep the runner's permissions in place. "
+            "Once the prerequisite is available, repeat the blocked verification. If the evidence shows "
+            "another cause, such as a missing SSH key or file ownership, give the next step for that cause. "
+            "The quoted command is the recorded form for reporting, with shell quoting, credentials, query "
+            f"strings and long tails omitted. {SAME_BLOCKER}")
 
 
 def status(path=None, out=sys.stdout):
@@ -445,7 +449,7 @@ def status(path=None, out=sys.stdout):
           "At the end of the turn, use `turn_checks.py clear --reported` only after reporting any "
           "remaining open checks.", file=out)
     if blocked := [entry for entry in failing if is_denied(entry)]:
-        print(f"turn-checks: {len(blocked)} DENIED check(s) above. {DENIED_REMINDER}", file=out)
+        print(f"turn-checks: {len(blocked)} DENIED check(s) above.", file=out)
         for entry in blocked:
             print(denied_next_step(entry), file=out)
     if any(is_probe(entry) and not is_pending(entry) and not is_denied(entry) for entry in failing):
@@ -531,7 +535,7 @@ def run(arguments):
         print(f"turn-checks: could not start {arguments[0]}: {error.strerror or error}", file=sys.stderr)
         code = 127 if isinstance(error, FileNotFoundError) else 126
         denied = error.errno in {errno.EACCES, errno.EPERM, errno.EROFS}
-    detail = PERMISSION_RECOVERY if code and denied else None
+    detail = DENIAL_MARKER if code and denied else None
     record(name or command, command, code, detail)
     if code != 0:
         print(f"turn-checks: recorded as failing (exit {code}).", file=sys.stderr)
@@ -539,7 +543,7 @@ def run(arguments):
     if reminder:
         print(reminder, file=sys.stderr)
     if detail:
-        print(f"turn-checks: {detail}", file=sys.stderr)
+        print(f"turn-checks: {PERMISSION_RECOVERY}", file=sys.stderr)
     return code
 
 
