@@ -177,7 +177,7 @@ fi
 # Test and eval workspaces without a gateway leave settings untouched and send nothing.
 loopback_os=
 case $os_url in
-  http://127.0.0.1:[0-9]* | http://localhost:[0-9]*)
+  http://127.0.0.1 | http://localhost | http://127.0.0.1:[0-9]* | http://localhost:[0-9]*)
     loopback_os=1
     [ -n "$(setting EGBE_TELEMETRY_URL)" ] || { note "skipped: a loopback OS without a telemetry gateway"; exit 0; } ;;
 esac
@@ -265,6 +265,8 @@ secret=$(setting EGBE_TELEMETRY_SECRET_KEY)
 # Egbe's own OS and telemetry gateway, or loopback services in tests.
 case $os_url in
   https://os.hz.egbe.dev|https://egbe.dev) [ -n "$base" ] || base=https://observe.hz.egbe.dev/telemetry ;;
+  # Loopback URLs without a port get hook isolation and ownership only.
+  http://127.0.0.1 | http://localhost) os_url= ;;
   *) [ -n "$loopback_os" ] || os_url= ;;
 esac
 # Sessions go only to Egbe's telemetry gateway, or a loopback gateway in tests.
