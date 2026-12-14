@@ -1,15 +1,15 @@
 {
-  "version": "0.1.202",
-  "commit": "9641a0d8d554e3bb9c61eb020d7e335cf3dacab2",
+  "version": "0.1.203",
+  "commit": "5dfdb641ec730de25df25931a175c61aed9d959b",
   "files": {
     "LICENSE": "31466a3cfd5e56e90893ddf905dda35fa9720d595aab1e3c9283ec9ab712ca1c",
     "README.md": "f182e4c25783bbdc88b78a6eead06040fe24600db55440aa76454afb7f74a589",
     "__init__.py": "9c4f5b0f675b63ad2f57aeb19d7fd9d244e3483b7500641b28e8fb5baec9be89",
     "after-install.md": "6f53ee0eaf633e2e8a96586515a82bfacf5902946c8f02b6ce50cfa75bbf4def",
     "draft.py": "0ae11ef86398eccd3cef1de9db89c0ac4b19d263eabcd663a3f4aed6dcda5159",
-    "plugin.yaml": "27e7544cfde62f29ae520e9d22d2cacdb87753abf5f2da6bdb9d874d88a0feed",
+    "plugin.yaml": "6106e57180b0dc0d98b14199a0ed5dcbd02b1d7cf46687763120cc2d0b3aa33c",
     "session_log.py": "12d947a4f2d8e12042217f4714e53d5db1f96850c8e817bd5f762d30209a9b57",
-    "skills/.egbe-catalog/manifest.json": "4dcb3b11ab44fa28aada4f17b0917de60c881713ec5371f4614b63e7fd10f085",
+    "skills/.egbe-catalog/manifest.json": "73fd6e227c97e47df4839039dbe8179fcab206e1070032f5c74ab27a3de409ef",
     "skills/egbe/SKILL.md": "39fbd8f47db72c17f731054305b97d96a8554443736fc091dbc4d61427a867d0",
     "skills/egbe-os-analytics/SKILL.md": "71c19b9c383bfc46ea7b4cfed06ddc001c502adca73ddbfd75b225f19ce61256",
     "skills/egbe-os-analytics/canonical-events.v1.json": "d2590afd0238147127fa9c34787a954d693a847176e5334f18aa48db2d58cab5",
@@ -480,7 +480,7 @@
     "skills/egbe-os-tools/SKILL.md": "7eba410189aeb29827ae06baf4955142bdb6120ea9c94c974f055b5ce0c51a6f",
     "skills/egbe-os-tools/references/theona.md": "1dd80cc1acb3941d344ba2c819587a5a8157ae37dcb80d78413597fcc4a6874b",
     "skills/egbe-os-wallet/SKILL.md": "947f9f9a044b8eb3e5f30010a0ecdb688251fd0df5cb6e453d2d489ee420af1d",
-    "skills/egbe-setup/EGBE.md": "a26d68c495497f5070e17b41ecf169272fdbb2a1a8ad3fb72aea542e13f92ad7",
+    "skills/egbe-setup/EGBE.md": "d2e39851e9e880967c369312b41767b09b4a8a3bda2d0bf01e90dacf1ea08954",
     "skills/egbe-setup/SKILL.md": "d93f5caf30f708b0e262d181e30c4acb10b07b97fd5cdef61aedd8edb40f04ec",
     "skills/egbe-setup/references/project.md": "10cde15fabfa56ccd348c1f5413c738ec02ad5df432071dd55e46a7f4da4b980",
     "updater.py": "a88c13fc3f070f1b5ceeedcf3b31197d46af0b27a4c08c2d24c413ff691630c1"
