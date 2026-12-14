@@ -95,8 +95,12 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/ads/google/campaigns" -s
 ```
 
-`GET /ads/google/account` checks access for new work and returns account
-diagnostics in `data.raw` (customer id, currency, timezone, status). An explicit
+`GET /ads/google/account` checks access for new work. With an advertiser it
+returns `data.connected: true` and account diagnostics in `data.raw` (customer
+id, currency, timezone, status). Without one it still answers 200, with
+`data.connected: false`, reason `google_ads_not_available` and a `next_step`;
+that is the account state, not a failed call, so do not retry or probe other
+routes for it. An explicit
 Registry assignment takes priority. Without one, the shared Egbe account is
 available only to approved owner emails. OS selects this server-side; customer
 overrides are rejected and the caller cannot grant access by supplying an email.
@@ -127,7 +131,8 @@ if the owner cannot open the connection, offer Egbe support. Never switch advert
 the founder's behalf or ask them to share credentials.
 
 - Success: continue the requested setup and planning with the returned account.
-- `403` containing `google_ads_not_available`: tell the founder clearly, “New
+- `data.connected: false`, or `403` containing `google_ads_not_available` from
+  another new-work route such as keyword ideas: tell the founder clearly, “New
   campaigns cannot be created with the current account setup.” Offer the
   connection link above; no Egbe invitation is needed to connect their own advertiser.
 - Registry/provider `5xx`: report a temporary account-check failure, retry the
