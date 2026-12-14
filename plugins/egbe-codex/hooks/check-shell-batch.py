@@ -45,7 +45,7 @@ def operation(segment):
         return None
     if script.name == "sync-catalog.py" and words[1] == "--check":
         return "egbe"
-    if script.name == "turn_checks.py" and words[1] in {"run", "status"}:
+    if script.name == "turn_checks.py" and words[1] in {"run", "probe", "status"}:
         return "egbe"
     if script.name == "egbe-curl.py" and words[1] == "--egbe-request" and len(words) > 2 and words[2].startswith("/"):
         return "egbe"

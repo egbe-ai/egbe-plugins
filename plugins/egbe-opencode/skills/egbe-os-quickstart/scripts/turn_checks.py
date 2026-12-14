@@ -2,6 +2,7 @@
 """Record this workspace's checks and list the ones still failing before a turn ends.
 
     python3 turn_checks.py run [--name <label>] -- <command> [arguments...]
+    python3 turn_checks.py probe [--name <label>] [--wait <seconds>] <local URL>
     python3 turn_checks.py setup-start
     python3 turn_checks.py status
     python3 turn_checks.py resolve <check> <reason>
@@ -14,6 +15,18 @@ method and path, unless EGBE_TURN_CHECKS_SKIP=1 is set: a bundled skill script
 sets it for its own requests, because it handles expected statuses itself and
 its own exit status is the check. A check is identified by its label, or by its
 command; its latest result counts, so re-running a fixed check clears it.
+
+`probe` checks a local server the agent started (a dev server, preview or local
+API) and records the answer as a check, keyed by the URL unless labelled. It
+sends GET to a loopback http(s) URL (localhost, 127.x or [::1]) without a proxy
+and keeps retrying a refused or timed-out connection for up to --wait seconds
+(default 30, at most 120) while the server starts; a local certificate is not
+verified. It passes on a 2xx or 3xx answer; a 4xx or 5xx answer, an answer that
+is not HTTP, or no answer in time exits 1 and stays OPEN until a later probe of
+the same check passes. A connection the sandbox refuses is listed as DENIED. Use it instead of an inline `curl`,
+`node -e` or interactive probe, whose failure the ledger never sees. Start the
+long-running server itself in the background with its output saved to a log,
+not through `run`, which would keep it PENDING while it serves.
 
 `status` prints every recorded check and exits 1 while any is still failing,
 naming each open one with its command and exit status. Run it before the final
@@ -58,15 +71,20 @@ values removed. Recording never changes the recorded command's exit status.
 """
 import errno
 import hashlib
+import http.client
 import json
 import os
 import re
 import selectors
+import ssl
 import stat
 import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 
 LEDGER_ENV = "EGBE_TURN_CHECKS"
 SKIP_ENV = "EGBE_TURN_CHECKS_SKIP"
@@ -76,7 +94,8 @@ MAX_COMMAND = 300
 MAX_LEDGER_BYTES = 1024 * 1024
 MAX_STOP_INPUT = 4 * 1024 * 1024
 MAX_LISTED_CHECKS = 8
-USAGE = ("usage: turn_checks.py run [--name <label>] -- <command> [arguments...] | setup-start | status | "
+USAGE = ("usage: turn_checks.py run [--name <label>] -- <command> [arguments...] | "
+         "probe [--name <label>] [--wait <seconds>] <local URL> | setup-start | status | "
          "resolve <check> <reason> | clear [--reported]\n"
          "Run each Egbe request or verification script in its own shell tool call.")
 SECRET_VALUE = re.compile(
@@ -113,6 +132,13 @@ PENDING_REMINDER = ("Each PENDING check started but recorded no result: it may s
                     "read showed. Re-run a test or build only after a read shows the first run ended. Until its "
                     "outcome is verified, report it to the founder as pending, not done.")
 STDERR_FORWARDER = "/bin/cat"
+PROBE_PREFIX = "probe GET "
+PROBE_WAIT = 30
+PROBE_MAX_WAIT = 120
+PROBE_RECOVERY = ("The local server did not pass this probe. Read its saved log or process status, fix the cause "
+                  "(start or restart the server, correct the port or route), then re-run the same "
+                  "`turn_checks.py probe`; only a passing probe closes it. Until then report it to the founder as "
+                  "open, not as working.")
 
 
 def ledger_path(directory=None):
@@ -256,6 +282,11 @@ def is_pending(entry):
     return bool(entry["exit"]) and str(entry.get("detail", "")).startswith(PENDING_MARKER)
 
 
+def is_probe(entry):
+    """Whether the check is a `probe` of a local server."""
+    return entry["command"].startswith(PROBE_PREFIX)
+
+
 def exit_text(entry):
     return "no result yet" if is_pending(entry) else f"exit {entry['exit']}"
 
@@ -325,7 +356,8 @@ def pending_reminder(path=None):
     checks = []
     for number, entry in enumerate(failing[:MAX_LISTED_CHECKS], start=1):
         kind = "setup-handoff" if entry["key"] == SETUP_HANDOFF else (
-            "Egbe request" if entry["key"].startswith("egbe-curl ") else "recorded command")
+            "Egbe request" if entry["key"].startswith("egbe-curl ") else
+            "local server probe" if is_probe(entry) else "recorded command")
         if is_denied(entry):
             kind = f"DENIED {kind}, possible permission denial"
         elif is_pending(entry):
@@ -442,6 +474,8 @@ def status(path=None, out=sys.stdout):
         print(f"turn-checks: {len(blocked)} DENIED check(s) above. {DENIED_REMINDER}", file=out)
         for entry in blocked:
             print(denied_next_step(entry), file=out)
+    if any(is_probe(entry) and not is_pending(entry) and not is_denied(entry) for entry in failing):
+        print(f"turn-checks: OPEN local server probe above. {PROBE_RECOVERY}", file=out)
     if unfinished := sum(1 for entry in failing if is_pending(entry)):
         print(f"turn-checks: {unfinished} PENDING check(s) above. {PENDING_REMINDER}", file=out)
     return 1
@@ -532,6 +566,109 @@ def run(arguments):
     return code
 
 
+def loopback_url(url):
+    """Whether url is an http(s) URL on this machine's loopback interface."""
+    try:
+        parts = urllib.parse.urlsplit(url)
+        host = parts.hostname
+        _ = parts.port  # rejects a malformed port
+    except ValueError:
+        return False
+    if parts.scheme not in ("http", "https") or not host:
+        return False
+    return host == "localhost" or host == "::1" or re.fullmatch(r"127(?:\.\d{1,3}){3}", host) is not None
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *arguments, **keywords):
+        return None
+
+
+def probe_once(url, timeout):
+    """(HTTP status, None, False) for an answer, else (None, reason, whether a retry cannot help)."""
+    # Loopback only: a local dev server's self-signed certificate is accepted.
+    context = ssl.create_default_context()
+    context.check_hostname = False
+    context.verify_mode = ssl.CERT_NONE
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPSHandler(context=context),
+                                         _NoRedirect())
+    request = urllib.request.Request(url, headers={"User-Agent": "egbe-turn-checks-probe"})
+    try:
+        with opener.open(request, timeout=timeout) as response:
+            return response.status, None, False
+    except urllib.error.HTTPError as error:
+        return error.code, None, False
+    except (urllib.error.URLError, OSError, ValueError, http.client.HTTPException) as error:
+        reason = getattr(error, "reason", error)
+        text = getattr(reason, "strerror", None) or str(reason) or type(reason).__name__
+        # A refused, reset or timed-out connection can be a server still starting;
+        # a denial, a TLS failure or an answer that is not HTTP will not change.
+        final = (getattr(reason, "errno", None) in {errno.EACCES, errno.EPERM}
+                 or bool(PERMISSION_DENIAL.search(text.encode() + b"\n"))
+                 or isinstance(reason, (ssl.SSLError, http.client.HTTPException)))
+        return None, text, final
+
+
+def probe(arguments):
+    name, wait = None, PROBE_WAIT
+    while arguments[:1] in (["--name"], ["--wait"]) and len(arguments) > 1:
+        if arguments[0] == "--name":
+            name = arguments[1]
+        else:
+            try:
+                wait = float(arguments[1])
+            except ValueError:
+                wait = -1
+            if not 0 <= wait <= PROBE_MAX_WAIT:
+                print(f"turn-checks: --wait takes 0 to {PROBE_MAX_WAIT} seconds.", file=sys.stderr)
+                return 2
+        arguments = arguments[2:]
+    if len(arguments) != 1:
+        print(USAGE, file=sys.stderr)
+        return 2
+    url = arguments[0]
+    if not loopback_url(url):
+        print("turn-checks: probe takes an http(s) URL on localhost, 127.x or [::1]. Check a deployed site "
+              "through its skill's status route, or wrap another command with `run`.", file=sys.stderr)
+        return 2
+    command = PROBE_PREFIX + url
+    key = name or command
+    if key == SETUP_HANDOFF:
+        print("turn-checks: setup-handoff is reserved for setup.", file=sys.stderr)
+        return 2
+    record(key, command, 1, PENDING_DETAIL)
+    deadline = time.monotonic() + wait
+    while True:
+        status_code, reason, final = probe_once(url, max(0.5, min(5.0, deadline - time.monotonic())))
+        if status_code is not None or final or time.monotonic() >= deadline:
+            break
+        time.sleep(min(0.5, max(0.0, deadline - time.monotonic())))
+    shown = redact(url)
+    if status_code is not None and status_code < 400:
+        record(key, command, 0)
+        print(f"turn-checks: {shown} answered HTTP {status_code}; probe passed.")
+        return finish_probe(0)
+    if status_code is not None:
+        answer = f"HTTP {status_code}"
+    elif final:
+        answer = f"no HTTP answer: {reason}"
+    else:
+        answer = f"no answer within {wait:g}s: {reason}"
+    denied = status_code is None and bool(PERMISSION_DENIAL.search(reason.encode() + b"\n"))
+    # A denied connection is a DENIED check, with the founder-approval next step.
+    record(key, command, 1, f"{DENIAL_MARKER} {answer}" if denied else answer)
+    recovery = f"turn-checks: {PERMISSION_RECOVERY}" if denied else PROBE_RECOVERY
+    print(f"turn-checks: {shown} {answer}; recorded as failing (exit 1). {recovery}", file=sys.stderr)
+    return finish_probe(1)
+
+
+def finish_probe(code):
+    reminder = pending_reminder()
+    if reminder:
+        print(reminder, file=sys.stderr)
+    return code
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if argv in (["-h"], ["--help"]):
@@ -540,6 +677,8 @@ def main(argv=None):
     action, arguments = (argv[0], argv[1:]) if argv else ("status", [])
     if action == "run":
         return run(arguments)
+    if action == "probe":
+        return probe(arguments)
     if action == "status" and not arguments:
         return status()
     if action == "setup-start" and not arguments:
