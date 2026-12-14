@@ -34,6 +34,27 @@ These are live operations, not dry runs. No operation includes sending.
 `--verbose` writes progress to stderr. Without `--output`, final JSON is stdout,
 but there is no durable checkpoint if the process is killed.
 
+## Price before enrichment
+
+Read `GET $OS_URL/outreach/apollo/pricing` with the same Bearer credential before
+an enrichment operation. This free read returns the deployed configurable rate,
+its unit, phone multiplier and 15% usage fee. If unavailable, stop paid work rather
+than assuming the default price. `base_unit_price_usd` defaults to $0.0196; multiply
+by accepted input count (including no matches) and by nine for a supported
+single-person phone reveal/waterfall-phone request, then by 1.15 for the estimate
+including fee. Bulk reveal/waterfall options are rejected before provider work.
+The CLI's normal bulk enrichment uses one unit per input. Disclose the count and
+estimated total before proceeding under the existing spend authorization.
+
+This is a subscription-derived allocation, not actual Apollo credit consumption
+or a hard cap. Registry carries sub-cent usage/fees across calls; do not round
+every input up to one cent. Search has no Apollo allocation, but quota and other
+providers' costs still apply. Confirmed rejections are not charged; HTTP 408,
+5xx or transport uncertainty can leave accepted work pending reconciliation.
+Do not retry an uncertain operation to obtain a new bill: preserve its checkpoint
+and seek the existing outcome. Free reads and grandfathered legacy work do not
+create retroactive allocations.
+
 ## Search inputs
 
 `search` and `find-leads` accept the same flags below. Lists are comma- or
