@@ -22,8 +22,10 @@ and verify its creative; do not recreate the campaign merely to change a headlin
    campaign fields directly under `body`. Validation consumes no quota, places
    no wallet hold and makes no Meta writes. Resolve the blockers it reports.
    When the plan reports an exact Wallet shortfall (`INSUFFICIENT_WALLET_BALANCE`
-   with `shortfall_cents`), its `data.next_step` names the one top-up link that
-   funds the requested budget, fee included. Without it, read `GET /wallet/balance`
+   with `shortfall_cents`), its `data.next_step` states the shortfall. When that
+   is the only blocker, the step names the one top-up link that funds the
+   requested budget, fee included; while other blockers remain, resolve them and
+   re-run the plan first. Without `shortfall_cents`, read `GET /wallet/balance`
    and the blocker's `detail`.
 2. Preserve the exact clean spec, returned plan and token. Check targeting,
    assets and budget against the authorized inputs. For an image, that check
