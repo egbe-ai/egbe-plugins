@@ -24,6 +24,12 @@ confirm the harness refused the operation and ask the founder to approve that
 exact operation before retrying, or report it as open.
 Detection reads the command's diagnostics only when stderr is captured (not a
 terminal); a denial printed to a terminal is listed as an ordinary OPEN check.
+`run` records a check as PENDING when it starts, so an operation whose
+interactive session timed out (`write_stdin` TimeoutError) or was closed before
+it finished stays open: verify its outcome with one bounded read of its status,
+receipt or saved log in a fresh tool call. Resolve it only when that read shows
+success; a failure stays open until it is fixed and re-run or reported.
+Commands inside the wrapped one do not list it while it runs.
 `resolve` closes a check whose failure was the expected answer (for example a
 404 that confirms a record is absent), keeping the reason. Run `clear` after
 `status` at the end of the turn. It preserves open checks unless you explicitly
@@ -62,6 +68,7 @@ import time
 
 LEDGER_ENV = "EGBE_TURN_CHECKS"
 SKIP_ENV = "EGBE_TURN_CHECKS_SKIP"
+RUNNING_ENV = "EGBE_TURN_CHECKS_RUNNING"
 CLAUDE_SESSION_ENV = "CLAUDE_CODE_SESSION_ID"
 MAX_COMMAND = 300
 MAX_LEDGER_BYTES = 1024 * 1024
@@ -88,6 +95,17 @@ DENIED_REMINDER = ("Each check marked as a possible permission denial is still o
                    "sandbox if that is what was refused, and re-run it only after approval. Until it passes, "
                    "report it to the founder as open with its command and exit status. "
                    "Do not switch to another route for the denied operation.")
+PENDING_MARKER = "Started without a recorded result."
+PENDING_DETAIL = PENDING_MARKER + " It is still running, or its session ended before it finished."
+PENDING_REMINDER = ("Each PENDING check started but recorded no result: it may still be running in another "
+                    "session, or its interactive session timed out (write_stdin TimeoutError) or closed first. "
+                    "Do not reattach to a timed-out session, wait on it again or resubmit the operation because of "
+                    "the timeout. In a fresh tool call, make one bounded read of its status, receipt or saved log. "
+                    "If that read shows it succeeded, close the check with "
+                    "`turn_checks.py resolve <check> <verified outcome>`. If it failed, keep it open: fix the cause "
+                    "and re-run it with `turn_checks.py run`, or report it to the founder as open with what the "
+                    "read showed. Re-run a test or build only after a read shows the first run ended. Until its "
+                    "outcome is verified, report it to the founder as pending, not done.")
 STDERR_FORWARDER = "/bin/cat"
 
 
@@ -198,7 +216,7 @@ def latest(path=None, strict=False):
 
 
 def local_checks(path=None, strict=False):
-    entries = latest(path, strict=strict)
+    entries = without_running_parents(latest(path, strict=strict))
     if path is None and (setup := claude_setup_path(os.environ.get(CLAUDE_SESSION_ENV))):
         entries.extend(latest(setup, strict=strict))
     return entries
@@ -227,10 +245,33 @@ def is_denied(entry):
     return bool(entry["exit"]) and str(entry.get("detail", "")).startswith(DENIAL_MARKER)
 
 
+def is_pending(entry):
+    """Whether a wrapped command started but never recorded its result."""
+    return bool(entry["exit"]) and str(entry.get("detail", "")).startswith(PENDING_MARKER)
+
+
+def exit_text(entry):
+    return "no result yet" if is_pending(entry) else f"exit {entry['exit']}"
+
+
+def running_parents():
+    """Keys of the wrapped commands this process runs inside, which are still in progress, not pending."""
+    try:
+        keys = json.loads(os.environ.get(RUNNING_ENV) or "[]")
+    except ValueError:
+        return []
+    return [key for key in keys if isinstance(key, str)] if isinstance(keys, list) else []
+
+
+def without_running_parents(entries):
+    parents = set(running_parents())
+    return [entry for entry in entries if not (entry["key"] in parents and is_pending(entry))]
+
+
 def describe(entry):
     detail = f" ({entry['detail']})" if entry.get("detail") else ""
     label = f"{entry['key']!r}: " if entry["key"] != entry["command"] else ""
-    return f"{label}{entry['command']} -> exit {entry['exit']}{detail}"
+    return f"{label}{entry['command']} -> {exit_text(entry)}{detail}"
 
 
 def pending(path):
@@ -254,7 +295,8 @@ def pending(path):
         data = stream.read(MAX_LEDGER_BYTES + 1)
         if len(data) > MAX_LEDGER_BYTES:
             raise ValueError("turn-check ledger exceeds size limit")
-    return [entry for entry in latest_entries(data.decode("utf-8").splitlines(), strict=True) if entry["exit"]]
+    entries = latest_entries(data.decode("utf-8").splitlines(), strict=True)
+    return [entry for entry in without_running_parents(entries) if entry["exit"]]
 
 
 def pending_reminder(path=None):
@@ -275,17 +317,21 @@ def pending_reminder(path=None):
             "Egbe request" if entry["key"].startswith("egbe-curl ") else "recorded command")
         if is_denied(entry):
             kind = f"DENIED {kind}, possible permission denial"
-        checks.append(f"{number}. {kind} (exit {entry['exit']})")
+        elif is_pending(entry):
+            kind = f"PENDING {kind}, started without a recorded result"
+        checks.append(f"{number}. {kind} ({exit_text(entry)})")
     if len(failing) > MAX_LISTED_CHECKS:
         checks.append(f"… {len(failing) - MAX_LISTED_CHECKS} more open checks")
     instructions = (
-        "Run `turn_checks.py status` to identify the OPEN and DENIED checks in this order. "
-        "Re-run the checks relevant to this task, resolve an expected outcome with "
+        "Run `turn_checks.py status` to identify the OPEN, DENIED and PENDING checks in this order. "
+        "Re-run the OPEN checks relevant to this task, resolve an expected outcome with "
         "`turn_checks.py resolve <check> <reason>`, or report what remains open to the founder. "
         "Base completion claims on verified results."
     )
     if any(is_denied(entry) for entry in failing):
         instructions += " " + DENIED_REMINDER
+    if any(is_pending(entry) for entry in failing):
+        instructions += " " + PENDING_REMINDER
     if any(entry["key"] == SETUP_HANDOFF for entry in failing):
         instructions += f" Setup-handoff is {SETUP_HANDOFF_DUE}."
     return f"Egbe has {len(failing)} open check(s) in this workspace.\n" + "\n".join(checks) + "\n" + instructions
@@ -355,19 +401,22 @@ def status(path=None, out=sys.stdout):
         return 0
     failing = [entry for entry in entries if entry["exit"] != 0]
     for entry in entries:
-        state = "DENIED  " if is_denied(entry) else "OPEN    " if entry["exit"] != 0 else "passed  "
+        state = ("DENIED  " if is_denied(entry) else "PENDING " if is_pending(entry)
+                 else "OPEN    " if entry["exit"] != 0 else "passed  ")
         print(state + describe(entry), file=out)
     if not failing:
         print(f"turn-checks: all {len(entries)} recorded checks passed on their latest run.", file=out)
         return 0
-    print(f"turn-checks: {len(failing)} of {len(entries)} checks still fail. Before ending the turn, fix each "
-          "cause and re-run that check, or report it to the founder as open with the command, exit status and "
+    print(f"turn-checks: {len(failing)} of {len(entries)} checks still fail. Before ending the turn, fix the "
+          "cause of each OPEN check and re-run it, or report it to the founder as open with the command, exit status and "
           "your next step. Do not describe the work as done, working or verified while one fails. "
           "A failure that was the expected answer can be closed with `turn_checks.py resolve <check> <reason>`. "
           "At the end of the turn, use `turn_checks.py clear --reported` only after reporting any "
           "remaining open checks.", file=out)
     if blocked := sum(1 for entry in failing if is_denied(entry)):
         print(f"turn-checks: {blocked} DENIED check(s) above. {DENIED_REMINDER}", file=out)
+    if unfinished := sum(1 for entry in failing if is_pending(entry)):
+        print(f"turn-checks: {unfinished} PENDING check(s) above. {PENDING_REMINDER}", file=out)
     return 1
 
 
@@ -433,6 +482,11 @@ def run(arguments):
     if (name or command) == SETUP_HANDOFF:
         print("turn-checks: setup-handoff is reserved for setup.", file=sys.stderr)
         return 2
+    # Record the start first: if the interactive session times out or closes
+    # before the command finishes, the check stays open as PENDING. Commands
+    # inside it are told which entry is their own running parent.
+    record(name or command, command, 1, PENDING_DETAIL)
+    os.environ[RUNNING_ENV] = json.dumps(running_parents() + [redact(name or command)])
     try:
         code, denied = run_command(arguments)
     except OSError as error:
