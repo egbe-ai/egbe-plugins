@@ -65,8 +65,10 @@ Otherwise check its `egbe-os-quickstart` and `quickstart` entries for the declar
 only verified match or report the gap. Run its `scripts/sync-catalog.py --locate
 <name> --file SKILL.md` for the verified skill entrypoint. For a known linked
 file, pass its relative filename without the heading fragment. If the filename
-is unknown or the helper lacks `--file`, locate the folder with `--locate
-<name>` and list the relevant directory or use the exact links in its `SKILL.md`.
+is unknown, pass its directory, such as `--file references`: the miss lists the
+skill's real files in `files`. If the helper lacks `--file`, locate the folder
+with `--locate <name>` and list the relevant directory or use the exact links in
+its `SKILL.md`.
 Resolve paths again after applying a refresh. Read files bundled with a loaded
 skill relative to its `SKILL.md`. When the plugin provides the skill, open it by name and use
 files beside the plugin's `SKILL.md`.
