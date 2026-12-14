@@ -420,12 +420,12 @@ file. Through a connector without local scripts, use the registration request
 described below.
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<installed-analytics>/scripts/register_site.py" my-app my-app-abc1234.n.egbe.app
+OS_AGENT_NAME="<your agent name>" python3 "<installed-analytics>/scripts/register_site.py" my-app my-app.egbe.app
 
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/analytics/my-app/tracking" -s
 ```
 
-`register_site.py <app-slug> <deployed-public-host>` builds the exact JSON
+`register_site.py <app-slug> <host-of-the-deploy-url>` builds the exact JSON
 body (`{"app": ..., "domain": ...}`) and POSTs it through `egbe-curl.py`. It
 refuses a missing domain or one with a scheme or path before sending (exit 2).
 `egbe-curl.py` refuses any other `POST /analytics`, and any POST below
@@ -433,7 +433,7 @@ refuses a missing domain or one with a scheme or path before sending (exit 2).
 before sending (exit 2) and prints this command. The OS answers such a write
 with the same registration step. Through an MCP connection
 without local scripts, send `POST /analytics` with the JSON body
-`{"app": "my-app", "domain": "my-app-abc1234.n.egbe.app"}` instead. Read the registration's `code` before fetching
+`{"app": "my-app", "domain": "my-app.egbe.app"}` instead. Read the registration's `code` before fetching
 tracking:
 
 - **422** means the site was not registered. Send a JSON object with exactly
@@ -443,11 +443,15 @@ tracking:
 - **404 on `/analytics/<app>/tracking`** means no site is registered for that
   slug yet. Register it with the POST above first; do not retry the tracking read.
 
-**Always pass `domain` = your deployed public host.** Umami only counts pageviews
+**Always pass `domain` = the host your customers open.** Umami only counts pageviews
 whose hostname matches the site's registered `domain`; if you omit it the domain
 stays null and every event is dropped, so stats read 0 no matter how much real
-traffic arrives. Use the `host` the deploy returned (`<slug>-<public_id>.n.egbe.app`),
-not the bare slug. You can re-POST with an updated `domain` any time.
+traffic arrives. Take that host from the deploy's `url` (`GET /deploy/<slug>`): your
+`<name>.egbe.app` domain when the app has one (the first deploy claims it) and the
+canonical `host` (`<slug>-<public_id>.n.egbe.app`) otherwise. When the app has its
+own domain, registering the canonical `host` instead leaves stats at 0 for the
+address customers actually visit. Pass a bare host, not the bare slug. You can
+re-POST with an updated `domain` any time, for example after a domain is attached.
 
 Embed the returned `trackingSnippet` once in the app shell/layout and complete
 the required Session Replay setup below. Prefer the shared snippet over
