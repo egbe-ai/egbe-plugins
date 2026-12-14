@@ -5,8 +5,9 @@ delivery or operating obligations. Reuse the accepted [value](value.md), custome
 evidence and existing terms; an ordinary implementation or balance check does
 not require a pricing exercise.
 
-When the founder limits the review to a saved packet or named records, carry
-that limit into follow-ups until they expand it. Before recommending a price
+Treat a general request to review project records as open offer advice. When the
+founder confines the review to a saved packet or named records, carry that limit
+into follow-ups until they expand it. Before recommending a price
 comparison, check what the permitted records establish about what customers
 bought, the price they paid and the cost to deliver it. If those facts are
 missing, say what the records do support, identify the missing inputs and outline
@@ -34,6 +35,29 @@ Packaging cannot invent collaboration, ownership or features absent from its sco
 If the natural offer and available infrastructure differ, explain the mismatch,
 credible alternatives and the condition for revisiting the choice; do not conceal
 it behind a superficially compliant tariff.
+
+## Compare prices to make a decision
+
+When advising whether to keep or test a price, give the quote the founder can use
+today and qualify any missing verification. Explain why this buyer would pay for
+the offer given their alternatives, including a free option when relevant.
+In open advice, use a comparable paid alternative and credible cost estimates
+to propose a concrete provisional challenger when they support one, even before
+the first sale. For example, a similar paid alternative can anchor a candidate
+that tests how much buyers value easier delivery or less work, with payment and
+fulfillment costs estimated for that candidate. State which inputs need checking
+and what result would change the recommendation. A purchase at one price can
+show willingness to pay at that price.
+
+To compare prices, keep the offer and buyer exposure comparable. Use a measure
+that captures the trade-off, such as proceeds after payment and delivery costs
+per qualified visitor. Name a source of comparable buyers and check that its
+available reach, access and cost can support the comparison. If a dependency is
+unresolved, name a plausible source and what would establish access to enough
+comparable buyers, and keep the test conditional. Use [choose a
+test](../market-and-acquisition/choose-test.md) for channel selection and sizing.
+Keep price changes, spending, purchases and outreach within the founder's
+authorization.
 
 ## Make the customer's commitment clear
 
