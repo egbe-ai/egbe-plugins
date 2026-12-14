@@ -18,8 +18,12 @@ command; its latest result counts, so re-running a fixed check clears it.
 `status` prints every recorded check and exits 1 while any is still failing,
 naming each open one with its command and exit status. Run it before the final
 reply: fix and re-run each open check, or report it to the founder as open.
-For a possible permission denial, confirm the harness refused the operation
-and ask the founder to approve that exact operation before retrying.
+A check whose diagnostics show a possible permission denial is listed as
+DENIED by `status` and by the pending-check reminders, including Codex Stop:
+confirm the harness refused the operation and ask the founder to approve that
+exact operation before retrying, or report it as open.
+Detection reads the command's diagnostics only when stderr is captured (not a
+terminal); a denial printed to a terminal is listed as an ordinary OPEN check.
 `resolve` closes a check whose failure was the expected answer (for example a
 404 that confirms a record is absent), keeping the reason. Run `clear` after
 `status` at the end of the turn. It preserves open checks unless you explicitly
@@ -72,11 +76,18 @@ SECRET_VALUE = re.compile(
     r"|(\bBearer\s+)\S+"
 )
 URL_QUERY = re.compile(r"(https?://[^\s?#'\"]+)[?#][^\s'\"]*")
-PERMISSION_DENIAL = re.compile(rb"\b(?:operation not permitted|permission denied|eperm)(?=\W)", re.I)
-PERMISSION_RECOVERY = ("Possible environment permission denial. If the harness refused the operation, "
+PERMISSION_DENIAL = re.compile(
+    rb"\b(?:operation not permitted|permission denied|read-only file system|eperm|eacces|erofs)(?=\W)", re.I)
+DENIAL_MARKER = "Possible environment permission denial."
+PERMISSION_RECOVERY = (DENIAL_MARKER + " If the harness refused the operation, "
                        "report the check to the founder as open with its command and exit status, and "
                        "ask the founder to approve that exact operation before retrying. "
                        "Do not switch to another route for the denied operation.")
+DENIED_REMINDER = ("Each check marked as a possible permission denial is still open: confirm the harness refused "
+                   "it, then ask the founder to approve that exact operation, including running it outside the "
+                   "sandbox if that is what was refused, and re-run it only after approval. Until it passes, "
+                   "report it to the founder as open with its command and exit status. "
+                   "Do not switch to another route for the denied operation.")
 STDERR_FORWARDER = "/bin/cat"
 
 
@@ -211,6 +222,11 @@ def latest_entries(lines, strict=False):
     return list(results.values())
 
 
+def is_denied(entry):
+    """Whether a still-failing check was recorded with the permission-denial recovery note."""
+    return bool(entry["exit"]) and str(entry.get("detail", "")).startswith(DENIAL_MARKER)
+
+
 def describe(entry):
     detail = f" ({entry['detail']})" if entry.get("detail") else ""
     label = f"{entry['key']!r}: " if entry["key"] != entry["command"] else ""
@@ -257,15 +273,19 @@ def pending_reminder(path=None):
     for number, entry in enumerate(failing[:MAX_LISTED_CHECKS], start=1):
         kind = "setup-handoff" if entry["key"] == SETUP_HANDOFF else (
             "Egbe request" if entry["key"].startswith("egbe-curl ") else "recorded command")
+        if is_denied(entry):
+            kind = f"DENIED {kind}, possible permission denial"
         checks.append(f"{number}. {kind} (exit {entry['exit']})")
     if len(failing) > MAX_LISTED_CHECKS:
         checks.append(f"… {len(failing) - MAX_LISTED_CHECKS} more open checks")
     instructions = (
-        "Run `turn_checks.py status` to identify the OPEN checks in this order. "
+        "Run `turn_checks.py status` to identify the OPEN and DENIED checks in this order. "
         "Re-run the checks relevant to this task, resolve an expected outcome with "
         "`turn_checks.py resolve <check> <reason>`, or report what remains open to the founder. "
         "Base completion claims on verified results."
     )
+    if any(is_denied(entry) for entry in failing):
+        instructions += " " + DENIED_REMINDER
     if any(entry["key"] == SETUP_HANDOFF for entry in failing):
         instructions += f" Setup-handoff is {SETUP_HANDOFF_DUE}."
     return f"Egbe has {len(failing)} open check(s) in this workspace.\n" + "\n".join(checks) + "\n" + instructions
@@ -335,7 +355,8 @@ def status(path=None, out=sys.stdout):
         return 0
     failing = [entry for entry in entries if entry["exit"] != 0]
     for entry in entries:
-        print(("OPEN    " if entry["exit"] != 0 else "passed  ") + describe(entry), file=out)
+        state = "DENIED  " if is_denied(entry) else "OPEN    " if entry["exit"] != 0 else "passed  "
+        print(state + describe(entry), file=out)
     if not failing:
         print(f"turn-checks: all {len(entries)} recorded checks passed on their latest run.", file=out)
         return 0
@@ -345,6 +366,8 @@ def status(path=None, out=sys.stdout):
           "A failure that was the expected answer can be closed with `turn_checks.py resolve <check> <reason>`. "
           "At the end of the turn, use `turn_checks.py clear --reported` only after reporting any "
           "remaining open checks.", file=out)
+    if blocked := sum(1 for entry in failing if is_denied(entry)):
+        print(f"turn-checks: {blocked} DENIED check(s) above. {DENIED_REMINDER}", file=out)
     return 1
 
 
@@ -415,7 +438,7 @@ def run(arguments):
     except OSError as error:
         print(f"turn-checks: could not start {arguments[0]}: {error.strerror or error}", file=sys.stderr)
         code = 127 if isinstance(error, FileNotFoundError) else 126
-        denied = error.errno in {errno.EACCES, errno.EPERM}
+        denied = error.errno in {errno.EACCES, errno.EPERM, errno.EROFS}
     detail = PERMISSION_RECOVERY if code and denied else None
     record(name or command, command, code, detail)
     if code != 0:
