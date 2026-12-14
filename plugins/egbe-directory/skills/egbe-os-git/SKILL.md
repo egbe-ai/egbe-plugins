@@ -100,6 +100,11 @@ Within the founder's existing publishing/deployment authorization:
    for the authenticated account’s own namespace; it is null for collaborator-owned
    repositories, whose issues remain accessible according to repository permissions.
    Do not substitute a same-named repository from another owner.
+   For an entry with a non-null `os_http_url`, set the Git remote to
+   `<saved OS_URL>/git/http/<repository-name>.git` using the `OS_URL` from this
+   workspace's `.env.local`, trimming any trailing slash, and the selected
+   entry's exact `name`. The response may advertise a different public host.
+   The Git helper requires the saved OS origin for the remote.
 3. Check author and committer identities with `git var GIT_AUTHOR_IDENT` and
    `git var GIT_COMMITTER_IDENT`. If missing, choose identities approved for this
    project and save them with `git config --local user.name` / `user.email`.
@@ -115,13 +120,11 @@ Within the founder's existing publishing/deployment authorization:
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/git/repos" -fsS
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/git/repos" -fsS -X POST  \
  -H 'Content-Type: application/json' \
-  -d '{"name":"my-app","private":true}' \
-  | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["os_http_url"])'
+ -d '{"name":"my-app","private":true}'
 # No Forgejo credentials or direct transport addresses are returned.
 
-# Add a dedicated remote without replacing an existing origin. Write the
-# repository's os_http_url literally in each command; shells do not keep OS_URL.
-REMOTE="<os_http_url>"
+# Resolve the connected Git URL as above. Reuse it for each fresh shell call.
+REMOTE="<saved OS_URL>/git/http/<repository-name>.git"
 # Replace all fetch and push targets on this dedicated remote. A legacy pushurl
 # otherwise overrides url and can silently push directly to Forgejo.
 git config --local --replace-all remote.egbe.url "$REMOTE"
@@ -133,7 +136,7 @@ git var GIT_COMMITTER_IDENT
 
 # The helper runs Git with the saved key and this agent's connection identity,
 # scoped to this remote; neither reaches argv, Git config or output.
-REMOTE="<os_http_url>"
+REMOTE="<saved OS_URL>/git/http/<repository-name>.git"
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-git "$REMOTE" push -u egbe HEAD
 git rev-parse HEAD
 ```
@@ -150,7 +153,8 @@ send Egbe Git requests with only an `Authorization` header: they replace the
 agent shown in Dashboard with an unnamed connection.
 
 For an existing project with a legacy Forgejo origin, select the same repository
-from the paginated list and use its OS URL on the dedicated `egbe` remote above.
+from the paginated list and set the dedicated `egbe` remote using the saved OS
+origin as above.
 Keep `origin` unchanged; use `egbe` explicitly for push/fetch. Never expose a legacy
 URL while comparing remotes, and do not rotate keys or recreate the repository.
 Preserve the current branch name. For an intentional differently named remote
@@ -161,10 +165,11 @@ a lost response does not prove the push failed.
 
 ## Clone or fetch
 
-Run every authenticated Git call through the same helper from the workspace root:
+Use the connected Git URL resolved above. Run every authenticated Git call
+through the same helper from the workspace root:
 
 ```bash
-REMOTE="<os_http_url>"
+REMOTE="<saved OS_URL>/git/http/<repository-name>.git"
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-git "$REMOTE" clone "$REMOTE"
 # Fetch where the egbe remote matches REMOTE; for a clone elsewhere, put -C <clone> before fetch:
 # OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-git "$REMOTE" fetch egbe
