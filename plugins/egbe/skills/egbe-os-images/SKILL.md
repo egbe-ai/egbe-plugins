@@ -105,14 +105,14 @@ Available options:
 ```bash
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/images/generations" -s -X POST  \
  -H 'Content-Type: application/json' \
-  -d '{"prompt":"a minimalist logo of a fox, flat vector","model":"gemini-flash-image"}'
+  -d '{"prompt":"a minimalist logo of a fox, flat vector","model":"gpt-image-2.6-flare"}'
 ```
 
 Response:
 
 ```json
 {
-  "model": "gemini-flash-image",
+  "model": "gpt-image-2.6-flare",
   "backend": "litellm",
   "size": null,
   "images": [{
@@ -141,29 +141,47 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
 
 ## Models
 
-`model` is optional — omit it for the default (`gemini-flash-image`). Aliases:
+`model` is optional — omit it for the default (`gpt-image-2.6-flare`). Aliases:
 
-- `gemini-flash-image` — default, Gemini 2.5 Flash via OpenRouter, fast (~seconds)
-- `gpt-image-2.5-flare` — fast, high-quality everyday generation via CLI Proxy
-- `gpt-image-2.5-sunburst` — demanding quality via CLI Proxy
+- `gpt-image-2.6-flare` — default and fast model for agent image generation via CLI Proxy
+- `gpt-image-2.6-sunburst` — detailed visual work via CLI Proxy
+- `gemini-nano-banana-3` — automatic OpenRouter fallback for OpenAI image routes
+- `gemini-flash-image` — legacy Gemini 2.5 Flash choice via OpenRouter
+- `gpt-image-2.5-flare`, `gpt-image-2.5-sunburst` — previous versions; fall back to
+  the matching 2.6 variant, then Nano Banana 3
 - `gpt-image-2`, `gpt-image-mini`, `gpt-image`, `dall-e-3` — compatibility aliases
-  for Flare; `dall-e-3` does not invoke the retired DALL·E model
+  for GPT Image 2.6 Flare; `dall-e-3` does not invoke the retired DALL·E model
 - `gemini-3-pro-image-preview` — Gemini via OpenRouter, high quality
 
-Choose Flare for everyday OpenAI image generation and Sunburst when quality
-matters most. OpenAI image models use CLI Proxy; the existing Gemini fallback
-can serve a request if the selected OpenAI model is temporarily unavailable.
+Use GPT Image first. Omit `model` for Flare, or select Sunburst for detailed
+visual work. `fast:true` also selects Flare. LiteLLM automatically uses Nano
+Banana 3 if 2.6 fails; agents do not need to switch providers.
+Select Nano Banana 3 explicitly when the founder specifically asks for it.
 All requests keep the same OS account authentication and quota controls.
+
+This endpoint generates raster images from text with optional `size` and
+`aspect_ratio`. It does not expose
+the providers' editing, layers, SVG/GIF, transparency or complexity controls.
 
 ```bash
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/images/generations" -s -X POST  \
  -H 'Content-Type: application/json' \
-  -d '{"prompt":"a product photograph of a blue ceramic mug","model":"gpt-image-2.5-flare","size":"1536x1024","n":1}'
+  -d '{"prompt":"a product photograph of a blue ceramic mug","model":"gpt-image-2.6-flare","size":"1536x1024","n":1}'
 ```
 
 `size` is forwarded to the provider. Request `n=1..4` images; each generated
-image counts against your quota. OpenAI requests expand into individual image
-calls, so requesting several images takes longer.
+image counts against your quota. If the selected route or fallback returns fewer
+images, the gateway requests only the missing images, with a bounded total call
+count and deadline. OpenAI Responses may also expand batches internally.
+
+Check `partial` and `count` against `requested_count`. If a later call fails,
+the response preserves completed images and their usage costs with `partial:true`.
+Keep those images and request only the missing ones. A batch served by multiple
+providers leaves `effective_model` unknown rather than claiming a single provider.
+
+`mime_type` identifies the actual returned bytes, including JPEG and WebP.
+Use it instead of assuming PNG when saving base64 images. Stored image URLs use
+the matching extension and content type.
 
 List them any time with `GET /images`.
 
