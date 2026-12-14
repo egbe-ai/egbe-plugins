@@ -156,6 +156,27 @@ true. Activation requires confirmed readback of the configured safeguards;
 missing readback is not success. Known opt-outs and unknown project history also
 block unsafe import/send/activation; see [reply handling](reply-handling.md).
 
+## Price before import
+
+`GET /outreach/instantly/pricing` is a free authenticated read of deployed
+configurable contact and optional verification tariffs, including the 15% Egbe
+usage fee. Read it before `leads/add` or launcher imports; if unavailable, stop
+paid work rather than assume the defaults. Estimate submitted contacts times the
+contact unit price with fee. An accepted import charges all submitted contacts,
+including duplicates/skips, not only net new contacts. The $47/1000 default
+allocates Outreach Growth capacity; sending/replies are included, with no separate
+send allocation here. Optional verification defaults to $47/1500 per accepted
+attempt under a credit-equivalent estimate, independent of reported actual credits.
+
+Disclose the count, rates and total before work under the existing authorized
+budget. These allocations are estimates, not a hard cap; Registry accumulates
+sub-cent usage/fees across calls. Cache/legacy/read paths remain free of these
+new allocations. Confirmed rejections do not charge; HTTP 408 or transport
+uncertainty can remain pending. Preserve Idempotency-Key and the durable import
+identity; do not replay an uncertain import merely to obtain a clear response.
+Inspect membership/recovery state as below. This PR does not activate optional
+verification or introduce historical debits.
+
 ## Import verification
 
 Source status is not import verification. By default the launcher uploads with

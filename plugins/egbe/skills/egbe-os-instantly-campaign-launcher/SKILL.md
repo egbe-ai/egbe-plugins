@@ -95,6 +95,15 @@ Requires Node 24+ (`node:sqlite`), `OS_URL` and `OS_API_KEY`. Use the project
 OS connection, not personal provider keys. Missing credentials are a blocker,
 not permission to send cold outreach through Mailu or a trust-domain mailbox.
 
+Before importing recipients, read authenticated `GET /outreach/instantly/pricing`
+and disclose the submitted-contact count and estimate within the authorized budget.
+Default allocation is $47/1000 submitted contacts in accepted imports, including
+accepted duplicates/skips, plus 15% Egbe fee ($0.05405/contact). Sending and
+replies are included in this allocation. Optional accepted verification attempts
+use $47/1500 plus fee (about $0.0360333/attempt). Read
+[pricing and recovery](references/instantly-ops.md#price-before-import) for the
+configured tariff, free paths and uncertain outcomes. A rate does not authorize spend.
+
 Read only the reference needed for the operation:
 
 - [Campaign operations](references/instantly-ops.md): preparation/activation,

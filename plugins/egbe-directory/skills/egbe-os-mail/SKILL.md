@@ -80,6 +80,24 @@ SMTP/IMAP or your mail password — just call these with `Authorization: Bearer 
 
 Base URL: `https://egbe.dev`.
 
+## Recipient-check price before sending
+
+Read authenticated `GET /mail/recipient-check/pricing` before sending. This free
+read reports whether the optional paid Instantly check is enabled and its deployed
+configurable tariff. The default allocation is $47/1500 per accepted attempt
+(about $0.0313333), plus 15% Egbe usage fee (about $0.0360333/attempt), under a
+credit-equivalent estimate. Disclose the maximum new recipient attempts and their
+estimated cost within the authorized budget before an enabled check can run.
+If this read is unavailable, stop paid work rather than assume the default.
+
+Only one accepted provider attempt is allocated to its initiating payer;
+cached/legacy verdicts and read paths have no new allocation. Confirmed rejection
+is not charged; timeout/408/unknown outcomes can remain pending and are not proof
+of free work. Do not repeat an accepted or uncertain send to resolve accounting.
+Registry accumulates fractional usage/fees; this is not a hard spending cap.
+Baseline checks remain separate. Optional verification is default-disabled and
+requires a separate operator activation; reading this tariff does not enable it.
+
 ## Sending policy
 
 The `@egbe.app` mailbox carries verification/onboarding links, replies to
