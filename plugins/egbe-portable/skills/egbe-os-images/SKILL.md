@@ -189,7 +189,7 @@ List them any time with `GET /images`.
 
 Two quotas apply:
 - **Generation** — `image-gen:generations`, 100/day. `n` > 1 charges per image.
-- **Image uploads** — `image-storage:bytes`, 500 MB total uploaded image data.
+- **Project media storage** — `image-storage:bytes`, 500 MiB cumulative across generated images, ad assets and generated videos.
   This cumulative allowance does not reset. Deleting images from your bucket
   does not automatically restore it.
 

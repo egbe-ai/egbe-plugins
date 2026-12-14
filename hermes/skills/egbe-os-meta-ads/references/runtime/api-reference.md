@@ -234,7 +234,7 @@ POST $OS_URL/ads/meta/raw/advideos
 Through the Egbe connector, or for a file already at a public HTTPS URL, send
 `"video_url": "https://..."` instead of `video_base64` (MP4/MOV, up to 100 MiB).
 Through the connector, a local MP4 goes through an upload session first (as
-for images, up to 100 MiB); send its `data.url` as `video_url`. Sessions do not
+for images, up to 50 MiB for stored videos); send its `data.url` as `video_url`. Sessions do not
 accept MOV.
 
 The response is expected to include a stable `video_id`. This endpoint uploads a
