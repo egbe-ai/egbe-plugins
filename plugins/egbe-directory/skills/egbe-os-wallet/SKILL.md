@@ -226,6 +226,9 @@ shortfall and the US$5 minimum deposit separately.
 Use `POST /wallet/topup` when the founder asks you to prepare a link for a
 specific amount. The USD API request minimum is `100` cents (US$1.00).
 Optional `currency` defaults to `"usd"`. Use the amount the founder requested.
+When an operation the founder asked for is blocked only by a Wallet shortfall and
+its response's `next_step` names a top-up amount, the founder agreeing to fund
+that operation at its requested budget counts as asking for a link of that amount.
 
 ```bash
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/wallet/topup" -s -X POST  \

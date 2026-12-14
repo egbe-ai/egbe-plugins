@@ -21,6 +21,10 @@ and verify its creative; do not recreate the campaign merely to change a headlin
    In MCP `egbe_write`, put `name`, `objective`, `creatives` and the other
    campaign fields directly under `body`. Validation consumes no quota, places
    no wallet hold and makes no Meta writes. Resolve the blockers it reports.
+   When the plan reports an exact Wallet shortfall (`INSUFFICIENT_WALLET_BALANCE`
+   with `shortfall_cents`), its `data.next_step` names the one top-up link that
+   funds the requested budget, fee included. Without it, read `GET /wallet/balance`
+   and the blocker's `detail`.
 2. Preserve the exact clean spec, returned plan and token. Check targeting,
    assets and budget against the authorized inputs. For an image, that check
    is that `image_ref` is the hash the upload returned or the notes recorded;
