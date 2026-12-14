@@ -67,10 +67,16 @@ that would distinguish it from a serious alternative. Consider execution errors,
 waiting or lost work, offer exposure/value, audience fit, buying delay and coverage.
 An intentional authentication or price step is not inherently a defect.
 
-When competing explanations imply different changes, explain what evidence favors
-one. If the choice is still open, propose the smallest authorized observation that
-would resolve it and say which finding would favor each change before committing
-to a remedy. A demonstrated defect can move directly to approved repair planning.
+When competing explanations imply different changes, explain what evidence
+favors each. If the choice is open, lead the first recommendation with the
+smallest authorized observation that can distinguish the changes. Say which
+finding at each plausible stopping point would favor which change. When the
+uncertainty includes both an initial customer action and a handoff, observe
+each separately from the same entry point, including people who never get
+as far as the handoff. A successful smoke check shows that a step works
+under the checked conditions. To learn where customers stop or need help,
+use evidence from their attempts. A demonstrated defect can move directly
+to approved repair planning.
 
 Inspect the code or live behavior where it can resolve that question, not as an
 exhaustive bug hunt. Recommend instrumentation only when the missing observation
