@@ -188,7 +188,7 @@ loop's command to take to their project agent.
 
 ## Start or resume a Dashboard loop
 
-Use the selected business and the exact command from its Dashboard. Look in its `egbe-docs/` for an existing agreement and last verified result. Keep the pause state, permissions and limits. A repeated command can resume manual work.
+Use the selected business and full loop command to find its agreement and last verified result in `egbe-docs/`. Resume its checkpoint under its recorded pause state, permissions and limits. A related loop has its own agreement. If the selected command has no agreement, follow **Agree the launch** for that method.
 
 ### Find the right method
 
@@ -202,12 +202,16 @@ An exact ID or card URL selects the method even during an informal discussion. A
   - If the founder explicitly withdraws or replaces this step, record it as withdrawn or superseded. Track the result of any approved replacement as its own task. Preserve the last applied revision, pause state, and limits on spending, outreach and scheduling.
 
   Before replying, read back the current named checkpoint. A completion claim for that step requires obtaining and applying the current private definition. Use the verified status in the reply and in any report.
-- **`Run Egbe Loop <preset-id>`** opens the published preset. Resume an existing plan even if the shared preset changed or left the catalog. If the business already has a saved `mine/<id>` whose `sourcePreset.id` matches, for example from an accepted offer, tell the founder and ask whether to continue that loop or try the published method; don't switch silently. For a new launch, read `references/presets/index.md` in `egbe-os-product-routines` and its linked `references/presets/<id>.md`. Use `egbe_skill(name="egbe-os-product-routines", resource=<path>)` or `GET /skills/egbe-os-product-routines/resources/<path>`; the installed copy also works offline.
+- **`Run Egbe Loop <preset-id>`** opens the published preset. Resume the matching shared plan even if the shared preset changed or left the catalog. For a new launch, read `references/presets/index.md` in `egbe-os-product-routines` and its linked `references/presets/<id>.md`. Use `egbe_skill(name="egbe-os-product-routines", resource=<path>)` or `GET /skills/egbe-os-product-routines/resources/<path>`; the installed copy also works offline.
 - **A title** may match a saved plan, a business loop from `GET /loops`, or a shared preset. If distinct matches share a name, offer their commands and let the founder choose. If a catalog could not be read, say which one needs checking.
 
 ### Agree the launch
 
-Use the loop and `egbe-docs/playbooks/product/business-loop.md` to choose a starting point that fits the project. Trying a shared preset with the founder's own audience, sources, budget or first check uses the existing preset and a local plan. A preset the founder accepted through [Offer a Business Loop](#offer-a-business-loop) is already saved for the business; continue under its `mine/<id>` command. If its `loop_offers` entry has `"save": "pending"`, no `mine/<id>` exists yet: save it first when this connection can, and otherwise continue the plan under `egbe-docs/loops/<preset-id>.md`; once saved, move the plan to `egbe-docs/loops/mine/<id>.md` and continue under `mine/<id>`.
+Use the loop and `egbe-docs/playbooks/product/business-loop.md` to choose a starting point that fits the project. Trying a shared preset with the founder's own audience, sources, budget or first check uses the existing preset and a local plan.
+
+When continuing an accepted [Business Loop offer](#offer-a-business-loop), use the saved `mine/<id>` command. If that offer's `loop_offers` entry has `"save": "pending"`, save it when this connection can. Until then, its provisional plan lives at `egbe-docs/loops/<preset-id>.md`. Keep that record attached to the accepted offer, including its scope and any pending first action. After the save, move the offer plan to `egbe-docs/loops/mine/<id>.md` and continue under `mine/<id>`.
+
+A separate request for the shared preset uses its own agreement. While a pending offer occupies the shared plan path, keep the offer record there and put any separate shared-launch proposal in the conversation.
 
 For a new launch, use **Scope and limits** to propose the work, time and budget. Propose a first action, its owner, and the result that determines the next step. Offer a manual launch or a schedule that matches the next evidence. Get the founder's agreement before starting. A planning-only conversation ends with the proposed plan. On resumption the recorded agreement applies. Bring only changes that need the founder's decision back for approval, such as raising a spending cap.
 
