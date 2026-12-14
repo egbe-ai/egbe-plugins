@@ -82,10 +82,12 @@ before using SQL. A project can use more than one store, so follow the schema
 for the records you were asked to inspect.
 
 - **Convex.** Look in `convex/schema.ts` or existing project records for the
-  table holding the requested records. Read that named table with
+  table holding the requested records. When the table name is unknown, call
+  `GET /db/convex/tables` for the connected backend's table and column names.
+  Before reading a candidate table, check the repository or saved project
+  artifacts for what its records represent. Skip tables that project records
+  identify as a different population. Read the identified table with
   `GET /db/convex/tables/<table>` and continue with its pagination when needed.
-  The API provides named-table reads only. Use project evidence to verify what
-  the records represent before reporting a count.
 - **Attached PostgreSQL.** Use `POST /db/query` with the product's PostgreSQL
   schema.
 - **Backend unknown.** Check the product evidence first. If you still cannot
@@ -239,6 +241,16 @@ not execute arbitrary write SQL, INSERT, bulk changes or DDL.
 
 ### Read Convex documents through OS
 
+`GET /db/convex/tables` lists the root app's user tables and inferred top-level
+columns. It returns metadata without documents. Inferred columns can be
+incomplete. For a signup check, a documented user/account table and its
+registration timestamp are stronger evidence than a table name. When the
+evidence supports a count of new account records only, state that unit, the
+table and window, and any assumption linking record creation to registration.
+Use any documented completion field for completed signups. Invitations,
+staff accounts, and retries can represent different populations. Keep names,
+email addresses, and other individual details out of an aggregate answer.
+
 `GET /db/convex/tables/<table>` returns one page of a table of the account's
 Convex backend, like `npx convex data <table>`, with the same key and no admin
 key:
@@ -250,8 +262,9 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
 The result has `documents`, `count`, `hasMore`, `cursor` and `snapshot`. While
 `hasMore` is true, request the next page with `?cursor=<cursor>&snapshot=<snapshot>`;
 keep the first page's `snapshot` so every page reads the same point in time.
-Table names come from the repository's `convex/schema.ts`; an unknown table
-returns 404. System tables such as `_storage` can be read the same way. A page
+Table names come from the Convex catalog or the repository's `convex/schema.ts`.
+When the backend reports an unknown table, OS returns 404. System tables
+such as `_storage` can be read by name and are omitted from discovery. A page
 too large to return gives 413; export from a workspace instead.
 
 For a time-bounded count, confirm the record timestamp field and the report's
