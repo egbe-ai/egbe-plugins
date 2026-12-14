@@ -29,6 +29,26 @@ level: campaign totals do not establish which ad worked. Match the signal to
 the chosen outcome; engagement is not a substitute for visits or purchases.
 Review, account readiness and delivery failures are not evidence of absent demand.
 
+Unknown attribution is not an absent outcome. When channel or link tracking
+shows no attributed visits, sign-ups, product use or purchases, read the
+accessible downstream records for the same period, such as product analytics,
+application data, payments or the founder's reports, before concluding nothing
+happened. Name the records you could not access. If those records show the
+outcome during the run while tracking was incomplete or unverified, report it as
+observed but unattributed, not as a failed visitor path, and compare it with the
+period before the run before crediting or discounting the channel. Tracking that
+was verified to work and still records nothing remains evidence about the path.
+
+Then choose the observation that best separates lost measurement, audience fit
+and product friction. For example, ads delivered clicks and tagged analytics
+shows no sign-ups, but the application's own records show new accounts on those
+days with no recorded source. Do not report that visitors failed to reach the
+product. Depending on cost and what is already known, the next observation can
+restore attribution, compare new accounts with the prior period, or ask new
+users how they found the product and where they stopped. Measurement repair
+need not come first, and this evidence alone does not show that the product or
+destination is the problem.
+
 Exclude known-invalid measurements from conclusions and forecast baselines.
 A tracking repair does not validate earlier faulty data; distinguish the verified
 measurement period after the repair.
@@ -54,6 +74,10 @@ check relevant exposure, the working path and the cost of adapting the offer.
 A campaign conclusion is not automatically a verdict on the whole product.
 
 ## Recommend the next action
+
+Before recommending work on the offer, destination or product, check that the
+bottleneck it addresses still holds after downstream records were reconciled
+with missing attribution, as described above.
 
 Recommend continuing to an agreed checkpoint, fixing a demonstrated problem,
 testing an explained change, stopping, or cautiously expanding. State why, the
