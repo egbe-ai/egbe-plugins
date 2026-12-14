@@ -593,6 +593,12 @@ When: Use for monetization work and founder payout questions. Offer when an agre
 
 Does: Build or repair Stripe checkout for one-time purchases or subscriptions, discounts, billing and entitlements. Verify founder payout terms.
 
+#### egbe-os-printful
+
+When: Use when the founder asks to fulfill physical orders through their Printful store.
+
+Does: Connect a merchant's Printful store, get shipping rates, prepare and explicitly confirm fulfillment, and view shipment tracking.
+
 #### egbe-os-product-auth
 
 When: Use when features need accounts; offer when authentication gaps interrupt the customer journey.

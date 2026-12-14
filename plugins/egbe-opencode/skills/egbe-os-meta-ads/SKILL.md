@@ -69,18 +69,6 @@ setting. Then continue the work that doesn't need it and say what waits on that
 permission. While `egbe_skill` works, `egbe-os-quickstart`'s
 `references/environment.md` lists these cases.
 
-Run a script bundled with this skill from the root of a project folder set up
-for Egbe, with `OS_AGENT_NAME="<your agent name>"` set inline, such as `OpenCode`.
-A script that calls Egbe reads `OS_URL`, `OS_API_KEY` and this agent's connection
-ID from `.env.local` through Egbe's request helper, which comes with the plugin at
-`../egbe-os-quickstart/scripts/egbe-curl.py` from this skill's folder. Where this
-skill says a script needs `OS_URL` or `OS_API_KEY` in its environment, start it
-through the helper, which loads `.env.local` without executing it:
-`python3 <helper> --egbe-run <command>`, with the helper's absolute path. Where
-this skill writes `<skills-directory>`, use the plugin's `skills` folder, which
-holds this skill's folder. In paths for the request helper, `<installed-quickstart>`
-is the plugin's `skills/egbe-os-quickstart` folder.
-
 
 # Meta Ads
 
@@ -184,4 +172,5 @@ When a step uses one, download it to the place that step needs it, for example
 
 | File | URL | SHA-256 |
 | --- | --- | --- |
+| `scripts/check-pixel.py` | https://egbe.dev/skills/egbe-os-meta-ads/resources/scripts/check-pixel.py | `a98f02191015ead555ae73e8f84f6a8bcaeb9b4dbb460366b4373eb0c49cbefc` |
 | `scripts/validate-meta-artifacts.py` | https://egbe.dev/skills/egbe-os-meta-ads/resources/scripts/validate-meta-artifacts.py | `6988a7a897e9ccb6455cc0912520027b0dc78bae0e38ed4ddb9e08e91191355e` |
