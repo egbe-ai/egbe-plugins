@@ -6,6 +6,8 @@ release. Those with a single destination are also traced: they exit 22 on an HTT
 status of 400 or above (the body is still printed, as with `curl --fail-with-body`)
 and end with one stderr line
 `egbe-curl: status=<code> request_id=<id> route=<METHOD> <path> catalog=<release>`.
+An error response's one-line recovery (`X-Egbe-Next-Step`) precedes it as
+`egbe-curl: next step: <request>`, also when the body was written to a file.
 When curl stopped without a complete response (a certificate, TLS,
 name-resolution, connection, proxy or timeout failure), one line naming the host
 and the environment guide precedes it; curl's exit code is kept.
@@ -356,6 +358,9 @@ CATALOG_NOTICES = {"update_available": "CATALOG OUTDATED", "partial": "CATALOG P
 
 
 RELEASE_LOOP_HEADER = "x-egbe-release-loop-business"
+# An OS error's one-line recovery, shown even when the body went to a file.
+NEXT_STEP_HEADER = "x-egbe-next-step"
+NEXT_STEP = re.compile(r"[\x20-\x7e]{1,300}")
 BUSINESS_ID = re.compile(r"[A-Za-z0-9_-]{1,80}")
 RELEASE_TICKET = re.compile(r"/deploy/[^/]+/(?:deploys/[^/]+|convex/jobs/[^/]+)")
 LOOKUP_MAX_BYTES = 256 * 1024
@@ -467,20 +472,20 @@ def release_loop_lookup(environment, business):
 
 
 def responses(headers):
-    """(status, request ID, catalog status, release business) of the non-interim responses in a curl header dump."""
+    """(status, request ID, catalog status, release business, next step) of the non-interim responses in a curl header dump."""
     found = []
     response = None
     for line in headers.splitlines():
         status = re.match(r"HTTP/\S+\s+(\d{3})\b", line)
         if status:
-            response = [status[1], "-", None, None]
-            advisory, release_business = None, None
+            response = [status[1], "-", None, None, None]
+            advisory, release_business, next_step = None, None, None
             proxy_connect = status[1] == "200" and line[status.end():].strip().lower() == "connection established"
             found.append(response)
             continue
         if not line:
             if response is not None and not proxy_connect:
-                response[2:] = [advisory, release_business]
+                response[2:] = [advisory, release_business, next_step]
             response = None  # HTTP trailers are not response headers.
             continue
         if response is None:
@@ -495,6 +500,9 @@ def responses(headers):
         if name.lower() == RELEASE_LOOP_HEADER:
             value = value.strip()
             release_business = value if BUSINESS_ID.fullmatch(value) else None
+        if name.lower() == NEXT_STEP_HEADER:
+            value = value.strip()
+            next_step = value if NEXT_STEP.fullmatch(value) else None
     return [tuple(response) for response in found if not response[0].startswith("1")]
 
 
@@ -528,7 +536,7 @@ def run_traced(args, arguments, url, release_connection=None):
     finally:
         os.unlink(dump)
     # Retries or a proxy CONNECT add earlier responses; the last one is the answer.
-    status, request_id, advisory, release_business = final[-1] if final else ("000", "-", None, None)
+    status, request_id, advisory, release_business, next_step = final[-1] if final else ("000", "-", None, None, None)
     if code == 0 and int(status) >= 400:
         code = 22  # curl's own --fail exit code; the body was still printed.
     try:
@@ -545,6 +553,8 @@ def run_traced(args, arguments, url, release_connection=None):
             "For a connector-managed workspace, compare releases with egbe_setup.\n"
             + line
         )
+    if code == 22 and request_id != "-" and next_step:
+        line = "egbe-curl: next step: " + next_step + "\n" + line
     hint = transport_failure(code, urlsplit(url).hostname)
     if hint:
         line = "egbe-curl: " + hint + "\n" + line

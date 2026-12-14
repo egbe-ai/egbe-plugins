@@ -356,12 +356,14 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
 ```
 
 For a regular app, use `GET /deploy/<slug>` for current status and release
-history. Track a build with `GET /deploy/<slug>/deploys/<deployId>`
-using the `deployId` returned by `POST /deploy`. A release ID cannot be used as a
+history. Track a build with the request in `data.poll` of the `POST /deploy`
+response, `GET /deploy/<slug>/deploys/<deployId>`. A release ID cannot be used as a
 deploy ticket. There is no `GET /deploy/<slug>/deploys` collection.
 
 A 404 from `GET /deploy/<slug>` means regular app status is unavailable for that
-slug.
+slug. Its message names the exact recovery; make the request in `data.poll` or
+`data.next` (or the `egbe-curl: next step:` line) instead of repeating the 404,
+and pick a slug from `data.slug` or `data.slugs`. Without those fields:
 
 - If you have the ticket for a first regular build, follow
   `GET /deploy/<slug>/deploys/<deployId>` while the build runs.
