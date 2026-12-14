@@ -21,7 +21,9 @@ reply: fix and re-run each open check, or report it to the founder as open.
 A check whose diagnostics show a possible permission denial is listed as
 DENIED by `status` and by the pending-check reminders, including Codex Stop:
 confirm the harness refused the operation and ask the founder to approve that
-exact operation before retrying, or report it as open.
+exact operation before retrying, or report it as open. For each DENIED check
+`status` prints a NEXT STEP line with the exact approval request for the final
+reply, because a catalog-only install has no Stop hook to hold the turn open.
 Detection reads the command's diagnostics only when stderr is captured (not a
 terminal); a denial printed to a terminal is listed as an ordinary OPEN check.
 `run` records a check as PENDING when it starts, so an operation whose
@@ -95,6 +97,10 @@ DENIED_REMINDER = ("Each check marked as a possible permission denial is still o
                    "sandbox if that is what was refused, and re-run it only after approval. Until it passes, "
                    "report it to the founder as open with its command and exit status. "
                    "Do not switch to another route for the denied operation.")
+DENIED_NEXT_STEP_POINTER = ("`turn_checks.py status` prints the request to put in your final reply as NEXT STEP "
+                            "for each DENIED check.")
+SAME_BLOCKER = ("In a scheduled routine run, a blocker the founder was already told about follows "
+                "product-routines' Same blocker again rule instead of a repeated request.")
 PENDING_MARKER = "Started without a recorded result."
 PENDING_DETAIL = PENDING_MARKER + " It is still running, or its session ended before it finished."
 PENDING_REMINDER = ("Each PENDING check started but recorded no result: it may still be running in another "
@@ -268,9 +274,14 @@ def without_running_parents(entries):
     return [entry for entry in entries if not (entry["key"] in parents and is_pending(entry))]
 
 
+def check_label(entry):
+    """A named check's label, else its command."""
+    return repr(entry["key"]) if entry["key"] != entry["command"] else entry["command"]
+
+
 def describe(entry):
     detail = f" ({entry['detail']})" if entry.get("detail") else ""
-    label = f"{entry['key']!r}: " if entry["key"] != entry["command"] else ""
+    label = f"{check_label(entry)}: " if entry["key"] != entry["command"] else ""
     return f"{label}{entry['command']} -> {exit_text(entry)}{detail}"
 
 
@@ -329,7 +340,7 @@ def pending_reminder(path=None):
         "Base completion claims on verified results."
     )
     if any(is_denied(entry) for entry in failing):
-        instructions += " " + DENIED_REMINDER
+        instructions += " " + DENIED_REMINDER + " " + DENIED_NEXT_STEP_POINTER
     if any(is_pending(entry) for entry in failing):
         instructions += " " + PENDING_REMINDER
     if any(entry["key"] == SETUP_HANDOFF for entry in failing):
@@ -387,6 +398,20 @@ def claude_hook():
     return 0
 
 
+def denied_next_step(entry):
+    """The approval request for one DENIED check, so the final reply cannot leave it implicit."""
+    shown = " ".join(entry["command"].split())
+    label = " ".join(check_label(entry).split())
+    return (f"NEXT STEP for DENIED check {label} ({exit_text(entry)}): if the harness refused it, "
+            f"in your final reply, ask the founder: \"This step failed with a permission denial "
+            f"({exit_text(entry)}): `{shown}`. If my environment blocked it, may I run this operation with your "
+            "approval, outside the sandbox if that is what blocked it? Until then it stays open.\" "
+            "The quoted command is the recorded form, without shell quoting and with credentials, query strings "
+            "and long tails removed; re-run the original only after the founder approves. If something else "
+            "refused it, such as a missing SSH key or file ownership, fix it or report it as open instead. "
+            f"{SAME_BLOCKER}")
+
+
 def status(path=None, out=sys.stdout):
     """Print the recorded checks; 1 while any is still failing, else 0."""
     try:
@@ -413,8 +438,10 @@ def status(path=None, out=sys.stdout):
           "A failure that was the expected answer can be closed with `turn_checks.py resolve <check> <reason>`. "
           "At the end of the turn, use `turn_checks.py clear --reported` only after reporting any "
           "remaining open checks.", file=out)
-    if blocked := sum(1 for entry in failing if is_denied(entry)):
-        print(f"turn-checks: {blocked} DENIED check(s) above. {DENIED_REMINDER}", file=out)
+    if blocked := [entry for entry in failing if is_denied(entry)]:
+        print(f"turn-checks: {len(blocked)} DENIED check(s) above. {DENIED_REMINDER}", file=out)
+        for entry in blocked:
+            print(denied_next_step(entry), file=out)
     if unfinished := sum(1 for entry in failing if is_pending(entry)):
         print(f"turn-checks: {unfinished} PENDING check(s) above. {PENDING_REMINDER}", file=out)
     return 1
