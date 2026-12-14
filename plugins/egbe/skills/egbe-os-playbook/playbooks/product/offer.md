@@ -39,8 +39,10 @@ it behind a superficially compliant tariff.
 ## Compare prices to make a decision
 
 When advising whether to keep or test a price, give the quote the founder can use
-today and qualify any missing verification. Explain why this buyer would pay for
-the offer given their alternatives, including a free option when relevant.
+today and qualify any missing verification. For the current purchase price,
+follow "Verify a storefront quote" in `egbe-os-payments` within the permitted
+scope. Explain why this buyer would pay for the offer given their alternatives,
+including a free option when relevant.
 In open advice, use a comparable paid alternative and credible cost estimates
 to propose a concrete provisional challenger when they support one, even before
 the first sale. For example, a similar paid alternative can anchor a candidate

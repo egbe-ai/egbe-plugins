@@ -321,14 +321,19 @@ offer and which price the deployed app currently selects for it. Use the current
 app-owned binding or another authorized read-only record that establishes that
 selection. If the binding gives a price ID, use scoped provider evidence for its
 amount, currency and one-time or recurring terms. Provider evidence identifies
-catalog objects. Older deployment notes document the selection on their date.
+catalog objects; several active prices for one product do not show which one
+checkout charges. Older deployment notes document the selection on their date.
 
 If only the listing is verified, state the displayed terms and say that the
-purchase price remains unverified. Give a dated quote as the last documented
-amount when only historical terms are available. If the sources disagree or a
-read is unavailable, name the gap and the next read-only check for the same
-offer. Keep quote verification read-only. Checkout validation, session creation,
-charges and business changes require separate authorization.
+purchase price remains unverified. When the selection is not established for
+today, do not present any amount as the current purchase price. Label it as last
+documented, with the source and its date, and name the unverified link. If the
+sources disagree or a read is unavailable, report the values with their sources
+and name the gap. In each case give the next read-only check for the same offer,
+such as reading the binding in the app's database or configuration and then the
+scoped evidence for that price ID. Keep quote verification read-only. Checkout
+validation, session creation, charges and business changes require separate
+authorization.
 
 ## Missing product webhook recovery
 
