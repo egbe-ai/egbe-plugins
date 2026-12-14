@@ -1,73 +1,9 @@
 #!/usr/bin/env python3
-"""Record this workspace's checks and list the ones still failing before a turn ends.
+"""Track workspace checks across commands and surface outstanding work at Stop.
 
-    python3 turn_checks.py run [--name <label>] -- <command> [arguments...]
-    python3 turn_checks.py probe [--name <label>] [--wait <seconds>] <local URL>
-    python3 turn_checks.py setup-start
-    python3 turn_checks.py status
-    python3 turn_checks.py resolve <check> <reason>
-    python3 turn_checks.py clear [--reported]
-
-`run` executes a test, build, install, Git or deploy-status command unchanged
-(its output and exit status pass through) and records the result. Every traced
-`egbe-curl.py` request is recorded the same way without `run`, keyed by its
-method and path, unless EGBE_TURN_CHECKS_SKIP=1 is set: a bundled skill script
-sets it for its own requests, because it handles expected statuses itself and
-its own exit status is the check. A check is identified by its label, or by its
-command; its latest result counts, so re-running a fixed check clears it.
-
-`probe` checks a local server the agent started (a dev server, preview or local
-API) and records the answer as a check, keyed by the URL unless labelled. It
-sends GET to a loopback http(s) URL (localhost, 127.x or [::1]) without a proxy
-and keeps retrying a refused or timed-out connection for up to --wait seconds
-(default 30, at most 120) while the server starts; a local certificate is not
-verified. It passes on a 2xx or 3xx answer; a 4xx or 5xx answer, an answer that
-is not HTTP, or no answer in time exits 1 and stays OPEN until a later probe of
-the same check passes. A connection the sandbox refuses is listed as DENIED. Use it instead of an inline `curl`,
-`node -e` or interactive probe, whose failure the ledger never sees. Start the
-long-running server itself in the background with its output saved to a log,
-not through `run`, which would keep it PENDING while it serves.
-
-`status` prints every recorded check and exits 1 while any is still failing,
-naming each open one with its command and exit status. Run it before the final
-reply: fix and re-run each open check, or report it to the founder as open.
-A check whose diagnostics show a possible permission denial is listed as
-DENIED by `status` and by the pending-check reminders, including Codex Stop:
-confirm the harness refused the operation and ask the founder to approve that
-exact operation before retrying, or report it as open. For each DENIED check
-`status` prints a NEXT STEP line with the exact approval request for the final
-reply, because a catalog-only install has no Stop hook to hold the turn open.
-Detection reads the command's diagnostics only when stderr is captured (not a
-terminal); a denial printed to a terminal is listed as an ordinary OPEN check.
-`run` records a check as PENDING when it starts, so an operation whose
-interactive session timed out (`write_stdin` TimeoutError) or was closed before
-it finished stays open: verify its outcome with one bounded read of its status,
-receipt or saved log in a fresh tool call. Resolve it only when that read shows
-success; a failure stays open until it is fixed and re-run or reported.
-Commands inside the wrapped one do not list it while it runs.
-`resolve` closes a check whose failure was the expected answer (for example a
-404 that confirms a record is absent), keeping the reason. Run `clear` after
-`status` at the end of the turn. It preserves open checks unless you explicitly
-acknowledge that you reported them with `clear --reported`.
-
-The request and command wrappers surface pending checks automatically. Trusted
-Egbe hooks also check recorded work at Codex Stop and the setup handoff at Claude
-Code Stop.
-
-`setup-start` records a handoff before setup can fail, including local-only setup.
-The trusted Claude hook also records one at `egbe_local_setup`. A direct
-`POST /me/setup-complete` is still recorded by the request helper. Close the
-handoff with `turn_checks.py resolve setup-handoff <the concrete next step>` once
-the draft covers verified setup state, open items, the grounded goal or focused
-goal question, and the next step with its deliverable.
-
-The ledger lives outside the project (in a per-user directory under the system
-temporary directory, one file per workspace) unless EGBE_TURN_CHECKS names a
-file. The workspace is the nearest directory holding `.env.local` (where
-egbe-curl.py reads its settings), else the Git top level, else the current one,
-so checks run from a subdirectory reach the same ledger. Commands
-are stored with URL query strings, Authorization values and `key=`/`token=`
-values removed. Recording never changes the recorded command's exit status.
+See --help for commands and Quickstart for permission, timeout and setup
+recovery. The private ledger lives outside the workspace and stores redacted
+check details. The run wrapper preserves command output and exit codes.
 """
 import errno
 import hashlib
@@ -85,6 +21,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from uuid import uuid4
 
 LEDGER_ENV = "EGBE_TURN_CHECKS"
 SKIP_ENV = "EGBE_TURN_CHECKS_SKIP"
@@ -215,6 +152,14 @@ SETUP_HANDOFF_DUE = ("owed: give verified setup state and open items. State the 
                      "question and say what you will prepare. Give a concrete next step and deliverable. If access "
                      "blocks setup, give the recovery step. Resolve setup-handoff with that step before sending")
 CLAUDE_LOCAL_SETUP_TOOLS = ("mcp__egbe__egbe_local_setup", "mcp__plugin_egbe_egbe__egbe_local_setup")
+PAYMENT_READBACK = "payment-readback:"
+PAYMENT_SNAPSHOT = "Payment provider snapshot"
+PAYMENT_READBACK_DUE = ("Fetch GET /payments/evidence for the same project before reporting provider state. "
+                        "Check that result before repeating a payment action. "
+                        "If the original readback is unavailable, report the gap and leave readiness unconfirmed.")
+PAYMENT_SNAPSHOT_LIMIT = ("A fetched snapshot is a current, bounded provider read. Check the relevant objects "
+                          "and coverage, compare the matching before and after snapshots for validate-only QA, "
+                          "and check the deployed checkout before reporting readiness.")
 
 
 def open_setup_handoff(path=None):
@@ -312,6 +257,8 @@ def check_label(entry):
 
 def describe(entry):
     detail = f" ({entry['detail']})" if entry.get("detail") else ""
+    if entry["key"].startswith(PAYMENT_READBACK):
+        return PAYMENT_SNAPSHOT + detail
     label = f"{check_label(entry)}: " if entry["key"] != entry["command"] else ""
     return f"{label}{entry['command']} -> {exit_text(entry)}{detail}"
 
@@ -341,6 +288,28 @@ def pending(path):
     return [entry for entry in without_running_parents(entries) if entry["exit"]]
 
 
+def open_payment_readbacks():
+    """Capture the checks a subsequent provider read can satisfy."""
+    try:
+        return tuple(entry["key"] for entry in pending(ledger_path()) if entry["key"].startswith(PAYMENT_READBACK))
+    except (OSError, ValueError):
+        return ()
+
+
+def record_payment_readback(scope, *, due, captured=()):
+    """Match a completed read to checks that existed before that request."""
+    digest = hashlib.sha256(scope.encode()).hexdigest()[:32]
+    prefix = f"{PAYMENT_READBACK}{digest}:"
+    if due:
+        return record(prefix + uuid4().hex, PAYMENT_SNAPSHOT, 1, PAYMENT_READBACK_DUE)
+    recorded = True
+    for key in captured:
+        if key.startswith(prefix):
+            saved = record(key, PAYMENT_SNAPSHOT, 0, "Fetched GET /payments/evidence for the same project.")
+            recorded = recorded and saved
+    return recorded
+
+
 def pending_reminder(path=None):
     try:
         failing = pending(path or ledger_path())
@@ -356,6 +325,7 @@ def pending_reminder(path=None):
     checks = []
     for number, entry in enumerate(failing[:MAX_LISTED_CHECKS], start=1):
         kind = "setup-handoff" if entry["key"] == SETUP_HANDOFF else (
+            "payment provider readback" if entry["key"].startswith(PAYMENT_READBACK) else
             "Egbe request" if entry["key"].startswith("egbe-curl ") else
             "local server probe" if is_probe(entry) else "recorded command")
         if is_denied(entry):
@@ -377,6 +347,8 @@ def pending_reminder(path=None):
         instructions += " " + PENDING_REMINDER
     if any(entry["key"] == SETUP_HANDOFF for entry in failing):
         instructions += f" Setup-handoff is {SETUP_HANDOFF_DUE}."
+    if any(entry["key"].startswith(PAYMENT_READBACK) for entry in failing):
+        instructions += " " + PAYMENT_READBACK_DUE
     return f"Egbe has {len(failing)} open check(s) in this workspace.\n" + "\n".join(checks) + "\n" + instructions
 
 
@@ -461,6 +433,8 @@ def status(path=None, out=sys.stdout):
         state = ("DENIED  " if is_denied(entry) else "PENDING " if is_pending(entry)
                  else "OPEN    " if entry["exit"] != 0 else "passed  ")
         print(state + describe(entry), file=out)
+    if any(entry["key"].startswith(PAYMENT_READBACK) and entry["exit"] == 0 for entry in entries):
+        print("turn-checks: " + PAYMENT_SNAPSHOT_LIMIT, file=out)
     if not failing:
         print(f"turn-checks: all {len(entries)} recorded checks passed on their latest run.", file=out)
         return 0
@@ -542,6 +516,9 @@ def run(arguments):
     command = " ".join(arguments)
     if (name or command) == SETUP_HANDOFF:
         print("turn-checks: setup-handoff is reserved for setup.", file=sys.stderr)
+        return 2
+    if (name or command).startswith(PAYMENT_READBACK):
+        print("turn-checks: " + PAYMENT_READBACK_DUE, file=sys.stderr)
         return 2
     # Record the start first: if the interactive session times out or closes
     # before the command finishes, the check stays open as PENDING. Commands
@@ -636,6 +613,9 @@ def probe(arguments):
     if key == SETUP_HANDOFF:
         print("turn-checks: setup-handoff is reserved for setup.", file=sys.stderr)
         return 2
+    if key.startswith(PAYMENT_READBACK):
+        print("turn-checks: " + PAYMENT_READBACK_DUE, file=sys.stderr)
+        return 2
     record(key, command, 1, PENDING_DETAIL)
     deadline = time.monotonic() + wait
     while True:
@@ -693,6 +673,9 @@ def main(argv=None):
         return claude_hook()
     if action == "resolve" and len(arguments) == 2:
         key, reason = arguments
+        if key.startswith(PAYMENT_READBACK):
+            print("turn-checks: " + PAYMENT_READBACK_DUE, file=sys.stderr)
+            return 2
         path = None
         if key == SETUP_HANDOFF:
             if not reason.strip():

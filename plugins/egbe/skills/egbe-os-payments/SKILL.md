@@ -286,6 +286,12 @@ pointing to `GET /payments/evidence`. Read that evidence and verify checkout on
 the deployed app before reporting checkout, prices or payments as working.
 Report them as unconfirmed until those checks pass.
 
+After those creates or verification of a checkout receipt, the installed shell
+helper leaves a provider snapshot check in `turn_checks.py status`. Fetch
+`GET /payments/evidence` for the same project. Check the relevant objects and the
+deployed checkout. For validate-only QA, compare the matching before and after
+snapshots as described in [Product checkout](references/workflows/product-checkout.md#completion).
+
 A successful coupon create points to `GET /payments/coupons/<id>` in its
 `next_step`. Use the returned coupon ID to verify the coupon through that route.
 

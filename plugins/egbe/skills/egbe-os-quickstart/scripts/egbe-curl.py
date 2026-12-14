@@ -1,27 +1,9 @@
 #!/usr/bin/env python3
-"""Add opt-in workspace identity to curl requests to the configured Egbe URL.
+"""Send saved workspace identity with requests and Git calls to Egbe.
 
-Requests made only to that URL with supported options send the installed catalog
-release. Those with a single destination are also traced: they exit 22 on an HTTP
-status of 400 or above (the body is still printed, as with `curl --fail-with-body`)
-and end with one stderr line
-`egbe-curl: status=<code> request_id=<id> route=<METHOD> <path> catalog=<release>`.
-An error response's one-line recovery (`X-Egbe-Next-Step`) precedes it as
-`egbe-curl: next step: <request>`, also when the body was written to a file.
-When curl stopped without a complete response (a certificate, TLS,
-name-resolution, connection, proxy or timeout failure), one line naming the host
-and the environment guide precedes it; curl's exit code is kept.
-`--egbe-run <command>` instead starts a bundled client with the saved settings
-from `.env.local` in its environment. `--egbe-git <remote> <git arguments>` runs
-native Git against an Egbe Git remote with the saved key and the same identity
-headers.
-`POST /analytics` (site registration) is refused before sending unless
-`EGBE_ANALYTICS_REGISTER_SCRIPT=1`, which the analytics skill's `register_site.py`
-sets after building the exact body; the refusal prints that script's command.
-Each traced request is recorded in the workspace's turn-check ledger, so
-`turn_checks.py status` lists a request whose latest attempt failed. A
-`POST /me/setup-complete` also opens the ledger's `setup-handoff` item. Successful release reads can report
-the Business Loop offer lookup on stderr.
+See Quickstart's references/connection.md for request tracing, HTTP exit
+codes, saved settings and recovery. Trace output excludes credentials and
+query strings. Recorded failures and due payment readbacks reach turn_checks.
 """
 import os
 import json
@@ -179,10 +161,12 @@ def egbe_base(environment):
     return urlsplit(environment.get("OS_URL", "https://egbe.dev").rstrip("/"))
 
 
+def origin(value):
+    port = value.port if value.port is not None else {"http": 80, "https": 443}.get(value.scheme)
+    return value.scheme, value.hostname, port
+
+
 def is_egbe_url(url, base):
-    def origin(value):
-        port = value.port if value.port is not None else {"http": 80, "https": 443}.get(value.scheme)
-        return value.scheme, value.hostname, port
     try:
         target = urlsplit(url)
         return target.hostname == base.hostname and origin(target) == origin(base) and (
@@ -331,8 +315,8 @@ def launch_failure(error):
     return LAUNCH_MISSING if isinstance(error, FileNotFoundError) else LAUNCH_REFUSED
 
 
-def request_method(arguments):
-    """The HTTP method curl uses for these (supported) options."""
+def request_method(arguments, *, require_body=False):
+    """The wire method, or HEAD for a header-only transfer when a body is required."""
     method, head, get, data = None, False, False, False
     index = 0
     while index < len(arguments) and arguments[index] != "--":
@@ -350,6 +334,8 @@ def request_method(arguments):
         elif arg == "--get" or (arg.startswith("-") and not arg.startswith("--") and "G" in arg):
             get = True
         index += 1
+    if head and require_body:
+        return "HEAD"
     return method or ("HEAD" if head else "GET" if get or not data else "POST")
 
 
@@ -361,6 +347,8 @@ RELEASE_LOOP_HEADER = "x-egbe-release-loop-business"
 # An OS error's one-line recovery, shown even when the body went to a file.
 NEXT_STEP_HEADER = "x-egbe-next-step"
 NEXT_STEP = re.compile(r"[\x20-\x7e]{1,300}")
+PAYMENT_READBACK_HEADER = "x-egbe-payment-readback"
+PAYMENT_READBACK = re.compile(r"(due|fetched):([0-9]{1,20})")
 BUSINESS_ID = re.compile(r"[A-Za-z0-9_-]{1,80}")
 RELEASE_TICKET = re.compile(r"/deploy/[^/]+/(?:deploys/[^/]+|convex/jobs/[^/]+)")
 LOOKUP_MAX_BYTES = 256 * 1024
@@ -472,20 +460,20 @@ def release_loop_lookup(environment, business):
 
 
 def responses(headers):
-    """(status, request ID, catalog status, release business, next step) of the non-interim responses in a curl header dump."""
+    """Status, request ID and advisory headers of each non-interim curl response."""
     found = []
     response = None
     for line in headers.splitlines():
         status = re.match(r"HTTP/\S+\s+(\d{3})\b", line)
         if status:
-            response = [status[1], "-", None, None, None]
-            advisory, release_business, next_step = None, None, None
+            response = [status[1], "-", None, None, None, None]
+            advisory, release_business, next_step, payment_readback = None, None, None, None
             proxy_connect = status[1] == "200" and line[status.end():].strip().lower() == "connection established"
             found.append(response)
             continue
         if not line:
             if response is not None and not proxy_connect:
-                response[2:] = [advisory, release_business, next_step]
+                response[2:] = [advisory, release_business, next_step, payment_readback]
             response = None  # HTTP trailers are not response headers.
             continue
         if response is None:
@@ -503,6 +491,9 @@ def responses(headers):
         if name.lower() == NEXT_STEP_HEADER:
             value = value.strip()
             next_step = value if NEXT_STEP.fullmatch(value) else None
+        if name.lower() == PAYMENT_READBACK_HEADER:
+            found_marker = PAYMENT_READBACK.fullmatch(value.strip())
+            payment_readback = found_marker.groups() if found_marker else None
     return [tuple(response) for response in found if not response[0].startswith("1")]
 
 
@@ -521,8 +512,15 @@ def trailer(status, request_id, method, url, release=None):
     return f"egbe-curl: status={status} request_id={request_id} route={method} {path} catalog={trailer_release(release)}"
 
 
-def run_traced(args, arguments, url, release_connection=None):
+def run_traced(args, arguments, url, release_connection=None, *, project_base=None):
     """Run curl for one destination, then report its response and fail on an HTTP error status."""
+    method, path = request_method(arguments), urlsplit(url).path or "/"
+    check_requests = turn_checks is not None and (
+        not turn_checks.skipped() or os.environ.get(ANALYTICS_REGISTER_SCRIPT) == "1"
+    )
+    evidence_path = (project_base.path + "/payments/evidence") if project_base else None
+    payment_read = evidence_path == path and request_method(arguments, require_body=True) == "GET"
+    captured = turn_checks.open_payment_readbacks() if check_requests and payment_read else ()
     descriptor, dump = tempfile.mkstemp(prefix="egbe-curl-", suffix=".headers")
     os.close(descriptor)
     try:
@@ -536,7 +534,9 @@ def run_traced(args, arguments, url, release_connection=None):
     finally:
         os.unlink(dump)
     # Retries or a proxy CONNECT add earlier responses; the last one is the answer.
-    status, request_id, advisory, release_business, next_step = final[-1] if final else ("000", "-", None, None, None)
+    status, request_id, advisory, release_business, next_step, payment = (
+        final[-1] if final else ("000", "-", None, None, None, None)
+    )
     if code == 0 and int(status) >= 400:
         code = 22  # curl's own --fail exit code; the body was still printed.
     try:
@@ -545,7 +545,7 @@ def run_traced(args, arguments, url, release_connection=None):
     except OSError:
         separate = True
     sys.stdout.flush()
-    line = trailer(status, request_id, request_method(arguments), url, catalog_release())
+    line = trailer(status, request_id, method, url, catalog_release())
     if code in (0, 22) and request_id != "-" and advisory:
         line = (
             f"egbe-curl: {CATALOG_NOTICES[advisory]}. For a shell-installed catalog, run Quickstart's "
@@ -560,12 +560,24 @@ def run_traced(args, arguments, url, release_connection=None):
         line = "egbe-curl: " + hint + "\n" + line
     # register_site.py skips its own checks but records here, so its result
     # replaces a refused hand-built registration in the ledger.
-    if turn_checks is not None and (not turn_checks.skipped() or os.environ.get(ANALYTICS_REGISTER_SCRIPT) == "1"):
-        method, path = request_method(arguments), urlsplit(url).path or "/"
+    if check_requests:
+        state, project = (
+            payment if project_base and payment and status == "200" and request_id != "-" else (None, None)
+        )
+        payment_due = state == "due" and method == "POST"
         label = f"egbe-curl {method} {path}"
-        turn_checks.record(label, label, code, f"HTTP {status}")
+        detail = f"HTTP {status}"
+        if payment_due and code != 0:
+            detail += ". The payment action succeeded before the reply was interrupted. Read its result before retrying."
+        turn_checks.record(label, label, code, detail)
         if method == "POST" and path.rstrip("/").endswith(SETUP_COMPLETE):
             turn_checks.open_setup_handoff()
+        if payment_due or (state == "fetched" and payment_read and code == 0):
+            scope = json.dumps([*origin(project_base), project_base.path, project])
+            recorded = turn_checks.record_payment_readback(scope, due=payment_due, captured=captured)
+            if not recorded:
+                line = ("egbe-curl: could not record the payment provider check. "
+                        + turn_checks.PAYMENT_READBACK_DUE + "\n" + line)
         reminder = turn_checks.pending_reminder()
         if reminder:
             line = reminder + "\n" + line
@@ -619,7 +631,13 @@ def run_git(arguments):
         variable = f"EGBE_GIT_HEADER_{index}"
         git_environment[variable] = name + ": " + value
         options.append(f"--config-env=http.{remote}.extraHeader={variable}")
-    return subprocess.run(["git", *options, *git_arguments], env=git_environment).returncode
+    code = subprocess.run(["git", *options, *git_arguments], env=git_environment).returncode
+    while git_arguments[:1] == ["-C"]:
+        git_arguments = git_arguments[2:]
+    if code == 0 and git_arguments[:1] == ["push"] and not {"-n", "--dry-run"}.intersection(git_arguments):
+        print("egbe-git: verify the remote branch before reporting its published head. For a deployment, "
+              "check the deployed revision and public URL before reporting it live.", file=sys.stderr)
+    return code
 
 
 def run_with_settings(arguments):
@@ -702,7 +720,7 @@ def main():
     if len(destinations) == 1:
         # A dump of several transfers cannot be attributed to their URLs once
         # retries or a proxy add responses, so only single requests are traced.
-        return run_traced(args, arguments, destinations[0], release_connection)
+        return run_traced(args, arguments, destinations[0], release_connection, project_base=egbe_base(environment))
     try:
         return subprocess.run(args).returncode
     except OSError as error:
