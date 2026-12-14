@@ -114,8 +114,9 @@ leave the remaining cost open. A planning-only request authorizes calculations
 and reads within scope. Reservations, spending and campaign changes need
 separate authorization.
 
-Recommend the test, why it beats the relevant alternatives, and what would change
-the choice. Record concrete assumptions and agreed limits in the existing plan,
-or `egbe-docs/marketing/plans/<id>/plan.md` if a new cross-channel plan is needed.
+Recommend the test, why it beats the relevant alternatives, including approved
+work not yet completed, and what would change the choice. Record concrete
+assumptions and agreed limits in the existing plan, or
+`egbe-docs/marketing/plans/<id>/plan.md` if a new cross-channel plan is needed.
 Alternatives are not cumulative spending commitments. Continue with
 [run-test](run-test.md) and the relevant channel method.

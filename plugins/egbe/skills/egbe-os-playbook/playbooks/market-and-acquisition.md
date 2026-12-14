@@ -37,11 +37,17 @@ check what changed rather than repeating work or copying it into another format.
 Distinguish facts, interpretations and hypotheses. Collect missing evidence only
 when it can affect the next decision, using a bounded research assignment.
 
-When a plan's status affects the next recommendation, check later decisions and
-execution records for that work. Use the latest applicable founder decision for
-approval and verified results for what ran. If another action looks better now,
-compare it with the approved work and explain whether that work should continue,
-wait or be replaced. Say which approvals are still needed to change or launch it.
+Before recommending a next focus, channel or test, find the work already
+approved or under way for the same goal, then read the later decisions and
+execution records for each item, including saved results in the business's
+other repositories when those reads are in scope. Use the latest applicable
+founder decision for approval and verified results for what ran; a plan label
+or older proposal does not override them, and a later pause or replacement is
+carried rather than reinstating the earlier choice. Do not ask the founder for
+a status or result you can read. Name each approved item in the recommendation
+and explain whether it should continue, wait or be replaced, even when another
+action looks better now. Say which approvals are still needed to change or
+launch it.
 
 When a paid offer or acquisition plan discusses what the founder keeps, payout
 timing or whether proceeds can fund the next step, use **Read payout terms** in
