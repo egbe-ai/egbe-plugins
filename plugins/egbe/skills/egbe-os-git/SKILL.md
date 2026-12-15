@@ -100,18 +100,25 @@ Within the founder's existing publishing/deployment authorization:
    for the authenticated account’s own namespace; it is null for collaborator-owned
    repositories, whose issues remain accessible according to repository permissions.
    Do not substitute a same-named repository from another owner.
-   For an entry with a non-null `os_http_url`, set the Git remote to
+   For an entry with a non-null `os_http_url`, resolve the Git remote URL as
    `<saved OS_URL>/git/http/<repository-name>.git` using the `OS_URL` from this
    workspace's `.env.local`, trimming any trailing slash, and the selected
    entry's exact `name`. The response may advertise a different public host.
    The Git helper requires the saved OS origin for the remote.
+   Reuse the current branch's upstream remote when it tracks the intended branch
+   of that repository and both effective URL lists contain exactly the resolved
+   URL. For example, an existing `origin` connected to this OS repository can
+   stay in use. Otherwise configure the dedicated `egbe` remote, preserving
+   `origin` and any unrelated upstream. Verify both effective URL lists when
+   using either path. Capture `git remote get-url` output privately.
 3. Check author and committer identities with `git var GIT_AUTHOR_IDENT` and
    `git var GIT_COMMITTER_IDENT`. If missing, choose identities approved for this
    project and save them with `git config --local user.name` / `user.email`.
    Preserve existing identities. These are commit metadata, never API credentials.
-4. Review and commit the intended files, then push the current branch through the
-   OS HTTP remote. Use the exact full pushed SHA from `git rev-parse HEAD` as the
-   `ref` in `POST /deploy`. No branch rename or force push is needed.
+4. Review and commit the intended files, then push `HEAD` to the explicit
+   intended branch through the selected OS HTTP remote. Add `-u` only when
+   setting an intended upstream on a branch that has none. Use the exact full
+   pushed SHA from `git rev-parse HEAD` as the `ref` in `POST /deploy`.
 5. Verify deployment status, deployed revision and public URL per `/deploy/skill`.
 
 ```bash
@@ -125,19 +132,32 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
 
 # Resolve the connected Git URL as above. Reuse it for each fresh shell call.
 REMOTE="<saved OS_URL>/git/http/<repository-name>.git"
-# Replace all fetch and push targets on this dedicated remote. A legacy pushurl
-# otherwise overrides url and can silently push directly to Forgejo.
+# For the dedicated fallback only, replace the local fetch and push targets.
+# A legacy pushurl can override the fetch URL.
 git config --local --replace-all remote.egbe.url "$REMOTE"
 git config --local --replace-all remote.egbe.pushurl "$REMOTE"
 git config --local --replace-all remote.egbe.fetch '+refs/heads/*:refs/remotes/egbe/*'
 git var GIT_AUTHOR_IDENT
 git var GIT_COMMITTER_IDENT
 # Review git status/diff, stage intended source files, and commit before pushing.
+```
 
-# The helper runs Git with the saved key and this agent's connection identity,
-# scoped to this remote; neither reaches argv, Git config or output.
+```bash
 REMOTE="<saved OS_URL>/git/http/<repository-name>.git"
-OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-git "$REMOTE" push -u egbe HEAD
+GIT_REMOTE="<verified remote name>"
+GIT_BRANCH="<intended branch>"
+# Check effective destinations in this shell, including Git URL rewrites.
+if ! cmp -s <(git remote get-url --all "$GIT_REMOTE" 2>/dev/null) <(printf '%s\n' "$REMOTE") ||
+   ! cmp -s <(git remote get-url --push --all "$GIT_REMOTE" 2>/dev/null) <(printf '%s\n' "$REMOTE"); then
+  printf '%s\n' 'The selected Git remote does not resolve to one Egbe URL for both fetch and push.' >&2
+  exit 1
+fi
+```
+
+After the destination checks pass, push in the same shell:
+
+```bash
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-git "$REMOTE" push "$GIT_REMOTE" "HEAD:refs/heads/$GIT_BRANCH"
 git rev-parse HEAD
 ```
 
@@ -158,10 +178,10 @@ origin as above.
 Keep `origin` unchanged; use `egbe` explicitly for push/fetch. Never expose a legacy
 URL while comparing remotes, and do not rotate keys or recreate the repository.
 Preserve the current branch name. For an intentional differently named remote
-branch use `HEAD:<approved-branch>`; do not overwrite unrelated history. On a
-rejected push, fetch and inspect the remote changes or publish a new branch.
-After a timeout/disconnect, inspect remote refs before deciding whether to retry;
-a lost response does not prove the push failed.
+branch, use its approved name in the explicit ref above. On a rejected push,
+fetch the exact intended `refs/heads/<branch>` from the same verified remote
+and inspect `FETCH_HEAD` or publish a new branch. After a timeout or disconnect,
+read back that exact remote ref before deciding whether to retry.
 
 ## Clone or fetch
 
@@ -171,8 +191,14 @@ through the same helper from the workspace root:
 ```bash
 REMOTE="<saved OS_URL>/git/http/<repository-name>.git"
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-git "$REMOTE" clone "$REMOTE"
-# Fetch where the egbe remote matches REMOTE; for a clone elsewhere, put -C <clone> before fetch:
-# OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-git "$REMOTE" fetch egbe
+```
+
+In an existing checkout, set `REMOTE`, `GIT_REMOTE` and `GIT_BRANCH` and run the
+destination checks from [Start from your local project](#start-from-your-local-project).
+Then fetch the intended branch in that same shell and inspect `FETCH_HEAD`:
+
+```bash
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-git "$REMOTE" fetch "$GIT_REMOTE" "refs/heads/$GIT_BRANCH"
 ```
 
 This requires Git with `--config-env` support (2.31+). Git smart HTTP uses raw
