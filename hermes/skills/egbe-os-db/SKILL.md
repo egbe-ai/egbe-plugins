@@ -179,10 +179,29 @@ tables this check rejects.
 
 A rejected query returns 403 `database_read_query_unsupported` without running
 it. Rewrite it with plain tables and built-in expressions. If the needed data
-lives only in an ineligible table or view, or restricted reads return 503
-`database_api_unavailable`, report that data as unavailable and its value as
-unknown, not as zero or absent. Do not look for another key or admin
-credentials, and do not write or copy data to work around the check.
+lives only in an ineligible table or view, report that data as unavailable and
+its value as unknown, not as zero or absent. Do not look for another key or
+admin credentials, and do not write or copy data to work around the check.
+
+### When a read is unavailable
+
+An empty result is a 200 with `rows: []` (or `documents: []`); a restriction is
+a 403 such as `database_read_query_unsupported` or `database_operation_denied`.
+A 5xx read is neither: the value is unknown. Its `data` names the failed
+boundary and a recovery:
+
+- `error`: for example `database_connection_failed` (the database host refused
+  or did not answer), `database_credentials_rejected` (it refused the account's
+  stored login), `database_credential_lookup_failed`, `database_identity_invalid`,
+  `database_unavailable`, `database_api_unavailable`, `database_gateway_auth_failed`
+  (the gateway did not accept the platform credential), or a `convex_*` code.
+- `stage`: `credentials`, `prepare`, `connect`, `query`, `backend` or `gateway`;
+  `null` when the gateway did not name one.
+- `retryable` and `next_step`: retry once later only when `retryable` is true;
+  otherwise report the code and stage to the Egbe team.
+
+Report the requested value as unknown with that code and stage. Do not switch
+keys or credentials, and do not write data to work around the failure.
 
 ## Correct one record
 
