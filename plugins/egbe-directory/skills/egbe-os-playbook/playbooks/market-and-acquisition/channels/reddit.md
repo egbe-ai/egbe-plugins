@@ -30,7 +30,8 @@ only gaps that materially change the draft. Preserve any agreed audience and
 offer; a post request is not permission to redesign the test.
 
 When proposing Reddit replies, make a plan for public research and drafts that
-can start now. Name who would post. Check the rules of the specific community
+can start now. Name who would post and from which account, or ask the founder
+to choose if that is not decided. Check the rules of the specific community
 and thread for the intended reply, including any product mention, sample or
 link. Confirm that the proposed poster can use a suitable, eligible account and
 has permission to post.

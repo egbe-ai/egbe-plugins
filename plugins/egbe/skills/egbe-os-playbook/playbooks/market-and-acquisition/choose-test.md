@@ -46,20 +46,25 @@ For a test adapted from another market or channel, apply the shared
 ### Options where someone posts or contacts people
 
 When an option has someone post, reply, comment or message as the business, as
-in community threads, creator outreach or direct messages, write it in two parts:
+in community threads, creator outreach or direct messages, write it in three parts:
 
 - **Can start now:** public research, target lists and drafts for review.
-- **Contact, only when confirmed:** who would post or send (the founder, another
-  named person or the agent), from which account or identity, and each unchecked
-  condition: the community's or platform's rules for this kind of contact, the
-  account's eligibility, and that person's permission to act for the business.
-  The agent acts only with the founder's authorization and a working route.
+- **Who posts:** name who would post or send, and from which account: the
+  founder from their own account, another named person, or the agent through an
+  account the founder has connected and authorized for this. If that is not
+  decided, say so and ask the founder to choose.
+- **Contact, only when confirmed:** each unchecked condition: the community's or
+  platform's rules for this kind of contact, that account's eligibility, and the
+  poster's permission to act for the business. The agent acts only with the
+  founder's authorization and a working route.
 
-For example: "I can shortlist recent threads and draft replies now. Posting
-waits on who posts and from which account, and on each subreddit's
-self-promotion rules, which I haven't checked." Unchecked conditions do not
-block the research or drafting. They decide only when contact can start. Where
-a channel method exists, such as [Reddit](channels/reddit.md), it has the details.
+For example: "I can shortlist recent threads and draft replies now. Who should
+post them: you from your own Reddit account, or someone else? Posting also
+waits on each subreddit's self-promotion rules, which I haven't checked, and on
+that account meeting their age or karma limits." Unchecked conditions and an
+undecided poster do not block the research or drafting. They decide only when
+contact can start. Where a channel method exists, such as
+[Reddit](channels/reddit.md), it has the details.
 
 ## Make the test feasible and interpretable
 
