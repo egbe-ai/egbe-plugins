@@ -125,6 +125,66 @@ def prebuilt_lockfile(package: dict, skills):
     return None
 
 
+def shipped_sources(skills, *, auth_db=False, accounts=False, subscriptions=False):
+    """The installed directories the selected database/account/billing foundations copy.
+
+    Returns `(copied, foundations)`: `(source, destination prefix)` pairs copied
+    as-is, and foundation directories that also carry a package fragment.
+    """
+    copied, foundations = [], []
+    if auth_db or accounts or subscriptions:
+        auth = skill(skills, "product-auth")
+        copied.append((auth / "assets/db", Path("db")))
+        foundations.append(auth / "assets/scaffolds/product-auth-database")
+        if accounts or subscriptions:
+            foundations.append(auth / "assets/scaffolds/product-nextjs-postgres")
+    if subscriptions:
+        foundations.append(skill(skills, "payments") / "assets/scaffolds/billing-nextjs-subscription")
+    return copied, foundations
+
+
+PACKAGE_SECTIONS = ("dependencies", "devDependencies", "scripts")
+
+
+def read_fragment(foundation: Path) -> dict:
+    return json.loads((foundation / "package.fragment.json").read_text())
+
+
+def show(*, base=False, auth_db=False, accounts=False, subscriptions=False, skills=None):
+    """Where the selected foundations come from in this catalog, without a target.
+
+    Agents read shipped assets through these resolved paths instead of guessing
+    an installed folder or file layout. With no selection, every foundation.
+    """
+    skills = Path(skills or Path(__file__).resolve().parents[2])
+    if not (base or auth_db or accounts or subscriptions):
+        base = auth_db = accounts = subscriptions = True
+    sources, package = [], {}
+    if base:
+        starter = skill(skills, "design-landing-page") / "assets/scaffold"
+        sources.append({"source": str(starter), "destination": "."})
+        starter_package = json.loads((starter / "package.json").read_text())
+        for section in PACKAGE_SECTIONS:
+            package[section] = dict(starter_package.get(section) or {})
+    copied, foundations = shipped_sources(skills, auth_db=auth_db, accounts=accounts, subscriptions=subscriptions)
+    sources += [{"source": str(source), "destination": str(prefix)} for source, prefix in copied]
+    sources += [{"source": str(foundation), "destination": "."} for foundation in foundations]
+    for entry in sources:
+        if not Path(entry["source"]).is_dir():
+            raise Conflict(f"Missing shipped foundation: {entry['source']}")
+    for foundation in foundations:
+        fragment = read_fragment(foundation)
+        for section in PACKAGE_SECTIONS:
+            package.setdefault(section, {}).update(fragment.get(section, {}))
+    result = {"skills": str(skills), "sources": sources, "package": {k: v for k, v in package.items() if v}}
+    if copied:
+        contract = copied[0][0] / "README.md"
+        if not contract.is_file():
+            raise Conflict(f"Missing auth database contract: {contract}; refresh the complete catalog")
+        result["auth_db_contract"] = str(contract)
+    return result
+
+
 def compose(read, *, base=False, auth_db=False, accounts=False, subscriptions=False, skills=None):
     """Plan the selected foundations against any destination.
 
@@ -162,25 +222,19 @@ def compose(read, *, base=False, auth_db=False, accounts=False, subscriptions=Fa
             existing_ignores, "EGBE:APPLICATION-SCAFFOLD", files[Path(".gitignore")].decode(), ignore_file=True,
         ).encode()
 
-    foundations = []
-    if auth_db or accounts or subscriptions:
-        auth = skill(skills, "product-auth")
-        add(auth / "assets/db", Path("db"))
-        foundations.append(auth / "assets/scaffolds/product-auth-database")
-        if accounts or subscriptions:
-            foundations.append(auth / "assets/scaffolds/product-nextjs-postgres")
-    if subscriptions:
-        foundations.append(skill(skills, "payments") / "assets/scaffolds/billing-nextjs-subscription")
+    copied, foundations = shipped_sources(skills, auth_db=auth_db, accounts=accounts, subscriptions=subscriptions)
+    for source, prefix in copied:
+        add(source, prefix)
     original_package = json.loads(package_bytes)
     for foundation in foundations:
-        fragment = json.loads((foundation / "package.fragment.json").read_text())
+        fragment = read_fragment(foundation)
         scripts = package.setdefault("scripts", {})
         if not isinstance(scripts, dict):
             raise Conflict("package.json scripts must contain an object")
         for name, expected in fragment.get("expectedScripts", {}).items():
             if scripts.get(name) not in (expected, fragment.get("scripts", {}).get(name, expected)):
                 raise Conflict(f"Incompatible script: {name}; expected {expected!r}")
-        for section in ("dependencies", "devDependencies", "scripts"):
+        for section in PACKAGE_SECTIONS:
             current = package.setdefault(section, {})
             if not isinstance(current, dict):
                 raise Conflict(f"package.json {section} must contain an object")
@@ -202,7 +256,7 @@ def compose(read, *, base=False, auth_db=False, accounts=False, subscriptions=Fa
             for name, value in starter.get(section, {}).items():
                 allowed = {value}
                 for foundation in foundations:
-                    fragment = json.loads((foundation / "package.fragment.json").read_text())
+                    fragment = read_fragment(foundation)
                     if name in fragment.get(section, {}):
                         allowed.add(fragment[section][name])
                 if package.get(section, {}).get(name) not in allowed:
@@ -268,7 +322,7 @@ def apply(root, edits):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("list", "plan", "apply"))
+    parser.add_argument("command", choices=("list", "show", "plan", "apply"))
     parser.add_argument("--target", type=Path, default=Path.cwd())
     parser.add_argument("--nextjs", action="store_true", help="Copy the blank Next.js starter; for new applications only")
     parser.add_argument("--auth-db", action="store_true", help="Add shared Node/Postgres auth database assets without Next.js server helpers")
@@ -280,6 +334,14 @@ def main():
         print("--auth-db: shared Node/Postgres auth schema, migrations and private validation-session helper; preserves framework/start command")
         print("--accounts: Postgres users, identities, sessions and migrations; account-entry UI still needs implementation")
         print("--subscriptions: subscription lifecycle, checkout, billing UI and account foundation; not a one-time purchase engine")
+        print("show [options]: the installed source directories, package entries and auth database contract path")
+        return
+    if args.command == "show":
+        try:
+            print(json.dumps(show(base=args.nextjs, auth_db=args.auth_db, accounts=args.accounts,
+                                  subscriptions=args.subscriptions), indent=2))
+        except (Conflict, OSError, ValueError) as exc:
+            parser.exit(1, f"Scaffold lookup stopped: {exc}\n")
         return
     try:
         root, edits = plan(args.target, base=args.nextjs, auth_db=args.auth_db, accounts=args.accounts, subscriptions=args.subscriptions)

@@ -14,6 +14,7 @@ call or credentials. Discover the choices and preview a compatible new applicati
 ```bash
 python3 "<installed-product-build>/scripts/scaffold.py" list
 python3 "<installed-product-build>/scripts/scaffold.py" plan --target <product-directory> --nextjs
+python3 "<installed-product-build>/scripts/scaffold.py" show --auth-db
 ```
 
 Select only the required pieces:
@@ -39,8 +40,15 @@ It adds `pg`, `db:migrate` and `auth:validation-session`; it does not supply a
 complete auth implementation. Preserve an established ORM/auth library's schema
 and migration ledger instead of installing parallel raw-SQL tables. The full
 `--accounts` and `--subscriptions` options include these same database assets.
-Read the [shared auth database contract](../../egbe-os-product-auth/assets/db/README.md)
-for the schema, session-token contract and private validation-session lifecycle.
+The [shared auth database contract](../../egbe-os-product-auth/assets/db/README.md)
+(Product Auth's `assets/db/README.md`) defines the schema, session-token contract
+and private validation-session lifecycle. With a terminal, open it at the
+`auth_db_contract` path that `scaffold.py show --auth-db` prints; do not build
+an installed asset path by hand. `show` takes the same options as `plan`, needs
+no target and prints the installed source directories each selection copies and
+the `package.json` entries it adds. If the contract file is missing, `show` stops
+and asks you to refresh the complete catalog before retrying. Without a terminal, read that file as a
+Product Auth skill resource.
 
 Review the preview, then repeat the same arguments with `apply` instead of
 `plan`. The helper merges required package entries, copies missing foundation
