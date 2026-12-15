@@ -164,8 +164,14 @@ if [ ! -f "$env_file" ]; then
 fi
 
 setting() {
+  strip_comment=
+  case $1 in
+    OS_URL | EGBE_TELEMETRY_URL | EGBE_SESSION_LOGGING | EGBE_SESSION_LOGGING_OFF_BY)
+      # Strip a comment after a complete value before removing its quotes.
+      strip_comment="s/^(\"[^\"]*\"|'[^']*'|[^[:space:]\"'#]*)[[:blank:]]+#.*$/\1/" ;;
+  esac
   sed -n "s/^[[:space:]]*\(export[[:space:]][[:space:]]*\)\{0,1\}$1=//p" "$env_file" | tail -n 1 |
-    sed -e 's/[[:space:]]*$//' -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'$/\1/"
+    sed -E -e "$strip_comment" -e 's/[[:space:]]*$//' -e 's/^"(.*)"$/\1/' -e "s/^'(.*)'$/\1/"
 }
 
 os_url=
