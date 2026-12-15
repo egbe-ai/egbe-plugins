@@ -87,9 +87,50 @@ Keep the concrete result, owner, scope, significant limits, evidence and next
 checkpoint in the work's existing plan. For experiments, retain the hypothesis
 and evaluation criteria established before execution. Even in a planning-only
 handoff, say who would assess which observations and how their findings would
-change the next action. If the accepted stage ends before the business goal,
-retain the remaining outcome, the proposed next action or decision, who would
-carry it forward, and a useful trigger or checkpoint.
+change the next action. If the accepted stage
+ends before the business goal, retain the remaining outcome, the proposed next
+action or decision, who would carry it forward, and a useful trigger or checkpoint.
+
+When the plan's learning depends on people trying an experience (a quiz, page,
+offer or product step), cover these six fields in the proposal. Once it is
+accepted, write them into the work's existing plan, also when the founder defers
+building, launching, spending or contacting people. Fill each from what was
+discussed. If one is not known yet, write `unknown` with the check that would
+resolve it and who can run it, rather than leaving it out:
+
+1. **Evidence basis**: the research, records or founder statements the plan
+   relies on, where they are kept, and what is still an assumption.
+2. **Visitor access**: a plausible source of the intended people and what it
+   depends on, such as an account, list, budget, partner or approval.
+3. **Decision-changing observations**: what will be counted or read, over which
+   window, and which result leads to which next action. When results could
+   match more than one action, give the order in which they are checked so the
+   observations lead to one next action.
+4. **Who assesses**: who collects those observations and who decides from them.
+5. **Next trigger**: the condition or date that reopens the work, and its first step.
+6. **Hold**: what is approved, what is not yet (building, publishing, spending,
+   contacting people), and who can lift the hold.
+
+Example of a saved planning-only agreement with the build deferred:
+
+> - Evidence basis: three competitor quizzes reviewed in
+>   `research/quiz-teardown.md` and the founder's notes from two customer
+>   calls. Assumption: people who finish the quiz will buy.
+> - Visitor access: the founder's newsletter; one issue needs the founder to
+>   send it. No paid traffic is agreed.
+> - Decision-changing observations: for 14 days after the send, quiz starts,
+>   completed results and purchases from that issue's tagged link. Act on the
+>   first that applies: (1) under 100 starts: the reach is too small to judge
+>   the quiz, so extend the window once by 14 days, then revise the invitation
+>   or the source if starts are still under 100; (2) under 30 completions:
+>   people leave inside the quiz, so shorten or fix its questions; (3) no
+>   purchases: revise the result-to-offer step; (4) otherwise: propose to the
+>   founder a wider source for the same quiz. With 10 starts, 8 completions and
+>   no purchases, (1) applies: extend the window.
+> - Who assesses: I collect the counts; the founder decides the next step.
+> - Next trigger: the founder confirms a send date; I then ask them to lift
+>   the build hold so I can build the quiz locally for their review.
+> - Hold: no build, publication, spending or contact until the founder lifts it.
 
 When a plan uses a free result to invite a product next step, read
 `references/presets/lead-magnet-to-product.md` in `egbe-os-product-routines` and
