@@ -437,7 +437,7 @@ without local scripts, send `POST /analytics` with the JSON body
 tracking:
 
 - **422** means the site was not registered. Send a JSON object with exactly
-  `app` (the app slug) and `domain` (the deployed host); the `message` names the
+  `app` (the app slug) and `domain` (the host your customers open); the `message` names the
   missing or invalid field, or says the body is not valid JSON. Fix the
   app or domain and register again.
 - **404 on `/analytics/<app>/tracking`** means no site is registered for that
