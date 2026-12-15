@@ -9,6 +9,9 @@ Before activation:
   intended daily budget, bidding, geo, destination and allowed changes;
 - verify current paused campaign and intended child IDs, review state, creative,
   destinations and budgets against recorded evidence; resolve unknown writes;
+- compare each intended ad group's saved billing event, strategy and amount
+  with the founder's approval. Resolve bid conflicts before activating any
+  affected group, including approval to replace a maximum with a target average;
 - confirm account/payment readiness and tracking limitations; optional provider
   conversions are required only if the chosen bidding/measurement needs them.
 

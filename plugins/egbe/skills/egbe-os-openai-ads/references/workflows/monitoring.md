@@ -50,9 +50,13 @@ Use a new durable operation for the approved change; unknown outcomes retain its
 key. Read back and record before/after plus rationale. Keep budget/targeting edits
 inside approved bounds. Measurement selections on clicks/impressions campaigns
 can be edited through the [conversions workflow](conversions.md) without changing
-bidding. Immutable bidding/oCPC optimization-goal changes require a separately approved
-new campaign, not a hidden workaround. Follow the API's pause-first requirement
-when activating children; a pause/relaunch interruption also needs authorization.
+bidding. Changing the campaign objective or its conversion optimization goal
+requires a separately approved new campaign. To edit an existing group's bid,
+read its saved strategy, amount and billing event. Get explicit founder approval
+before replacing a maximum with a target average, which can affect spending
+as soon as an active group is edited. Verify the saved bid after the operation.
+Follow the API's pause-first requirement when activating children. A
+pause/relaunch interruption also needs authorization. [Bid edits](../runtime/api-reference.md#set-or-update-an-ad-group-bid)
 
 ## Preserve observations
 

@@ -35,8 +35,8 @@ before a newly authorized operation; retries do not renew expired reservations.
     "bidding_type":"clicks","location_ids":["<id returned by locations>"],"status":"PAUSED"}
    ```
 
-   Select `clicks`, `impressions` or `conversions` before creation. Strategy and
-   an oCPC optimization goal cannot be changed later. Conversion bidding
+   Select `clicks`, `impressions` or `conversions` before creation. The campaign
+   objective and its conversion optimization goal cannot be changed later. Conversion bidding
    additionally requires an owned `conversion_event_setting_id` and provider
    account access; ordinary traffic campaigns do not require tracking setup.
 3. `POST /ads/openai/uploads` with `{product_slug,image_url}` for a public image.
@@ -45,10 +45,8 @@ before a newly authorized operation; retries do not renew expired reservations.
    upload session (`POST /uploads`, `/uploads/{upload_id}/parts`,
    `/uploads/{upload_id}/complete`) and use the returned `data.url` as `image_url`.
 4. `POST /ads/openai/ad-groups` with `{campaign_id,name,context_hints,bidding_config}`.
-   `bidding_config` contains `billing_event_type` (`click` or `impression`) and
-   `max_bid_micros`. For conversion bidding use `click`; the bid is CPA, while
-   billing is still per click. With impressions the bid is CPM. Money here is
-   integer micros in account currency, not dollars.
+   Choose the [bid format](#set-or-update-an-ad-group-bid) that matches the parent
+   campaign. Verify the saved bid while the group is paused.
 5. `POST /ads/openai/ads` with `{ad_group_id,name,creative}`. The complete creative
    is `{type:"chat_card",title,body,target_url,file_id}`: title 3–50 characters,
    body 1–100 characters. Use a real product destination with stable campaign UTMs.
@@ -68,6 +66,38 @@ Edit existing resources with POST to their by-ID endpoint. Campaign updates
 accept `name`, `daily_budget_usd`, `location_ids`; ad-group updates accept `name`,
 `context_hints`, `bidding_config`; ad updates accept `name`, full `creative`.
 Do not recreate an ad merely to change its copy.
+
+### Set or update an ad-group bid
+
+| Campaign objective | `billing_event_type` | Bid fields |
+| --- | --- | --- |
+| `clicks` | `click` | `strategy: "target_cpc"`, `target_micros` |
+| `conversions` | `click` | `strategy: "target_cpa"`, `target_micros` |
+| `impressions` | `impression` | `max_bid_micros`, optional `strategy: "fixed_bid"` |
+
+Target CPC and Target CPA are average costs per outcome. Individual clicks or
+acquisitions can cost more. Get the founder's explicit approval before replacing
+an agreed maximum with a target average, including when editing an active group.
+Keep the two amount fields separate. Use positive integers in account-currency
+micros (2,000,000 micros is $2 in a USD account). Impression bids are per
+impression, so a $60 CPM corresponds to 60,000 micros per impression.
+
+When changing a target amount, read the group first and send its current billing
+event and `target_strategy` value as `strategy`, with the new `target_micros`.
+For a verified fixed bid, send the existing billing event and `max_bid_micros`
+for an amount edit. Before January 1, 2027 UTC a legacy fixed request for a new
+paused click or conversion group can be saved by OpenAI as a target. From that
+date Egbe requires explicit target fields for new click and conversion groups.
+Provider availability can restrict a bid even when Egbe accepts its shape.
+
+Check `bidding_config` on the saved group before activation. A target returns
+`target_strategy` and `target_micros`. A fixed bid returns `strategy: "fixed_bid"`
+and `max_bid_micros`. A `409 openai_ads_bid_readback_mismatch` includes the owned
+group ID and the requested and observed bid. Record the ID and read the group
+before taking another action. Correct the existing group after the required
+approval and keep activation on hold while its bid differs from the approved one.
+For `openai_ads_bid_readback_pending`, retry the original request with the same
+payload and idempotency key to check the outcome. [OpenAI's bidding guide](https://developers.openai.com/ads/bidding-and-budgets#target-bidding)
 
 ### Select campaign measurement goals without changing bidding
 

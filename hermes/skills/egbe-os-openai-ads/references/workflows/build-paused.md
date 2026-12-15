@@ -25,6 +25,9 @@ Check the [minimum-budget note](readiness.md#minimum-daily-budget) before creati
    independent provider confirmation; `provider_verified_against_registry` means
    both agree. Either supports the structural parent check. Conflicts are errors,
    not fields the agent should repair in local evidence.
+   Verify each saved ad-group bid's billing event, strategy and amount. If a
+   bid conflict returns a group ID, record it for recovery and keep the group
+   paused while you resolve the mismatch. [Bid verification](../runtime/api-reference.md#set-or-update-an-ad-group-bid)
 6. Write the factual state, readback and change log. Run `--phase build-paused`
    when the planned tree is complete; use `--phase recovery` for a partial result.
 

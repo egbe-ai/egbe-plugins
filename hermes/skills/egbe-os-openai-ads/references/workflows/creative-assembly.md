@@ -12,8 +12,10 @@ search-term report. Context hints are inputs, not measured search demand.
 Read the [minimum-budget note](readiness.md#minimum-daily-budget) before a build;
 a provider constraint is not permission to increase the planned amount.
 
-Record the chosen bidding type before building: strategy and an oCPC optimization
-goal are immutable after creation. Conversion bidding needs verified owned setup.
+Record the campaign objective and the chosen ad-group bid strategy before building.
+The campaign objective and its conversion optimization goal are immutable after
+creation. The ad-group bid can be edited with approval. Conversion bidding needs
+verified owned setup.
 Measurement selections for clicks/impressions campaigns can change separately
 through [conversions](conversions.md); optional measurement is not a strategy change.
 
