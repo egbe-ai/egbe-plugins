@@ -125,6 +125,10 @@ children with `POST /ad-groups/{id}/status?status=active` and
 Launch reserves funds through the existing wallet. It does not promise delivery:
 children, creative review, account/payment readiness and actual insights matter.
 Pause using `/campaigns/{id}/pause`; child status also accepts `paused`.
+A refused child activation (HTTP 425, usually unfinished OpenAI review; HTTP 403,
+usually missing access on Egbe's shared account) keeps the provider reason in
+`data` and adds `data.next_step`, repeated in `message`; follow
+[launch](../workflows/launch.md).
 
 Daily budget is an **average**, not a hard daily cap: with an unchanged budget,
 provider spending can reach 2× per day and 7× over a full seven-day period.

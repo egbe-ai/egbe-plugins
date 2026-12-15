@@ -20,6 +20,16 @@ groups/ads via their status endpoints; intentionally excluded children remain pa
 Then call `/campaigns/{id}/launch`, which uses the wallet. Do not retry an insufficient
 funds rejection by changing budgets or using a raw endpoint.
 
+If an ad-group or ad status call returns a 4xx, read the reason in `data` and
+`data.next_step`. The call did not confirm a status change: read that child and
+count it as active only from readback; launch only if the active children still
+match the authorized plan. HTTP 425 (too early) usually means OpenAI review is
+unfinished: record the pending review and retry later, not in a loop; once
+readback shows review finished, activate as a new operation with a new
+Idempotency-Key. HTTP 403 usually means Egbe's shared OpenAI Ads account lacks
+access, which the founder cannot grant: tell the founder it is an Egbe-side
+blocker and, with their authorization, report it with `egbe-os-support`.
+
 Read the tree again independently. Record `active` only as observed configuration,
 not proof of impressions. Record pending review/account blockers separately. On
 partial or unknown activation preserve the actual state and saved operation;
