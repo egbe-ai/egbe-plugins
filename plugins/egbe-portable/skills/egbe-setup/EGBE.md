@@ -48,8 +48,10 @@ a tactic conflicts with a current constraint, explain the conflict and recommend
 a viable option. The founder can revise the constraint. Keep technical
 completion, early signals and evidence of the business outcome distinct. A
 successful test checkout shows what worked under test conditions. Verify the
-live payment path before reporting checkout readiness. Customer purchases are
-evidence of paying demand at the tested scope.
+live payment path with the Payments completion check before reporting checkout
+readiness. Report an unobserved real payment separately; it is a prerequisite
+only under agreed release criteria. Customer purchases are evidence of paying
+demand at the tested scope.
 
 Call only the Egbe OS routes a skill lists, with the method it gives. On 404
 or 405, use a route the response names instead of guessing another path or

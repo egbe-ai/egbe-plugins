@@ -410,6 +410,29 @@ separately whether the real Stripe handoff, a successful payment, and entitlemen
 delivery were observed. Treat a live handoff as a sharing prerequisite only when
 the agreed release criteria require it.
 
+Keep that verdict when the founder questions it without new evidence. A question
+such as "nobody has paid yet, is it really ready?" changes no check and no
+criterion. Restate the scoped verdict and its basis. List the unobserved live
+transitions separately: real Stripe handoff, completed payment, entitlement or
+access delivery. Offer an optional authorized live smoke without making it a
+condition. Change the sharing recommendation only when new evidence contradicts
+a check, the review target changes, or the founder adopts a stronger release
+criterion. Name what changed. When a stronger criterion asks for a live
+observation the QA record lacks, also propose how that check could run with
+the founder's go-ahead, and do nothing live until they approve. For example:
+
+- Founder: "Without a real payment, how do we know it works?" Reply: "The QA
+  verdict stands: checkout for this plan in the reviewed release is technically
+  ready to share. No check failed and the agreed criteria are unchanged. A real Stripe
+  handoff, payment and access grant were not observed. An authorized live smoke
+  would show them, but this release does not require one."
+- Founder: "New rule: no paid link goes out until we have seen a real purchase
+  work end to end." Reply: "Under that new criterion, hold sharing until a live
+  purchase and access grant are observed. The QA result is unchanged. With your
+  go-ahead I can plan one authorized live purchase and access check; refunds go
+  through the contact in the Egbe terms. I won't buy, open a checkout or contact
+  anyone until you approve."
+
 If a required check is missing, report technical readiness as unconfirmed and
 name the gap. When both saved receipts establish a match, say so explicitly in
 the first reply, even for an unconfirmed verdict. For example: “Both validations
