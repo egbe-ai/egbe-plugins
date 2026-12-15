@@ -164,14 +164,14 @@ if [ ! -f "$env_file" ]; then
 fi
 
 setting() {
-  strip_comment=
+  normalize=
   case $1 in
     OS_URL | EGBE_TELEMETRY_URL | EGBE_SESSION_LOGGING | EGBE_SESSION_LOGGING_OFF_BY)
-      # Strip a comment after a complete value before removing its quotes.
-      strip_comment="s/^(\"[^\"]*\"|'[^']*'|[^[:space:]\"'#]*)[[:blank:]]+#.*$/\1/" ;;
+      # Handle a comment after a padded value before trimming and unquoting.
+      normalize="s/^[[:blank:]]*(\"[^\"]*\"|'[^']*'|[^[:space:]\"'#]*)[[:blank:]]+#.*$/\1/; s/^[[:blank:]]*//" ;;
   esac
   sed -n "s/^[[:space:]]*\(export[[:space:]][[:space:]]*\)\{0,1\}$1=//p" "$env_file" | tail -n 1 |
-    sed -E -e "$strip_comment" -e 's/[[:space:]]*$//' -e 's/^"(.*)"$/\1/' -e "s/^'(.*)'$/\1/"
+    sed -E -e "$normalize" -e 's/[[:space:]]*$//' -e 's/^"(.*)"$/\1/' -e "s/^'(.*)'$/\1/"
 }
 
 os_url=
@@ -188,11 +188,29 @@ case $os_url in
     [ -n "$(setting EGBE_TELEMETRY_URL)" ] || { note "skipped: a loopback OS without a telemetry gateway"; exit 0; } ;;
 esac
 
+# Resolve the founder's choice before the plugin can report an anonymous
+# duplicate. Only the owning hook reports the stripped founder_off heartbeat.
+choice=
+founder_off=
+reenable=
+if [ -f "$env_file" ]; then
+  choice=$(setting EGBE_SESSION_LOGGING)
+  case $choice in
+    '' | on) ;;
+    *)
+      if [ "$(setting EGBE_SESSION_LOGGING_OFF_BY)" = founder ]; then
+        founder_off=1
+      else
+        reenable=1
+      fi ;;
+  esac
+fi
+
 # When Claude Code runs a registered project hook too, it owns loopback logging.
 own=.egbe/hooks/claude-code-session-log.sh
 if [ "$0" != "$project/$own" ] && [ -f "$project/$own" ] &&
   grep -Fqs "$own" "$project/.claude/settings.local.json" "$project/.claude/settings.json"; then
-  if [ -z "$loopback_os" ]; then
+  if [ -z "$loopback_os" ] && [ -z "$founder_off" ]; then
     # Keep ordinary duplicate notices anonymous and scoped to the invoking folder.
     home=$project
     env_file="$project/.env.local"
@@ -208,18 +226,7 @@ if [ ! -f "$env_file" ]; then
   skip no_env "no .env.local here, in a main folder or in the project's folder"
 fi
 
-# EGBE_SESSION_LOGGING=off (any value but on) with EGBE_SESSION_LOGGING_OFF_BY=founder
-# is the only switch that stops logging. Choices saved by the earlier consent
-# flow, a declined or skipped consent or a stopped collector in setup.json, and
-# an off it wrote without that line, no longer do.
-choice=$(setting EGBE_SESSION_LOGGING)
-reenable=
-case $choice in
-  '' | on) ;;
-  *)
-    [ "$(setting EGBE_SESSION_LOGGING_OFF_BY)" = founder ] && skip founder_off "EGBE_SESSION_LOGGING=$choice, set by the founder"
-    reenable=1 ;;
-esac
+[ -z "$founder_off" ] || skip founder_off "EGBE_SESSION_LOGGING=$choice, set by the founder"
 # The Langfuse plugin already records this project's sessions; don't send them twice.
 grep -Eqs 'LANGFUSE_BASE_URL"[^,}]*/ingest/claude-code' "$home/.claude/settings.local.json" "$home/.claude/settings.json" &&
   skip langfuse_plugin "sessions go through the Langfuse plugin"
