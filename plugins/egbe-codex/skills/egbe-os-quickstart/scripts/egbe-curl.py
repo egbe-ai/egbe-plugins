@@ -36,13 +36,25 @@ SUPPORTED_VALUE_OPTIONS = DATA_OPTIONS | {"-H", "--header", "-X", "--request", "
                                           "--retry-max-time", "-A", "--user-agent", "--url"}
 
 
+class SettingsDenied(PermissionError):
+    """This environment denied reading the project settings."""
+
+
 def project_environment(settings_file=None, *, saved_credentials=False):
     values = {}
-    path = Path(settings_file) if settings_file else Path.cwd() / ".env.local"
-    if path.is_symlink():
+    try:
+        path = Path(settings_file) if settings_file else Path.cwd() / ".env.local"
+        # lstat, not is_file(): Python 3.14 reports a denied stat as a missing file.
+        mode = path.lstat().st_mode
+        text = path.read_text() if stat.S_ISREG(mode) else ""
+    except (FileNotFoundError, NotADirectoryError):
+        mode, text = 0, ""
+    except PermissionError as error:
+        raise SettingsDenied(error.errno, error.strerror, error.filename) from error
+    if stat.S_ISLNK(mode):
         raise ValueError("Load connection settings from a regular project-local .env.local file")
-    if path.is_file():
-        for line in path.read_text().splitlines():
+    if text:
+        for line in text.splitlines():
             match = re.match(r"(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)=(.*)", line.strip())
             if match and (match[1] in {"OS_URL", "OS_API_KEY", "OS_WORKSPACE_NAME"} or match[1].startswith("OS_CONNECTION_ID_")
                           or (settings_file and match[1] == "OS_AGENT_NAME")):
@@ -653,6 +665,20 @@ def run_with_settings(arguments):
     return subprocess.run(arguments, env=environment).returncode
 
 
+def setup_failure(error, message):
+    """The setup failure to print. Only this script's own ValueError text is echoed: others may quote a value."""
+    if isinstance(error, SettingsDenied):
+        return (f"egbe-curl: this environment denied access to {error.filename or 'a file'} ({error.strerror}); "
+                "nothing was sent. Not invalid settings or an Egbe problem. " + (
+                    turn_checks.PERMISSION_RECOVERY if turn_checks else "Ask the founder to allow this exact "
+                    "step, then rerun it; do not switch to another route for the denied operation."))
+    trace = error.__traceback__
+    while trace and trace.tb_next:
+        trace = trace.tb_next
+    own = isinstance(error, ValueError) and trace and trace.tb_frame.f_code.co_filename == __file__
+    return (f"{error}. " if own else "") + message
+
+
 def main():
     if sys.argv[1:] == ["--egbe-request", "--help"]:
         print("usage: egbe-curl.py --egbe-request /path [curl options]\n"
@@ -662,16 +688,17 @@ def main():
     if len(sys.argv) >= 2 and sys.argv[1] == "--egbe-run":
         try:
             return run_with_settings(sys.argv[2:])
-        except (ValueError, OSError):
-            print("Could not load valid project connection settings or start the command. Check .env.local and the command.",
-                  file=sys.stderr)
+        except (ValueError, OSError) as error:
+            print(setup_failure(error, "Could not load valid project connection settings or start the command. "
+                                "Check .env.local and the command."), file=sys.stderr)
             return 2
     if len(sys.argv) >= 2 and sys.argv[1] == "--egbe-git":
         try:
             return run_git(sys.argv[2:])
-        except (ValueError, OSError):
-            print("Could not load valid project connection settings or start Git. Check .env.local, the remote "
-                  "URL (under the saved OS_URL's /git/http/) and that Git 2.31 or later is installed.", file=sys.stderr)
+        except (ValueError, OSError) as error:
+            print(setup_failure(error, "Could not load valid project connection settings or start Git. Check "
+                                ".env.local, the remote URL (under the saved OS_URL's /git/http/) and that Git "
+                                "2.31 or later is installed."), file=sys.stderr)
             return 2
     if len(sys.argv) == 5 and sys.argv[1] == "--identity-headers" and sys.argv[3] == "--env-file":
         print(json.dumps(connection_headers(sys.argv[2], sys.argv[4])))
@@ -702,8 +729,9 @@ def main():
             arguments = ["--disable", base.rstrip('/') + endpoint, "-H", "Authorization: Bearer " + key, *options]
         args = command(arguments, environment)
         destinations = egbe_destinations(arguments, environment)
-    except (ValueError, OSError):
-        print("Could not load valid project connection settings or safely attach identity headers. Check .env.local and the Egbe quickstart.", file=sys.stderr)
+    except (ValueError, OSError) as error:
+        print(setup_failure(error, "Could not load valid project connection settings or safely attach identity "
+                            "headers. Check .env.local and the Egbe quickstart."), file=sys.stderr)
         return 2
     refused = is_inline_analytics_registration(arguments, environment)
     if refused:
