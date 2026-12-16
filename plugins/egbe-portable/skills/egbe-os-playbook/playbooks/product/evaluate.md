@@ -26,6 +26,29 @@ what could account for the difference. Do not silently replace an unfinished
 hypothesis with a new one. A changed next-test criterion is a new choice, not a
 rewrite of history. New evidence can overturn an interpretation with its reason.
 
+Call a result passed, failed, successful or met only against criteria the
+founder accepted for that work. Finishing the agreed run is not a verdict on its
+result. Some observations have no accepted criterion, such as a controlled,
+internal or simulated run when the goal needs real customers. Report what they
+show and what they cannot show for the goal, without a verdict. Do not choose a
+threshold and declare it met, or record the result as a success. A threshold
+that would help judge later runs is a proposal for the founder to accept; it
+does not judge results already collected. When the founder accepted a milestone
+for such a run, check each of its parts as written: it is met only if all are.
+Report the real-customer goal separately; simulated or internal results do not
+count toward it. For example:
+
+- No criterion agreed for an internal trial of a booking flow: "Eight of the ten
+  team members booked a slot without help, so the flow works for people who
+  already know the product. We set no pass mark for this trial, so I'm not
+  calling it passed. It doesn't show how customers will do; the customer goal is
+  still open. If you want a pass mark for the next trial, I'd suggest one,
+  applied from that run."
+- A milestone was agreed for it: "The trial milestone has two parts. Booking
+  took under the agreed three minutes, but two bookings failed where we agreed
+  none would, so the milestone isn't met yet. The customer goal is separate and
+  still open."
+
 ## Recommend a justified next commitment
 
 Recommend keeping the change or continuing agreed work, a bounded improvement or
