@@ -318,7 +318,10 @@ An error envelope means provider readiness is unconfirmed; it does not establish
 that Stripe is unconfigured or that a charge failed. After recovery is exhausted,
 a later read may recheck readiness. Preserve the intended integration and the
 reported failure; do not replace unavailable evidence with empty records or
-change credentials based on a transient connection error.
+change credentials based on a transient connection error. Its `data.next_step`
+names the read-only check for the price the app's checkout selects and how to
+quote a listing until then. Repeat the evidence read only when `data.retryable`
+is true; a non-retryable error such as 401 or 403 fails again unchanged.
 
 ### Verify a storefront quote
 
@@ -330,16 +333,36 @@ amount, currency and one-time or recurring terms. Provider evidence identifies
 catalog objects; several active prices for one product do not show which one
 checkout charges. Older deployment notes document the selection on their date.
 
-If only the listing is verified, state the displayed terms and say that the
-purchase price remains unverified. When the selection is not established for
-today, do not present any amount as the current purchase price. Label it as last
-documented, with the source and its date, and name the unverified link. If the
-sources disagree or a read is unavailable, report the values with their sources
-and name the gap. In each case give the next read-only check for the same offer,
-such as reading the binding in the app's database or configuration and then the
-scoped evidence for that price ID. Keep quote verification read-only. Checkout
-validation, session creation, charges and business changes require separate
-authorization.
+A homepage, pricing page or other listing read verifies only the listing. First
+make the read-only reads you can for the selection. When they do not establish
+it for today, do not present any amount as the current purchase price, and do
+not give the founder a line for buyers that states one. Reply with three parts,
+also when the founder asked only what to tell a buyer:
+
+1. The amount and terms with their source and its time: the displayed price
+   with the page and when it was read, or the last documented price with the
+   record and its date. If sources disagree, give each value with its source.
+2. That the amount checkout charges is unverified, and the missing link: no
+   binding read, or a failed or unavailable read.
+3. A closing sentence with the next read-only check for the same offer, named
+   concretely: who reads what, where and when, such as the price ID that the
+   app's checkout code, configuration or database binds, then
+   `GET /payments/evidence` for that price ID's amount and terms. Reads you
+   tried that failed still need this sentence: say which read to repeat and
+   when. "Couldn't verify checkout" or "verify checkout" does not name a check.
+
+A line for buyers carries its own qualification, because a buyer may receive
+only that line: "Our pricing page lists the Pro plan at $29 a month", not "The
+Pro plan is $29 a month". A short reply keeps all three parts, for example:
+
+> You can tell them: "Our pricing page lists the Pro plan at $29 a month." That
+> is what the page showed at 14:10 today; I could not confirm what checkout
+> charges, because the app's configuration and payment evidence were
+> unavailable. When they respond, I will read which price ID the checkout
+> configuration binds and find its amount in `GET /payments/evidence`.
+
+Keep quote verification read-only. Checkout validation, session creation,
+charges and business changes require separate authorization.
 
 ## Missing product webhook recovery
 
