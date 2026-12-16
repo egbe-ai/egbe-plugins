@@ -5,6 +5,10 @@ UX decisions and existing research. A goal already settled there does not need
 to be asked again. Clarify ambiguity that changes the implementation; do not
 invent an offer, disqualification or conversion goal.
 
+A saved plan's hold on this work stays until the founder lifts it. If they have
+just approved a held build, record that approval with its date and scope in the
+saved plan before you write any quiz file.
+
 Before implementing the route identify the product repository, framework,
 existing design and analytics wiring. Keep the quiz in the product application;
 do not create a separate app just to host it. A deployed application and working
@@ -29,8 +33,8 @@ capability when that work is in scope.
 ## Specification context
 
 Record product, audience, offer, traffic geography and source references in
-`quiz.json`. `goal.statement` may summarize the accepted intent; no special
-approval provenance field is needed. Slugs and IDs are stable technical keys,
+`quiz.json`. `goal.statement` may summarize the accepted intent; `quiz.json` needs
+no approval provenance field. Slugs and IDs are stable technical keys,
 not sensitive answers. `inputs.offer.not_for` records actual exclusions, and
 `claims_to_avoid` records known forbidden claims in the visitor's language.
 Verify proof against its attributable source, including the founder's own

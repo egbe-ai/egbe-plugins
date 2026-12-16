@@ -118,9 +118,14 @@ compiler prerequisite and need not be repeated to correct an existing quiz.
 
 ## Implement the accepted experience
 
+If a saved plan held this work and the founder has just approved it, first
+write that approval, with its date and scope, in the plan: before any quiz file,
+install or compile. The plan's other holds stay (`egbe-os-quickstart` →
+`resources/EGBE.md`, "Founder decisions and delegation").
+
 1. Write `egbe-docs/product/quizzes/<quiz-slug>/quiz.json` using the
    [specification contract](references/spec-contract.md). Reuse existing project
-   context; no separate approval ledger is required. Check that the bundled
+   context; the specification needs no approval ledger of its own. Check that the bundled
    runtime supports the accepted behavior before choosing it. If it does not,
    explain the mismatch and use the product's implementation path rather than
    silently changing the experience to fit this engine.

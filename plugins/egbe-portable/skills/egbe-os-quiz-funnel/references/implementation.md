@@ -2,7 +2,9 @@
 
 Build the quiz as one new route of the product's existing application. Keep
 the product's framework, package manager, lockfile, Dockerfile, monitoring,
-analytics, and deploy configuration.
+analytics, and deploy configuration. If the founder has just approved a build
+that a saved plan held, record that approval in the plan before the first file
+([inputs](inputs.md)).
 
 ## 1. Inspect the application
 

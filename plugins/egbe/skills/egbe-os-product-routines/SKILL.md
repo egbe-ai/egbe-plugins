@@ -89,6 +89,11 @@ saved-loop lookup in "Check what already exists" before offering.
 For a named preset, a Dashboard card, `Run Egbe Loop <preset-id>`, `Run Egbe Loop mine/<id>` or a saved title, follow
 [Start or resume a Dashboard loop](references/run-preset.md#start-or-resume-a-dashboard-loop). Read a bare ID directly from this skill's `references/presets/<id>.md`. The OS `/loops` API serves private definitions and title discovery.
 
+A saved plan's holds stay until the founder lifts them. When the founder
+approves a held stage, your first write is that approval, with its date and
+scope, in the saved plan; then start the stage and keep the other holds
+(`egbe-os-quickstart` → `resources/EGBE.md`, "Founder decisions and delegation").
+
 When recurring work has a decision of its own (for example, choosing which part
 of onboarding to improve after each cohort), use **egbe-os-loop-engineering**
 to find or save its diagram as part of planning or configuring the work.
