@@ -149,6 +149,10 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
   -d '{"query":"language learning","countries":["ALL"],"activeStatus":"ALL","adType":"ALL","searchType":"KEYWORD_UNORDERED","limit":50,"sortBy":"none"}'
 ```
 
+Body rules: `countries`, `searchPageIds` (digit-only page IDs),
+`publisherPlatforms` and `languages` are lists even for one value; `fields` is
+one comma-separated string (`"id,page_name"`), not a list; `limit` is 1–200.
+
 If the upstream Meta app lacks Ad Library permission, treat the research as
 blocked rather than fabricating competitor ads.
 
@@ -178,6 +182,14 @@ list answer is cut to the rows left and says `limited_by_quota: true`, and
 `domain-stats` answers 429 instead of a shorter history. `has_more` tells
 whether another page exists. `found: false` from `domain-stats` means SpyFu
 has no data for the domain, not zero spend.
+
+## When a call answers 422
+
+A request-validation 422 can include `data.errors` (the `field` and `problem`
+for each reported error) and `data.next_step`. A `?name` entry names a query
+parameter, and `body` refers to the whole request body. Follow the next step.
+For a field-level error, start with the fields it names. A retry can reveal
+additional validation errors.
 
 ## When a call answers 429
 
