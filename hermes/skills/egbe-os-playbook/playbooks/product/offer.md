@@ -47,16 +47,26 @@ In open advice, use a comparable paid alternative and credible cost estimates
 to propose a concrete provisional challenger when they support one, even before
 the first sale. For example, a similar paid alternative can anchor a candidate
 that tests how much buyers value easier delivery or less work, with payment and
-fulfillment costs estimated for that candidate. State which inputs need checking
-and what result would change the recommendation. A purchase at one price can
+fulfillment costs estimated for that candidate. A purchase at one price can
 show willingness to pay at that price.
 
-To compare prices, keep the offer and buyer exposure comparable. Use a measure
-that captures the trade-off, such as proceeds after payment and delivery costs
-per qualified visitor. Name a source of comparable buyers and check that its
-available reach, access and cost can support the comparison. If a dependency is
-unresolved, name a plausible source and what would establish access to enough
-comparable buyers, and keep the test conditional. Use [choose a
+A recommended comparison states, in the reply and in any saved plan:
+
+- the challenger and the buyer alternative or value difference that makes this
+  buyer plausibly pay it; a price chosen only to learn more is not a reason;
+- the offer and buyer exposure kept the same for both prices, and a measure that
+  captures the trade-off, such as proceeds after payment and delivery costs per
+  qualified visitor;
+- the source of comparable buyers who will see both prices, with its reach in
+  the comparison window, the founder's access to it and its cost, each marked as
+  checked or still to check;
+- the inputs that need checking and the result that would change the
+  recommendation.
+
+When no alternative supports a challenger, or no source can plausibly reach
+enough comparable buyers, recommend holding the current price. Name a plausible
+source of comparable buyers and what would establish its reach, access and cost,
+and keep any comparison conditional on it. Use [choose a
 test](../market-and-acquisition/choose-test.md) for channel selection and sizing.
 Keep price changes, spending, purchases and outreach within the founder's
 authorization.
