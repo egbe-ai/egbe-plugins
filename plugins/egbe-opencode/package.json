@@ -1,6 +1,6 @@
 {
   "name": "@egbe-ai/opencode",
-  "version": "0.1.224",
+  "version": "0.1.225",
   "type": "module",
   "description": "Egbe's plugin for OpenCode: the Egbe connector, Egbe's skills and session logging.",
   "license": "SEE LICENSE IN LICENSE",

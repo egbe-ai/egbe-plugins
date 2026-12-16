@@ -19,6 +19,9 @@ If a step produces an intermediate result, explain what happens next to reach
 the agreed outcome. If someone else needs to act, say what they need from this
 step and what they would do with it. If no one has agreed to take it on, leave
 that decision open until it matters; continue any work that does not depend on it.
+Posting or contacting people as the business is the exception: follow
+[proposals that contact people](../market-and-acquisition.md#proposals-that-contact-people),
+which names the sender now or asks the founder to choose.
 
 Carry forward applicable research and decisions; use [choose-test](choose-test.md)
 only for unresolved choices. Budget, window and stop/checkpoint conditions must
