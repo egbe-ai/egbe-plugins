@@ -5,6 +5,8 @@ For new or changed images also read [Chat-card production](../creative/chat-card
 This workflow creates/repairs only the authorized planned objects, all paused.
 It does not activate them or expand the approved campaign scope.
 Check the [minimum-budget note](readiness.md#minimum-daily-budget) before creation.
+Every ad's `target_url` must be a page on `egbe.app`; for any other host follow
+[destination choice](readiness.md#destination-choice) instead of creating objects.
 
 1. Resolve the selected campaign, requested configuration, creatives, tracking and
    recorded operations. If resuming, read existing owned objects before creating.

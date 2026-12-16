@@ -2,7 +2,8 @@
 
 Use the requested context hints, destination, daily budget, bidding, copy and
 assets. Resolve missing operation inputs before writing. For a copy edit,
-preserve unaffected settings.
+preserve unaffected settings. A destination outside `egbe.app` goes through
+[destination choice](readiness.md#destination-choice) before any assembly.
 
 Read [Chat-card production](../creative/chat-card.md) for format/policy requirements
 and the generate/upload/attach chain. Preserve the supplied assets and provenance.

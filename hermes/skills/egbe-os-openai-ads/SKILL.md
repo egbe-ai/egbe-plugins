@@ -113,6 +113,7 @@ reads an inclusive window. Omit both for the last 30 days. Unknown query names f
 
 | Request | Read |
 |---|---|
+| Choose where traffic goes; a destination outside `egbe.app` or a refused destination domain | [Destination choice](references/workflows/readiness.md#destination-choice) |
 | Inspect destination-specific requirements only | [Destination requirements](references/destination-requirements.md) |
 | Check account/product readiness | [Readiness](references/workflows/readiness.md) |
 | Assemble planned targeting and creatives | [Creative and targeting assembly](references/workflows/creative-assembly.md) |
@@ -126,6 +127,10 @@ reads an inclusive window. Omit both for the last 30 days. Unknown query names f
 
 ## Shared operating boundaries
 
+- Egbe's shared OpenAI Ads account can advertise only pages on `egbe.app`.
+  Before readiness, assembly or a build, confirm where the founder wants traffic
+  to go. For any other host, follow [Destination choice](references/workflows/readiness.md#destination-choice)
+  and create nothing with that URL.
 - Preserve the selected campaign, segment, offer, destination and approved daily
   budget. Reuse recorded provider IDs. A new request key is not recovery.
 - Create paused; launch only within explicit founder authorization or an

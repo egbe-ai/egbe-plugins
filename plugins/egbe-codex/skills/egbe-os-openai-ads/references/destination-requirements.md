@@ -8,6 +8,11 @@ For a complete visitor-path review, apply the `egbe-os-destination-readiness` sk
 this reference in one audit run. If missing locally, its full bundle is available
 at `GET $OS_URL/skills/destination-readiness`.
 
+- In Egbe's shared account the destination must be a page served on `egbe.app`.
+  Report any other host, including one reached through a redirect, frame or
+  proxy, as a blocker (`ad_destination_domain_not_approved`, observed 2026-12-15)
+  and repair it through "Destination choice" in `references/workflows/readiness.md`
+  of `egbe-os-openai-ads`.
 - For a chat-card, inspect the actual `creative.target_url` and its destination.
   The [campaign/creative documentation](https://developers.openai.com/ads/campaign-management)
   requires an HTTP(S) URL within 2,048 characters, accessible to OpenAI ad

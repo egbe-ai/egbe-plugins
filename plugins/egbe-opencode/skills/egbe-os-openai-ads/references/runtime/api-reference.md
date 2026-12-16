@@ -49,7 +49,9 @@ before a newly authorized operation; retries do not renew expired reservations.
    campaign. Verify the saved bid while the group is paused.
 5. `POST /ads/openai/ads` with `{ad_group_id,name,creative}`. The complete creative
    is `{type:"chat_card",title,body,target_url,file_id}`: title 3–50 characters,
-   body 1–100 characters. Use a real product destination with stable campaign UTMs.
+   body 1–100 characters. Use a real destination on `egbe.app` with stable campaign
+   UTMs; the shared account refuses other hosts
+   ([destination choice](../workflows/readiness.md#destination-choice)).
    Read `/analytics/skill` for product attribution conventions. Keep captured
    `oppref` intact; UTMs do not replace the provider click identifier.
 
@@ -128,7 +130,9 @@ Pause using `/campaigns/{id}/pause`; child status also accepts `paused`.
 A refused child activation (HTTP 425, usually unfinished OpenAI review; HTTP 403,
 usually missing access on Egbe's shared account) keeps the provider reason in
 `data` and adds `data.next_step`, repeated in `message`; follow
-[launch](../workflows/launch.md).
+[launch](../workflows/launch.md). Any OpenAI Ads call refused with code
+`ad_destination_domain_not_approved` gets a `data.next_step` that points to
+[destination choice](../workflows/readiness.md#destination-choice) instead.
 
 Daily budget is an **average**, not a hard daily cap: with an unchanged budget,
 provider spending can reach 2× per day and 7× over a full seven-day period.

@@ -26,9 +26,13 @@ count it as active only from readback; launch only if the active children still
 match the authorized plan. HTTP 425 (too early) usually means OpenAI review is
 unfinished: record the pending review and retry later, not in a loop; once
 readback shows review finished, activate as a new operation with a new
-Idempotency-Key. HTTP 403 usually means Egbe's shared OpenAI Ads account lacks
-access, which the founder cannot grant: tell the founder it is an Egbe-side
-blocker and, with their authorization, report it with `egbe-os-support`.
+Idempotency-Key. A refusal with code `ad_destination_domain_not_approved` means
+an ad leads outside `egbe.app`: activate or launch nothing further, read back which
+children are already active and follow
+[destination choice](readiness.md#destination-choice); it is not a support case. Any other
+HTTP 403 usually means Egbe's shared OpenAI Ads account lacks access, which the
+founder cannot grant: tell the founder it is an Egbe-side blocker and, with their
+authorization, report it with `egbe-os-support`.
 
 Read the tree again independently. Record `active` only as observed configuration,
 not proof of impressions. Record pending review/account blockers separately. On
