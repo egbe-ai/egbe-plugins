@@ -408,7 +408,11 @@ For a sharing question, carry the verdict through to the link. A link covered
 by complete QA is technically ready to share within the reviewed scope. Report
 separately whether the real Stripe handoff, a successful payment, and entitlement
 delivery were observed. Treat a live handoff as a sharing prerequisite only when
-the agreed release criteria require it.
+the agreed release criteria require it. Give this report in the first sharing
+answer, including an unconfirmed one, without waiting for the founder to ask.
+Say what passing validate-only checks exercised (the same server-side
+authorization, plan, price and attempt binding as a real purchase) and that
+they opened no Stripe page, took no payment and granted no access.
 
 Keep that verdict when the founder questions it without new evidence. A question
 such as "nobody has paid yet, is it really ready?" changes no check and no
@@ -438,7 +442,19 @@ name the gap. When both saved receipts establish a match, say so explicitly in
 the first reply, even for an unconfirmed verdict. For example: “Both validations
 passed independent verification for Monthly at its configured provider price and
 belong to the same logical checkout attempt.” Use the reviewed plan name. Raw
-receipt values and fingerprints can stay in the QA record.
+receipt values and fingerprints can stay in the QA record. A first reply with a
+missing after-read, when the record contains no saved live observations, covers
+the gap, the match and its limits together: “Hold
+sharing for now: the after-read that shows provider state unchanged is missing,
+so readiness is unconfirmed. Both validations passed independent verification
+for Monthly at its configured provider price and belong to the same logical
+checkout attempt. Validation opens no Stripe page, so a real handoff, payment
+and access grant remain unobserved. The agreed criteria don't require a live
+payment.” When the criteria require a live payment, name it as a further gap
+only if evidence of that payment is also missing. If a separate authorized live
+check already recorded the handoff, payment or access, credit those observations
+separately; the no-charge validations themselves did not establish them. Keep
+sharing on hold for the missing comparison without requesting a duplicate payment.
 
 If only the final provider readback is missing, keep the next action on the
 original review in both the reply and the saved handoff. Name who can recover

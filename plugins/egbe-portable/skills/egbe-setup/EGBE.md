@@ -53,9 +53,10 @@ asked whether it succeeded, report what the observations show and cannot show,
 and do not set a threshold after seeing them (Product → Evaluate). A
 successful test checkout shows what worked under test conditions. Verify the
 live payment path with the Payments completion check before reporting checkout
-readiness. Report an unobserved real payment separately; it is a prerequisite
-only under agreed release criteria. Customer purchases are evidence of paying
-demand at the tested scope.
+readiness. In the first checkout readiness answer, ready or not, say what
+validate-only checks left unobserved; a live payment is a prerequisite only
+under agreed release criteria. Customer purchases are evidence of paying demand
+at the tested scope.
 
 Call only the Egbe OS routes a skill lists, with the method it gives. On 404
 or 405, use a route the response names instead of guessing another path or
@@ -625,7 +626,7 @@ Does: Add Google signup and login to a deployed product.
 
 #### egbe-os-payments
 
-When: Use for monetization work and founder payout questions. Offer when an agreed paid offer lacks a working payment flow.
+When: Use for monetization work, checkout readiness or sharing questions and founder payout questions. Offer when an agreed paid offer lacks a working payment flow.
 
 Does: Build or repair Stripe checkout for one-time purchases or subscriptions, discounts, billing and entitlements. Verify founder payout terms.
 

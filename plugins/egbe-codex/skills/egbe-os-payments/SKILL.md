@@ -2,7 +2,7 @@
 name: egbe-os-payments
 description: Build or repair Stripe checkout for one-time purchases or subscriptions, discounts, billing and entitlements. Verify founder payout terms.
 metadata:
-  egbe-when: "Use for monetization work and founder payout questions. Offer when an agreed paid offer lacks a working payment flow."
+  egbe-when: "Use for monetization work, checkout readiness or sharing questions and founder payout questions. Offer when an agreed paid offer lacks a working payment flow."
   egbe-visible: "true"
   egbe-title: "Payments & subscriptions"
   egbe-description: "Accept payments, offer subscriptions and promo codes, and let customers manage their billing."
@@ -101,6 +101,24 @@ out of buyer-facing copy and drafts. Describe the deliverable in the draft and
 tell the founder which terms need confirmation. An existing Stripe page and a
 successful no-charge validation show only technical setup. Continue authorized
 preparation while coverage is pending.
+
+## Answer a checkout readiness question
+
+When the founder asks whether checkout is ready or a paid link can be shared,
+read the [completion check](references/workflows/product-checkout.md#completion)
+first. The first answer covers, without waiting to be asked:
+
+1. the verdict for the reviewed release and plan, or the missing check that
+   leaves it unconfirmed;
+2. which validations passed, and whether they belong to one logical checkout
+   attempt;
+3. what they left unobserved. A validate-only check opens no Stripe page, takes
+   no payment and grants no access, so it does not show the real handoff,
+   payment or access delivery. Report separately whether the record shows any
+   of them observed. Saying the agreed criteria do not require a live payment
+   does not say this; state both when both apply.
+
+A live payment is a sharing prerequisite only under agreed release criteria.
 
 ## Through the Egbe connector
 
