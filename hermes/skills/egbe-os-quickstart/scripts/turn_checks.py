@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Track workspace checks across commands and surface outstanding work at Stop.
 
-See --help and Quickstart for recovery. The private ledger lives outside the
-workspace with redacted details; `run` keeps command output and exit codes.
+See --help and Quickstart. The ledger is private, redacted, outside the workspace.
 """
 import errno
 import hashlib
@@ -309,16 +308,18 @@ def record_payment_readback(scope, *, due, captured=()):
     return recorded
 
 
-def pending_reminder(path=None):
+def pending_reminder(path=None, current=None, result=""):
+    mine = current and redact(current)
     try:
         failing = pending(path or ledger_path())
         if path is None and (setup := claude_setup_path(os.environ.get(CLAUDE_SESSION_ENV))):
             failing.extend(pending(setup))
     except (OSError, ValueError):
-        return ("Egbe could not verify the local check ledger. Run `turn_checks.py status` "
+        return (result + "Egbe could not verify the local check ledger. Run `turn_checks.py status` "
                 "before reporting completion. Report any verification still missing.")
     if not failing:
         return ""
+    failing.sort(key=lambda entry: entry["key"] != mine)
     # Types and positions only: shell arguments and labels may hold secrets.
     checks = []
     for number, entry in enumerate(failing[:MAX_LISTED_CHECKS], start=1):
@@ -330,6 +331,8 @@ def pending_reminder(path=None):
             kind = f"DENIED {kind}, possible permission denial"
         elif is_pending(entry):
             kind = f"PENDING {kind}, started without a recorded result"
+        if entry["key"] == mine:
+            kind += ", THIS command"
         checks.append(f"{number}. {kind} ({exit_text(entry)})")
     if len(failing) > MAX_LISTED_CHECKS:
         checks.append(f"… {len(failing) - MAX_LISTED_CHECKS} more open checks")
@@ -347,7 +350,10 @@ def pending_reminder(path=None):
         instructions += f" Setup-handoff is {SETUP_HANDOFF_DUE}."
     if any(entry["key"].startswith(PAYMENT_READBACK) for entry in failing):
         instructions += " " + PAYMENT_READBACK_DUE
-    return f"Egbe has {len(failing)} open check(s) in this workspace.\n" + "\n".join(checks) + "\n" + instructions
+    where = "in this workspace"
+    if result:
+        where += f", {len(failing) - (failing[0]['key'] == mine)} besides this command"
+    return f"{result}Egbe has {len(failing)} open check(s) {where}.\n" + "\n".join(checks) + "\n" + instructions
 
 
 def read_hook_event():
@@ -513,7 +519,7 @@ def remove_scratch(paths):  # temp files only; never a ledger or a marked worksp
 
 def run_command(arguments):
     """Forward stderr; return the exit code and whether a denial appeared."""
-    # Inherit streams for terminals and pipes selectors cannot watch.
+    # Inherit streams selectors cannot watch.
     if (os.name != "posix" or not hasattr(sys.stderr, "buffer") or sys.stderr.isatty()
             or not os.access(STDERR_FORWARDER, os.X_OK)):
         return subprocess.run(arguments).returncode, False
@@ -553,9 +559,17 @@ def run_command(arguments):
             if not denied:
                 sample = trailing + chunk
                 denied = bool(PERMISSION_DENIAL.search(sample))
-                # Keep enough to match a phrase split across reads.
+                # Keep a phrase split across reads.
                 trailing = sample[-32:]
         return process.wait(), denied or bool(PERMISSION_DENIAL.search(trailing + b"\n"))
+
+
+def reserved(key):
+    due = key == SETUP_HANDOFF and "setup-handoff is reserved for setup." or (
+        key.startswith(PAYMENT_READBACK) and PAYMENT_READBACK_DUE)
+    if due:
+        print("turn-checks: " + due, file=sys.stderr)
+    return bool(due)
 
 
 def run(arguments):
@@ -568,14 +582,9 @@ def run(arguments):
         print(USAGE, file=sys.stderr)
         return 2
     command = " ".join(arguments)
-    if (name or command) == SETUP_HANDOFF:
-        print("turn-checks: setup-handoff is reserved for setup.", file=sys.stderr)
+    if reserved(name or command):
         return 2
-    if (name or command).startswith(PAYMENT_READBACK):
-        print("turn-checks: " + PAYMENT_READBACK_DUE, file=sys.stderr)
-        return 2
-    # Record the start first, so a session that dies mid-command leaves it
-    # PENDING; commands inside it learn their running parent.
+    # A session that dies mid-command leaves it PENDING; nested commands learn their parent.
     record(name or command, command, 1, PENDING_DETAIL)
     os.environ[RUNNING_ENV] = json.dumps(running_parents() + [redact(name or command)])
     try:
@@ -588,9 +597,7 @@ def run(arguments):
     record(name or command, command, code, detail)
     if code != 0:
         print(f"turn-checks: recorded as failing (exit {code}).", file=sys.stderr)
-    reminder = pending_reminder()
-    if reminder:
-        print(reminder, file=sys.stderr)
+    finish(code, name or command)
     if detail:
         print(f"turn-checks: {PERMISSION_RECOVERY}", file=sys.stderr)
     return code
@@ -614,7 +621,7 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def probe_once(url, timeout):
-    """(status, None, False) for an answer, else (None, reason, whether retrying is futile)."""
+    """(status, None, False) for an answer, else (None, reason, retrying is futile)."""
     # Loopback only: accept a dev server's self-signed certificate.
     context = ssl.create_default_context()
     context.check_hostname = False
@@ -661,11 +668,7 @@ def probe(arguments):
         return 2
     command = PROBE_PREFIX + url
     key = name or command
-    if key == SETUP_HANDOFF:
-        print("turn-checks: setup-handoff is reserved for setup.", file=sys.stderr)
-        return 2
-    if key.startswith(PAYMENT_READBACK):
-        print("turn-checks: " + PAYMENT_READBACK_DUE, file=sys.stderr)
+    if reserved(key):
         return 2
     record(key, command, 1, PENDING_DETAIL)
     deadline = time.monotonic() + wait
@@ -678,7 +681,7 @@ def probe(arguments):
     if status_code is not None and status_code < 400:
         record(key, command, 0)
         print(f"turn-checks: {shown} answered HTTP {status_code}; probe passed.")
-        return finish_probe(0)
+        return finish(0, key)
     if status_code is not None:
         answer = f"HTTP {status_code}"
     elif final:
@@ -689,11 +692,11 @@ def probe(arguments):
     record(key, command, 1, f"{DENIAL_MARKER} {answer}" if denied else answer)
     recovery = f"turn-checks: {PERMISSION_RECOVERY}" if denied else PROBE_RECOVERY
     print(f"turn-checks: {shown} {answer}; recorded as failing (exit 1). {recovery}", file=sys.stderr)
-    return finish_probe(1)
+    return finish(1, key)
 
 
-def finish_probe(code):
-    reminder = pending_reminder()
+def finish(code, key):
+    reminder = pending_reminder(None, key, f"turn-checks: this command exited {code}. ")
     if reminder:
         print(reminder, file=sys.stderr)
     return code

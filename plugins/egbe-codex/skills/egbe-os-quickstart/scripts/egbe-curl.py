@@ -290,7 +290,7 @@ CERTIFICATE_EXITS = {35: "TLS handshake failed", 51: "server certificate rejecte
 UNREACHED_EXITS = {5: "proxy name not resolved", 6: "host name not resolved", 7: "could not connect"}
 # These can also stop after Egbe received the request.
 INTERRUPTED_EXITS = {28: "timed out", 56: "connection or proxy tunnel failed"}
-# Shell conventions when curl itself cannot run: 126 refused to start (EPERM/EACCES), 127 not found.
+# Shell codes when curl cannot run: 126 refused to start (EPERM/EACCES), 127 not found.
 LAUNCH_REFUSED, LAUNCH_MISSING = 126, 127
 ENVIRONMENT_GUIDE = "See the Egbe quickstart's references/environment.md."
 
@@ -519,7 +519,7 @@ def trailer_release(release):
 
 def trailer(status, request_id, method, url, release=None):
     path = urlsplit(url).path or "/"
-    # Quotes and backslashes are encoded too, so the line reads the same inside a JSON string.
+    # Quotes and backslashes too: the line reads the same inside a JSON string.
     path = re.sub(r'[^\x21-\x7e]|["\\]', lambda match: quote(match[0]), path)[:200]
     return f"egbe-curl: status={status} request_id={request_id} route={method} {path} catalog={trailer_release(release)}"
 
@@ -590,7 +590,7 @@ def run_traced(args, arguments, url, release_connection=None, *, project_base=No
             if not recorded:
                 line = ("egbe-curl: could not record the payment provider check. "
                         + turn_checks.PAYMENT_READBACK_DUE + "\n" + line)
-        reminder = turn_checks.pending_reminder()
+        reminder = turn_checks.pending_reminder(None, label, f"egbe-curl: this request exited {code} (HTTP {status}). ")
         if reminder:
             line = reminder + "\n" + line
     if code == 0 and status == "200" and request_id != "-" and release_business and release_connection:
@@ -741,7 +741,7 @@ def main():
             # next success clears a refusal for any hand-built analytics path.
             label = f"egbe-curl POST {egbe_base(environment).path.rstrip('/')}/analytics"
             turn_checks.record(label, label, 2, "refused: use register_site.py")
-            reminder = turn_checks.pending_reminder()
+            reminder = turn_checks.pending_reminder(None, label, "egbe-curl: this request was refused (exit 2). ")
             if reminder:
                 print(reminder, file=sys.stderr)
         return 2
