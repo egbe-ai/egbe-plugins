@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Track workspace checks across commands and surface outstanding work at Stop.
 
-See --help for commands and Quickstart for permission, timeout and setup
-recovery. The private ledger lives outside the workspace and stores redacted
-check details. The run wrapper preserves command output and exit codes.
+See --help and Quickstart for recovery. The private ledger lives outside the
+workspace with redacted details; `run` keeps command output and exit codes.
 """
 import errno
 import hashlib
@@ -32,7 +31,7 @@ MAX_LEDGER_BYTES = 1024 * 1024
 MAX_STOP_INPUT = 4 * 1024 * 1024
 MAX_LISTED_CHECKS = 8
 USAGE = ("usage: turn_checks.py run [--name <label>] -- <command> [arguments...] | "
-         "probe [--name <label>] [--wait <seconds>] <local URL> | setup-start | status | "
+         "probe [--name <label>] [--wait <seconds>] <local URL> | setup-start | status [--remove <file>...] | "
          "resolve <check> <reason> | clear [--reported]\n"
          "Run each Egbe request or verification script in its own shell tool call.")
 SECRET_VALUE = re.compile(
@@ -78,7 +77,6 @@ PROBE_RECOVERY = ("The local server did not pass this probe. Read its saved log 
 
 
 def ledger_path(directory=None):
-    """The ledger file for the workspace at directory (the current one by default)."""
     configured = os.environ.get(LEDGER_ENV)
     if configured:
         return configured
@@ -93,38 +91,44 @@ def ledger_directory():
 
 
 def claude_setup_path(session):
-    """The Claude prompt's setup marker is separate from the workspace ledger."""
+    """The Claude prompt's setup marker, separate from the workspace ledger."""
     if not isinstance(session, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", session):
         return None
     digest = hashlib.sha256(session.encode()).hexdigest()[:32]
     return os.path.join(ledger_directory(), f"claude-setup-{digest}.jsonl")
 
 
+def marker(folder, guard=False):  # lookups follow the volume's letter case
+    for name in ".env.local", ".git":
+        try:
+            if stat.S_ISREG(os.stat(os.path.join(folder, name)).st_mode) or name == ".git":
+                return name
+        except OSError as error:
+            if guard and error.errno != errno.ENOENT:
+                print(f"turn-checks: kept the workspace: {error.strerror}.", file=sys.stderr)
+                return name
+
+
 def workspace_root(directory):
-    """The nearest ancestor holding `.env.local`, else the Git top level, else directory itself."""
-    start = os.path.realpath(directory)
-    git_root = None
-    current = start
-    while True:
-        if os.path.isfile(os.path.join(current, ".env.local")):
-            return current
-        if git_root is None and os.path.exists(os.path.join(current, ".git")):
-            git_root = current
-        parent = os.path.dirname(current)
-        if parent == current:
-            return git_root or start
-        current = parent
+    """The nearest ancestor with `.env.local`, else the Git top level, else directory."""
+    start = here = os.path.realpath(directory)
+    git = None
+    while (found := marker(here)) != ".env.local":
+        git = git or found and here
+        if here == (here := os.path.dirname(here)):
+            return git or start
+    return here
 
 
 def redact(text):
-    """text with credentials and URL query strings removed, shortened for display."""
+    """text without credentials or URL queries, shortened."""
     text = URL_QUERY.sub(lambda match: match[1] + "?…", text)
     text = SECRET_VALUE.sub(lambda match: (match[1] or match[2] or match[3]) + "…", text)
     return text if len(text) <= MAX_COMMAND else text[:MAX_COMMAND - 1] + "…"
 
 
 def record(key, command, code, detail=None, path=None):
-    """Append one check result; a ledger that cannot be written is skipped silently."""
+    """Append one check result; an unwritable ledger is skipped silently."""
     path = path or ledger_path()
     entry = {"key": redact(key), "command": redact(command), "exit": int(code), "at": round(time.time())}
     if detail:
@@ -162,18 +166,17 @@ PAYMENT_SNAPSHOT_LIMIT = ("A fetched snapshot is a current, bounded provider rea
 
 
 def open_setup_handoff(path=None):
-    """Record the setup handoff as still owed: the reply that ends setup has not been given yet."""
     path = path or claude_setup_path(os.environ.get(CLAUDE_SESSION_ENV))
     return record(SETUP_HANDOFF, SETUP_HANDOFF, 1, SETUP_HANDOFF_DUE, path)
 
 
 def skipped():
-    """Whether the caller opted out of recording (a skill script making its own requests)."""
+    """A skill script making its own requests opted out."""
     return os.environ.get(SKIP_ENV) == "1"
 
 
 def private_directory(directory):
-    """Whether directory is a real directory owned by this user and closed to others."""
+    """A real directory owned by this user, closed to others."""
     try:
         info = os.lstat(directory)
     except OSError:
@@ -183,7 +186,6 @@ def private_directory(directory):
 
 
 def latest(path=None, strict=False):
-    """The current result of each check, ordered by when its latest result arrived."""
     try:
         with open(path or ledger_path(), encoding="utf-8", errors="strict" if strict else "replace") as stream:
             return latest_entries(stream, strict=strict)
@@ -217,17 +219,14 @@ def latest_entries(lines, strict=False):
 
 
 def is_denied(entry):
-    """Whether a still-failing check was recorded with the permission-denial recovery note."""
     return bool(entry["exit"]) and str(entry.get("detail", "")).startswith(DENIAL_MARKER)
 
 
 def is_pending(entry):
-    """Whether a wrapped command started but never recorded its result."""
     return bool(entry["exit"]) and str(entry.get("detail", "")).startswith(PENDING_MARKER)
 
 
 def is_probe(entry):
-    """Whether the check is a `probe` of a local server."""
     return entry["command"].startswith(PROBE_PREFIX)
 
 
@@ -236,7 +235,7 @@ def exit_text(entry):
 
 
 def running_parents():
-    """Keys of the wrapped commands this process runs inside, which are still in progress, not pending."""
+    """Keys of wrapped commands enclosing this process."""
     try:
         keys = json.loads(os.environ.get(RUNNING_ENV) or "[]")
     except ValueError:
@@ -250,13 +249,11 @@ def without_running_parents(entries):
 
 
 def check_label(entry):
-    """A named check's label, else its command."""
     return repr(entry["key"]) if entry["key"] != entry["command"] else entry["command"]
 
 
 def describe(entry):
-    # Older wrapped checks stored the recovery wording. Use the current
-    # handoff at render time and keep the probe's recorded diagnostic.
+    # Render the current handoff, not old stored wording; keep probe diagnostics.
     recorded_detail = DENIAL_MARKER if is_denied(entry) and not is_probe(entry) else entry.get("detail")
     detail = f" ({recorded_detail})" if recorded_detail else ""
     if entry["key"].startswith(PAYMENT_READBACK):
@@ -266,7 +263,7 @@ def describe(entry):
 
 
 def pending(path):
-    """Read an automatic check's private, bounded ledger without following the file."""
+    """Read an automatic check's private, bounded ledger without following links."""
     directory = os.path.dirname(os.path.abspath(path))
     if not os.path.lexists(directory):
         return []
@@ -291,7 +288,7 @@ def pending(path):
 
 
 def open_payment_readbacks():
-    """Capture the checks a subsequent provider read can satisfy."""
+    """Capture the checks a later provider read can satisfy."""
     try:
         return tuple(entry["key"] for entry in pending(ledger_path()) if entry["key"].startswith(PAYMENT_READBACK))
     except (OSError, ValueError):
@@ -299,7 +296,7 @@ def open_payment_readbacks():
 
 
 def record_payment_readback(scope, *, due, captured=()):
-    """Match a completed read to checks that existed before that request."""
+    """Match a completed read to checks that existed before it."""
     digest = hashlib.sha256(scope.encode()).hexdigest()[:32]
     prefix = f"{PAYMENT_READBACK}{digest}:"
     if due:
@@ -322,8 +319,7 @@ def pending_reminder(path=None):
                 "before reporting completion. Report any verification still missing.")
     if not failing:
         return ""
-    # Report types and positions only. The ledger may contain secrets in shell
-    # arguments or arbitrary text in labels; leave both for explicit inspection.
+    # Types and positions only: shell arguments and labels may hold secrets.
     checks = []
     for number, entry in enumerate(failing[:MAX_LISTED_CHECKS], start=1):
         kind = "setup-handoff" if entry["key"] == SETUP_HANDOFF else (
@@ -363,7 +359,6 @@ def read_hook_event():
 
 
 def codex_stop():
-    """Codex invokes this through the installed marketplace package."""
     event = read_hook_event()
     if event.get("hook_event_name") != "Stop" or event.get("stop_hook_active"):
         return 0
@@ -377,7 +372,7 @@ def codex_stop():
 
 
 def claude_hook():
-    """Arm, check or expire only the local handoff for this native Claude session."""
+    """Arm, check or expire the local handoff for this native Claude session."""
     event = read_hook_event()
     path = claude_setup_path(event.get("session_id"))
     if path is None or event.get("agent_id"):
@@ -405,7 +400,6 @@ def claude_hook():
 
 
 def denied_next_step(entry):
-    """Describe the available recovery for a denied check in the final reply."""
     shown = " ".join(entry["command"].split())
     label = " ".join(check_label(entry).split())
     return (f"NEXT STEP for DENIED check {label} ({exit_text(entry)}): In your final reply, report the open "
@@ -421,7 +415,7 @@ def denied_next_step(entry):
 
 
 def status(path=None, out=sys.stdout):
-    """Print the recorded checks; 1 while any is still failing, else 0."""
+    """Print the recorded checks; 1 while any fails, else 0."""
     try:
         entries = local_checks(path, strict=True)
     except (OSError, ValueError):
@@ -459,10 +453,67 @@ def status(path=None, out=sys.stdout):
     return 1
 
 
+SEARCH = getattr(os, "O_PATH", getattr(os, "O_SEARCH", os.O_RDONLY))
+
+
+def open_folder(folder, held):  # no symlinks or held folders
+    descriptor = os.open(os.sep, SEARCH)
+    for part in [*filter(None, folder.split(os.sep)), None]:
+        try:
+            if any(os.path.samestat(os.fstat(descriptor), kept) for kept in held):
+                raise OSError(0, "a protected folder")
+            if part is None:
+                return descriptor
+            child = os.open(part, SEARCH | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=descriptor)
+        except BaseException:
+            os.close(descriptor)
+            raise
+        os.close(descriptor)
+        descriptor = child
+
+
+def remove_scratch(paths):  # temp files only; never a ledger or a marked workspace
+    if not ({os.open, os.stat, os.unlink} <= os.supports_dir_fd and hasattr(os, "O_NOFOLLOW")):
+        print("turn-checks: kept all scratch files: this runtime cannot delete within a checked folder.")
+        return
+    roots = [os.path.realpath(root) + os.sep for root in (tempfile.gettempdir(), "/tmp")]
+    work = workspace_root(".")
+    marked = work + os.sep not in roots or bool(marker(work, True))
+    held = []  # by identity: one file can have two names (letter case, links)
+    for path in [ledger_directory(), ledger_path()] + [work] * marked:
+        try:
+            held.append(os.stat(path))
+        except FileNotFoundError:
+            pass
+        except OSError as error:
+            print(f"turn-checks: kept all scratch files: {error.strerror}.")
+            return
+    removed = missing = 0
+    for given in paths:
+        folder, name = os.path.realpath(os.path.dirname(os.path.abspath(given))), os.path.basename(given)
+        path, at = os.path.join(folder, name), None
+        try:
+            if name and any(map(path.startswith, roots)):
+                at = open_folder(folder, held)
+                found = os.stat(name, dir_fd=at, follow_symlinks=False)
+                if stat.S_ISREG(found.st_mode) and not any(os.path.samestat(found, file) for file in held):
+                    os.unlink(name, dir_fd=at)
+                    removed += 1
+                    continue
+            raise OSError(0, "not a regular file in the temp folder")
+        except FileNotFoundError:
+            missing += 1
+        except OSError as error:
+            print(f"turn-checks: kept {redact(given)!r}: {error.strerror}.", file=sys.stderr)
+        finally:
+            if at is not None:
+                os.close(at)
+    print(f"turn-checks: removed {removed} scratch file(s)" + (f"; {missing} not found." if missing else "."))
+
+
 def run_command(arguments):
-    """Forward diagnostic stderr and return the exit code and whether a denial appeared."""
-    # Keep interactive terminal behavior and use inherited streams on hosts
-    # where selectors cannot monitor subprocess pipes.
+    """Forward stderr; return the exit code and whether a denial appeared."""
+    # Inherit streams for terminals and pipes selectors cannot watch.
     if (os.name != "posix" or not hasattr(sys.stderr, "buffer") or sys.stderr.isatty()
             or not os.access(STDERR_FORWARDER, os.X_OK)):
         return subprocess.run(arguments).returncode, False
@@ -482,13 +533,12 @@ def run_command(arguments):
                 drain_deadline = time.monotonic() + 0.1
             ready = selector.select(timeout=0.1)
             if drain_deadline is not None and (not ready or time.monotonic() >= drain_deadline):
-                # Hand off the open pipe before closing our reader so an
-                # inherited writer can still reach the original stderr.
+                # Hand off the pipe so inherited writers still reach stderr.
                 try:
                     subprocess.Popen([STDERR_FORWARDER, "-u"], stdin=process.stderr, stdout=sys.stderr,
                                      stderr=subprocess.DEVNULL, start_new_session=True)
                 except OSError:
-                    # Preserve output if the environment will not start the relay.
+                    # Keep reading if the relay cannot start.
                     can_handoff = False
                     drain_deadline = None
                 else:
@@ -503,7 +553,7 @@ def run_command(arguments):
             if not denied:
                 sample = trailing + chunk
                 denied = bool(PERMISSION_DENIAL.search(sample))
-                # Keep enough bytes to match a phrase split across reads.
+                # Keep enough to match a phrase split across reads.
                 trailing = sample[-32:]
         return process.wait(), denied or bool(PERMISSION_DENIAL.search(trailing + b"\n"))
 
@@ -524,9 +574,8 @@ def run(arguments):
     if (name or command).startswith(PAYMENT_READBACK):
         print("turn-checks: " + PAYMENT_READBACK_DUE, file=sys.stderr)
         return 2
-    # Record the start first: if the interactive session times out or closes
-    # before the command finishes, the check stays open as PENDING. Commands
-    # inside it are told which entry is their own running parent.
+    # Record the start first, so a session that dies mid-command leaves it
+    # PENDING; commands inside it learn their running parent.
     record(name or command, command, 1, PENDING_DETAIL)
     os.environ[RUNNING_ENV] = json.dumps(running_parents() + [redact(name or command)])
     try:
@@ -548,7 +597,6 @@ def run(arguments):
 
 
 def loopback_url(url):
-    """Whether url is an http(s) URL on this machine's loopback interface."""
     try:
         parts = urllib.parse.urlsplit(url)
         host = parts.hostname
@@ -566,8 +614,8 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def probe_once(url, timeout):
-    """(HTTP status, None, False) for an answer, else (None, reason, whether a retry cannot help)."""
-    # Loopback only: a local dev server's self-signed certificate is accepted.
+    """(status, None, False) for an answer, else (None, reason, whether retrying is futile)."""
+    # Loopback only: accept a dev server's self-signed certificate.
     context = ssl.create_default_context()
     context.check_hostname = False
     context.verify_mode = ssl.CERT_NONE
@@ -582,8 +630,7 @@ def probe_once(url, timeout):
     except (urllib.error.URLError, OSError, ValueError, http.client.HTTPException) as error:
         reason = getattr(error, "reason", error)
         text = getattr(reason, "strerror", None) or str(reason) or type(reason).__name__
-        # A refused, reset or timed-out connection can be a server still starting;
-        # a denial, a TLS failure or an answer that is not HTTP will not change.
+        # Refused/reset/timeout may be a server starting; denial, TLS or non-HTTP is final.
         final = (getattr(reason, "errno", None) in {errno.EACCES, errno.EPERM}
                  or bool(PERMISSION_DENIAL.search(text.encode() + b"\n"))
                  or isinstance(reason, (ssl.SSLError, http.client.HTTPException)))
@@ -639,7 +686,6 @@ def probe(arguments):
     else:
         answer = f"no answer within {wait:g}s: {reason}"
     denied = status_code is None and bool(PERMISSION_DENIAL.search(reason.encode() + b"\n"))
-    # A denied connection is a DENIED check, with the founder-approval next step.
     record(key, command, 1, f"{DENIAL_MARKER} {answer}" if denied else answer)
     recovery = f"turn-checks: {PERMISSION_RECOVERY}" if denied else PROBE_RECOVERY
     print(f"turn-checks: {shown} {answer}; recorded as failing (exit 1). {recovery}", file=sys.stderr)
@@ -663,7 +709,9 @@ def main(argv=None):
         return run(arguments)
     if action == "probe":
         return probe(arguments)
-    if action == "status" and not arguments:
+    if action == "status" and (not arguments or (arguments[0] == "--remove" and len(arguments) > 1)):
+        if arguments:
+            remove_scratch(arguments[1:])
         return status()
     if action == "setup-start" and not arguments:
         if open_setup_handoff():
@@ -697,8 +745,7 @@ def main(argv=None):
     if action == "clear" and arguments in ([], ["--reported"]):
         path = ledger_path()
         try:
-            # An acknowledged reset can recover from a damaged record. A
-            # readable setup handoff still has to be resolved separately.
+            # A reported reset recovers a damaged record; the handoff resolves separately.
             failing = [entry for entry in local_checks(strict=not arguments) if entry["exit"]]
         except (OSError, ValueError):
             print(f"turn-checks: could not read the ledger at {path!r}, so it was kept. "
