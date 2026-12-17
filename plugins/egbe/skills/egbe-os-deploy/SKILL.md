@@ -360,9 +360,10 @@ history. Track a build with the request in `data.poll` of the `POST /deploy`
 response, `GET /deploy/<slug>/deploys/<deployId>`. A release ID cannot be used as a
 deploy ticket. There is no `GET /deploy/<slug>/deploys` collection.
 
-Both status reads already retry a brief Site Gateway outage. A 502, 503 or
-504 with `data.error: "upstream_unavailable"` means the read still failed, not
-that the app or build failed: wait briefly and repeat the request in
+The status reads and the app list (`GET /deploy`) already retry a brief Site
+Gateway outage. A 502, 503 or 504 with `data.error: "upstream_unavailable"`
+means the read still failed, not that the app or build failed: wait briefly and
+repeat the request in
 `data.poll`. If a few spaced retries still answer `upstream_unavailable`, stop
 and report the status check as open; do not redeploy.
 
