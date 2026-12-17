@@ -286,6 +286,11 @@ When the backend reports an unknown table, OS returns 404. System tables
 such as `_storage` can be read by name and are omitted from discovery. A page
 too large to return gives 413; export from a workspace instead.
 
+Each page also has `read_at`: the read's time (`utc`, `ms`, `weekday`) and
+the starts of the current UTC calendar week and of the last 7 days, as UTC text
+and in `_creationTime` milliseconds (`utc_week_start_ms`, `utc_7d_start_ms`).
+The week starts on Monday in UTC; compute another boundary when the report's
+time zone or week start differs.
 For a time-bounded count, confirm the record timestamp field and the report's
 time zone, start and cutoff. Apply that window across all pages and give the
 source and window with the count. Use the calendar boundary for a calendar
