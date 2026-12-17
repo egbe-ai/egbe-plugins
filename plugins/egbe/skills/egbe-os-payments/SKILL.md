@@ -212,6 +212,11 @@ Read only the workflow relevant to the requested payment capability.
   product database as the source of account entitlement state.
 - For signed-webhook Checkout, use the [completion check](references/workflows/product-checkout.md#completion)
   to report technical readiness for the reviewed release or name a missing check.
+  For a missing check, also say who recovers it and who assesses it, what
+  restarts the review and where the handoff is saved (local only with a
+  read-only Egbe key, or not saved without an authorized writable
+  destination); for a missing provider after-read, the assessment is the
+  comparison with the saved baseline.
   Report the real Stripe handoff, payment and entitlement delivery separately.
 - Treat working Auth as an upstream input. Reuse its private validation identity
   and normal server-side session lookup for authenticated Billing work instead

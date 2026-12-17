@@ -82,6 +82,9 @@ with missing attribution, as described above.
 Recommend continuing to an agreed checkpoint, fixing a demonstrated problem,
 testing an explained change, stopping, or cautiously expanding. State why, the
 expected benefit, cost/risk and the evidence needed for the next decision.
+In the same reply, say who obtains that evidence (or ask who can) and who
+assesses it, what restarts the decision and where its checkpoint is saved (or
+marked not saved when no authorized writable destination is available).
 Inconclusive can be the right answer, but not indefinite observation without a
 decision point. Neither weak delivery nor a noisy good result warrants an
 automatic bid or budget increase. Stopping spend and finishing evaluation are

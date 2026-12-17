@@ -457,10 +457,15 @@ separately; the no-charge validations themselves did not establish them. Keep
 sharing on hold for the missing comparison without requesting a duplicate payment.
 
 If only the final provider readback is missing, keep the next action on the
-original review in both the reply and the saved handoff. Name who can recover
-the matching after-read for the original binding and validation window and
-compare it with the saved baseline. Use a later `GET /payments/evidence` for
-that comparison only when its binding, window and result coverage match.
+original review in both the reply and the saved handoff. Name who recovers
+the matching after-read for the original binding and validation window (or ask
+who can) and who compares it with the saved baseline. Say what restarts the
+review and where the handoff is saved, including whether it is synced to the
+artifact store or only local; a read-only Egbe key still allows an authorized
+local save. Without an authorized writable destination, or when the founder
+keeps the work read-only, name the path and mark it not saved. Use a later
+`GET /payments/evidence` for that comparison only when its binding, window and
+result coverage match.
 The endpoint returns a current, bounded project snapshot. Check its
 `limitations`, `truncated` and `result_limit_applied` before using it as
 evidence of unchanged state. Record mismatched or incomplete reads separately.
