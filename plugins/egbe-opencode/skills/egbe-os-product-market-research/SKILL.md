@@ -103,6 +103,10 @@ The caller need not know an internal workflow ID. Select the operations that
 serve the question; their real input dependencies, not a fixed catalog sequence,
 determine execution order. Finishing a section does not stop the surrounding task.
 
+When the research should inform what to sell, the calling method decides which
+customer-problem and positioning evidence the brief plans or defers; see the
+market playbook's "Establish the question".
+
 For a product keyword report with click prices, use the Keyword reports
 section of the market and acquisition playbook's Google Search method for
 the founder-facing result. This applies to both local and connector work.

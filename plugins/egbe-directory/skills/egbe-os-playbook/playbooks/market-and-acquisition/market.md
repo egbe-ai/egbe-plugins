@@ -33,10 +33,21 @@ existing notes for that study or use `egbe-docs/research/<id>/brief.md`. Record 
 question, relevant evidence, scope, deliverable, timing and limits in a few bullets.
 Include known costs, unresolved billing or spending-cap questions, the current
 approval status and who owns the next step. Update superseded estimates in place.
-Link to sources and tell the founder where you saved the brief. If only planning is
-authorized, save within the local permissions and leave collection, job submission
-and polling pending. Publish the brief remotely only within the project's write
-authorization.
+Link to sources and tell the founder where you saved the brief and which choice is
+theirs next, such as approving the planned collection, a paid step or a narrower
+scope. If only planning is authorized, save within the local permissions and leave
+collection, job submission and polling pending. Publish the brief remotely only
+within the project's write authorization.
+
+When the research should inform what to sell, the brief plans proportionate
+evidence for the customer problem and for positioning, not only competitor
+prices and paid features: for each planned source, say which customer need or
+reason to choose this offer over an alternative it would test. Prices and
+features show what is sold, not why buyers choose it. If that evidence is out of
+scope now, name both the customer problem and the reason to choose this offer as
+deferred gaps and narrow the deliverable, for example to a price and feature
+landscape instead of offer hypotheses. Tell the founder what the narrowed result
+cannot answer before the offer is chosen.
 
 A narrow operation can use a short assignment in the existing task or explicit
 inputs; no fixed form is needed. Use search, scraping, keyword data or
