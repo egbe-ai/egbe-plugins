@@ -242,7 +242,8 @@ workspace with Git can keep using the push flow above.
    `GET /git/repos/<owner>/<repo>/file` and `path`, `ref=<commit>`: `content` is
    UTF-8 text or, with `encoding: "base64"`, binary. Repeat with
    `offset=<next_offset>` until `next_offset` is null. Files over 10 MB are not
-   readable here.
+   readable here. There is no `contents`, `raw` or `blob` path, and `<owner>` is
+   always required: take it from `GET /git/repos`.
 3. Commit. A small change is one request:
 
    ```json
