@@ -1,13 +1,13 @@
 {
-  "version": "0.1.251",
-  "commit": "89b0a14a1b0cef07d8765e884e60678685faf44a",
+  "version": "0.1.252",
+  "commit": "f2b3d409e0a79266ffdd943e60deb2bc75ffe312",
   "files": {
     "LICENSE": "31466a3cfd5e56e90893ddf905dda35fa9720d595aab1e3c9283ec9ab712ca1c",
     "README.md": "f182e4c25783bbdc88b78a6eead06040fe24600db55440aa76454afb7f74a589",
     "__init__.py": "9c4f5b0f675b63ad2f57aeb19d7fd9d244e3483b7500641b28e8fb5baec9be89",
     "after-install.md": "6f53ee0eaf633e2e8a96586515a82bfacf5902946c8f02b6ce50cfa75bbf4def",
     "draft.py": "0ae11ef86398eccd3cef1de9db89c0ac4b19d263eabcd663a3f4aed6dcda5159",
-    "plugin.yaml": "82404f2191bbb769f00780731eda633d4f7fcfa1fa05a78540f529b295ad2bd4",
+    "plugin.yaml": "0ee8201312884cae613edc718510a236c5108cbd0f83e69fff30374d630b5dd2",
     "session_log.py": "12d947a4f2d8e12042217f4714e53d5db1f96850c8e817bd5f762d30209a9b57",
     "skills/.egbe-catalog/manifest.json": "4f9e9a0c1773138b135573075ba5b0e1f43f43f4136188b1dd998fd763e640f7",
     "skills/egbe/SKILL.md": "39fbd8f47db72c17f731054305b97d96a8554443736fc091dbc4d61427a867d0",
@@ -477,7 +477,7 @@
     "skills/egbe-os-tools/references/theona.md": "1dd80cc1acb3941d344ba2c819587a5a8157ae37dcb80d78413597fcc4a6874b",
     "skills/egbe-os-wallet/SKILL.md": "b7446ff968785b4f82b468921d0c0547179067247025cd0e543b07e43bce65e8",
     "skills/egbe-setup/EGBE.md": "cd2c6ddcdd587d057ac2aa53382a44bd9eea86439211938cc131af7b11ae2e7e",
-    "skills/egbe-setup/SKILL.md": "d93f5caf30f708b0e262d181e30c4acb10b07b97fd5cdef61aedd8edb40f04ec",
+    "skills/egbe-setup/SKILL.md": "1f57e3b2b7333f9618299e69b88c857e258b65e20c565d2d41ac48dab88a1bdb",
     "skills/egbe-setup/references/project.md": "10cde15fabfa56ccd348c1f5413c738ec02ad5df432071dd55e46a7f4da4b980",
     "updater.py": "a88c13fc3f070f1b5ceeedcf3b31197d46af0b27a4c08c2d24c413ff691630c1"
   },
