@@ -31,7 +31,7 @@ MAX_STOP_INPUT = 4 * 1024 * 1024
 MAX_LISTED_CHECKS = 8
 USAGE = ("usage: turn_checks.py run [--name <label>] -- <command> [arguments...] | "
          "probe [--name <label>] [--wait <seconds>] <local URL> | setup-start | status [--remove <file>...] | "
-         "resolve <check> <reason> | clear [--reported]\n"
+         "resolve <check> <reason> | resolve setup-handoff <priority> <deliverable> | clear [--reported]\n"
          "Run each Egbe request or verification script in its own shell tool call.")
 SECRET_VALUE = re.compile(
     r"(?i)((?:authorization|x-api-key|cookie)\s*:\s*)[^'\"\n]+"
@@ -152,7 +152,16 @@ def record(key, command, code, detail=None, path=None):
 SETUP_HANDOFF = "setup-handoff"
 SETUP_HANDOFF_DUE = ("owed: give verified setup state and open items. State the grounded goal or ask one goal "
                      "question and say what you will prepare. Give a concrete next step and deliverable. If access "
-                     "blocks setup, give the recovery step. Resolve setup-handoff with that step before sending")
+                     "blocks setup, give the recovery step. Before sending, resolve it with both as the reply names "
+                     "them (if the founder declined questions, the step's purpose as the priority): "
+                     "`resolve setup-handoff \"<priority or goal question>\" \"<next step and deliverable>\"`")
+# Kept beside the ledger, which `clear` may delete before Stop. Words compare by 5-letter stems.
+HANDOFF_REPLY = ".handoff-reply.json"
+HANDOFF_FILLER = {"about", "after", "befor", "deliv", "first", "prepa", "prior", "quest", "their", "which", "would"}
+# A part counts in a sentence that hands it off now: a forward cue, no past or negated framing.
+HANDOFF_NOW = re.compile(r"\b(?:next|will|now|start|priority|goals?|focus|plan|recommend)\b|['’]ll\b|\?")
+HANDOFF_NOT_NOW = re.compile(r"\b(?:not?|never|neither|nor|prior|previous|earlier|existing|already|records?|was|"
+                             r"were|had)\b|n['’]t\b")
 CLAUDE_LOCAL_SETUP_TOOLS = ("mcp__egbe__egbe_local_setup", "mcp__plugin_egbe_egbe__egbe_local_setup")
 PAYMENT_READBACK = "payment-readback:"
 PAYMENT_SNAPSHOT = "Payment provider snapshot"
@@ -167,6 +176,32 @@ PAYMENT_SNAPSHOT_LIMIT = ("A fetched snapshot is a current, bounded provider rea
 def open_setup_handoff(path=None):
     path = path or claude_setup_path(os.environ.get(CLAUDE_SESSION_ENV))
     return record(SETUP_HANDOFF, SETUP_HANDOFF, 1, SETUP_HANDOFF_DUE, path)
+
+
+def handoff_words(text):
+    return {word[:5] for word in re.findall(r"\w{5,}", text.casefold())} - HANDOFF_FILLER
+
+
+def handoff_gap(path, reply):
+    """The resolved handoff's parts this reply leaves out; read once, at the next Stop."""
+    try:
+        parts = json.loads(read_private(path + HANDOFF_REPLY) or "null")
+        os.unlink(path + HANDOFF_REPLY)
+    except (OSError, ValueError):
+        return ""
+    if not isinstance(reply, str) or not isinstance(parts, list):
+        return ""
+    now = [s for s in re.split(r"(?<=[.!?;])\s+|\n", reply.casefold())
+           if HANDOFF_NOW.search(s) and not HANDOFF_NOT_NOW.search(s)]
+    # A part named only in short words (SEO, ads) must appear as written.
+    missing = [part for part in parts if isinstance(part, str) for words in [handoff_words(part)]
+               if not any(len(words & handoff_words(s)) >= min(3, (len(words) + 1) // 2) if words
+                          else part.casefold() in s for s in now)]
+    if not missing:
+        return ""
+    return ("Egbe setup-handoff was resolved, but this reply leaves out: " + "; ".join(missing) +
+            ". Tell the founder now in plain words, without repeating the setup report. "
+            "Keep this reminder out of the reply.")
 
 
 def skipped():
@@ -261,11 +296,11 @@ def describe(entry):
     return f"{label}{entry['command']} -> {exit_text(entry)}{detail}"
 
 
-def pending(path):
-    """Read an automatic check's private, bounded ledger without following links."""
+def read_private(path):
+    """A private, bounded turn-check file read without following links; b"" if missing."""
     directory = os.path.dirname(os.path.abspath(path))
     if not os.path.lexists(directory):
-        return []
+        return b""
     if not private_directory(directory):
         raise ValueError("untrusted turn-check directory")
     try:
@@ -275,14 +310,18 @@ def pending(path):
         flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_NOFOLLOW", 0)
         descriptor = os.open(path, flags)
     except FileNotFoundError:
-        return []
+        return b""
     with os.fdopen(descriptor, "rb") as stream:
         if not os.path.samestat(expected, os.fstat(stream.fileno())):
             raise ValueError("invalid turn-check file")
         data = stream.read(MAX_LEDGER_BYTES + 1)
         if len(data) > MAX_LEDGER_BYTES:
             raise ValueError("turn-check ledger exceeds size limit")
-    entries = latest_entries(data.decode("utf-8").splitlines(), strict=True)
+    return data
+
+
+def pending(path):
+    entries = latest_entries(read_private(path).decode("utf-8").splitlines(), strict=True)
     return [entry for entry in without_running_parents(entries) if entry["exit"]]
 
 
@@ -366,14 +405,18 @@ def read_hook_event():
 
 def codex_stop():
     event = read_hook_event()
-    if event.get("hook_event_name") != "Stop" or event.get("stop_hook_active"):
+    if event.get("hook_event_name") != "Stop":
         return 0
     directory = event.get("cwd")
     if not isinstance(directory, str) or "\0" in directory or not os.path.isabs(directory):
         return 0
-    reminder = pending_reminder(ledger_path(directory))
-    if reminder:
-        print(json.dumps({"decision": "block", "reason": reminder}))
+    path = ledger_path(directory)
+    active = event.get("stop_hook_active")
+    # Checked even in a continuation: the handoff is often resolved after a reminder.
+    gap = handoff_gap(path, event.get("last_assistant_message"))
+    reason = gap if active else " ".join(filter(None, (pending_reminder(path), gap)))
+    if reason:
+        print(json.dumps({"decision": "block", "reason": reason}))
     return 0
 
 
@@ -385,16 +428,19 @@ def claude_hook():
         return 0
     name = event.get("hook_event_name")
     if name in ("UserPromptSubmit", "SessionEnd"):
-        try:
-            if private_directory(os.path.dirname(path)):
-                os.unlink(path)
-        except OSError:
-            pass
+        for stale in path, path + HANDOFF_REPLY:
+            try:
+                if private_directory(os.path.dirname(stale)):
+                    os.unlink(stale)
+            except OSError:
+                pass
     elif name == "PreToolUse" and event.get("tool_name") in CLAUDE_LOCAL_SETUP_TOOLS:
         open_setup_handoff(path)
-    elif name == "Stop" and not event.get("stop_hook_active"):
+    elif name == "Stop":
+        active = event.get("stop_hook_active")
+        gap = handoff_gap(path, event.get("last_assistant_message"))
         try:
-            handoff_open = any(entry["key"] == SETUP_HANDOFF for entry in pending(path))
+            handoff_open = not active and any(entry["key"] == SETUP_HANDOFF for entry in pending(path))
         except (OSError, ValueError):
             return 0
         if handoff_open:
@@ -402,6 +448,8 @@ def claude_hook():
                               "Run `turn_checks.py status` for local checks and include any failed connector calls. "
                               "Keep the reminder and its resolution out of the founder-facing reply. "
                               "Closing the local handoff requires no remote setup write."}))
+        elif gap:
+            print(json.dumps({"decision": "block", "reason": gap}))
     return 0
 
 
@@ -726,24 +774,36 @@ def main(argv=None):
         return codex_stop()
     if action == "claude-hook" and not arguments:
         return claude_hook()
-    if action == "resolve" and len(arguments) == 2:
-        key, reason = arguments
+    if action == "resolve" and len(arguments) in (2, 3):
+        key, parts = arguments[0], [redact(" ".join(part.split())) for part in arguments[1:]]
         if key.startswith(PAYMENT_READBACK):
             print("turn-checks: " + PAYMENT_READBACK_DUE, file=sys.stderr)
             return 2
         path = None
         if key == SETUP_HANDOFF:
-            if not reason.strip():
-                print("turn-checks: give the concrete next step to resolve setup-handoff.", file=sys.stderr)
+            if len(parts) < 2 or not all(parts) or parts[0].casefold() == parts[1].casefold():
+                print("turn-checks: setup-handoff needs two parts; setup state alone does not resolve it. "
+                      "Before sending, " + SETUP_HANDOFF_DUE.split("Before sending, ")[1], file=sys.stderr)
                 return 2
             scoped = claude_setup_path(os.environ.get(CLAUDE_SESSION_ENV))
             if scoped and any(entry["key"] == key for entry in latest(scoped)):
                 path = scoped
-        commands = {entry["key"]: entry["command"] for entry in latest(path)}
-        if arguments[0] not in commands:
-            print(f"turn-checks: no recorded check named {arguments[0]!r}; `status` lists them.", file=sys.stderr)
+        elif len(parts) > 1:
+            print(USAGE, file=sys.stderr)
             return 2
-        recorded = record(key, commands[key], 0, "resolved: " + reason, path)
+        commands = {entry["key"]: entry["command"] for entry in latest(path)}
+        if key not in commands:
+            print(f"turn-checks: no recorded check named {key!r}; `status` lists them.", file=sys.stderr)
+            return 2
+        recorded = record(key, commands[key], 0, "resolved: " + "; ".join(parts), path)
+        if key == SETUP_HANDOFF and recorded:
+            try:
+                flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
+                with open(os.open((path or ledger_path()) + HANDOFF_REPLY, flags, 0o600), "w") as stream:
+                    json.dump(parts, stream)
+            except OSError:
+                pass
+            print("turn-checks: name both in your reply to the founder: " + "; ".join(parts))
         return 1 if key == SETUP_HANDOFF and not recorded else 0
     if action == "clear" and arguments in ([], ["--reported"]):
         path = ledger_path()
