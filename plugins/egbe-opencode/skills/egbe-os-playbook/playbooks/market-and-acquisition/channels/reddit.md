@@ -20,8 +20,38 @@ explicit rather than inventing community norms.
 Be transparent about product affiliation; do not imitate an independent
 community recommendation. Keep experiences and claims truthful: a plausible
 story, invented uncertainty or staged vulnerability is not the author's real
-experience. For paid materials, let the title express a concrete relevant offer
-and the image add useful context instead of repeating the same text.
+experience.
+
+## Paid creative
+
+Choose the hook before the format. A hook is the reason someone in this
+community would stop for this ad. Look for it in the words people there use for
+the problem, the objections they raise, what competitors already say, and what
+this product can prove. Write it as one sentence with the evidence or labelled
+hypothesis behind it. A question, a specific result, a comparison, an observed
+problem or a plain offer can each carry a hook; these are examples, not a set to
+fill.
+
+Then choose the form that shows it best. Let the headline express a concrete
+relevant offer and the image add something the headline cannot say, such as the
+product in use or its actual result, instead of repeating the same text. Variants
+should test different hooks or ideas, not recolour one layout.
+
+Before drafting, read [Reddit's current creative guidance](https://www.business.reddit.com/copy-creative-best-practices);
+`egbe-os-reddit-ads` → `references/creative/creative-guidance.md` gives formats, the
+export check and a dated summary for when the page does not open. It reports averages
+across advertisers. Where it conflicts with this product's own results or the
+founder's decision, explain the conflict and follow those instead.
+
+Before showing a creative to the founder, check that:
+
+- someone from this community would understand the offer from the headline and
+  image alone, at phone size;
+- it is recognisably this product, not an ad any competitor could run;
+- its tone fits the community without posing as a member's post, comment or review;
+- every number, quote, result and deadline is real and can be traced to its source.
+
+If a check fails, change the idea or the evidence before polishing the design.
 
 ## Organic materials
 

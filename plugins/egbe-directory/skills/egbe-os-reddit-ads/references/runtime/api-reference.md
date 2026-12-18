@@ -308,8 +308,9 @@ OS `response.data` contains
 `{"url":"https://<cdn>/<key>","key":"<key>","size_bytes":12345,"content_type":"image/png"}`.
 Use `response.data.url` as `media_url`. Images (PNG/JPEG/WebP) are limited to
 10 MiB; MP4/WebM to 50 MiB. The upload endpoint checks MIME/size, not dimensions
-or Reddit eligibility. Our PNG templates support **1080×1350 and 1080×1080**;
-match the selected template and still check provider acceptance. Save the URL;
+or Reddit eligibility; Reddit's own limits can be lower. Choose the format from
+[creative guidance](../creative/creative-guidance.md#image-formats) and still
+check provider acceptance. Save the URL;
 each upload creates a new asset. Do not use arbitrary public image hosts.
 
 ### Create an image post, then its paused ad

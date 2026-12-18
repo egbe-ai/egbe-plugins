@@ -101,10 +101,11 @@ reads an inclusive window. Dates are UTC; omit both for the last 30 days. Unknow
 Campaign reads, paused builds, status changes, metrics and recovery work through
 the connector, with execution records in Egbe's artifact store ([execution
 records](references/runtime/artifacts.md)).
-To make a static banner from HTML through the Egbe connector, render it with
+To make an image from HTML through the Egbe connector, render it with
 `POST /tools/render/html {html, width, height}`: it returns a hosted PNG URL to use
 as the creative, as [capture/upload](references/creative/html-to-png-pipeline.md)
-describes (no JavaScript; embed fonts and images as `data:` URIs). Locally,
+describes (no JavaScript; embed fonts and images as `data:` URIs; the whole
+request must fit the connector's 1 MiB message). Locally,
 `scripts/capture-ad.sh` with Chrome remains available in a set-up workspace.
 
 ## Read only what the operation needs
@@ -120,8 +121,8 @@ describes (no JavaScript; embed fonts and images as `data:` URIs). Locally,
 - Destination: [requirements](references/destination-requirements.md).
 - Tracking: [pixel/events](references/runtime/pixel-and-tracking.md) and
   [attribution](references/runtime/shared-analytics-attribution.md).
-- Optional static banners: [templates](references/creative/static-banner-system.md)
-  and [capture/upload](references/creative/html-to-png-pipeline.md).
+- Ad images: [Reddit's current creative guidance, formats and export check](references/creative/creative-guidance.md)
+  before drafting; [HTML to PNG](references/creative/html-to-png-pipeline.md) when rendering one.
 
 ## Execution constraints
 
