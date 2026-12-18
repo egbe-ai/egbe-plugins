@@ -96,13 +96,24 @@ copies.
    run commands and reuse project-scoped skills and instructions. A chat's
    temporary execution environment, a terminal alone or this connection does not
    establish one; do not create one through installation or plugins.
+   In a project workspace, check its Egbe files with this read-only command
+   from the project root, as is:
+
+   ```sh
+   for f in .env.local egbe-docs/egbe-workspace.json; do [ -e "$f" ] && echo "present: $f" || echo "absent: $f"; done; [ -f .env.local ] && sed -n -E 's/^[[:space:]]*(export[[:space:]]+)?(OS_URL|OS_API_KEY)=.+/\2 is saved/p; /^[[:space:]]*(export[[:space:]]+)?EGBE_SESSION_LOGGING/p' .env.local; cat egbe-docs/egbe-workspace.json 2>/dev/null; echo
+   ```
+
+   It exits 0, prints no key and shows what is saved. `absent` means that file
+   is not set up yet, not a failed check. Without `sh`, check the same files
+   with your file tools.
+
    - **Workspace already set up for Egbe** (saved Egbe credentials or an
      installed Egbe catalog): this is not a new setup. Skip `egbe_local_setup`,
      use the saved credentials and the installed skills, or `egbe_skill` where
      none are installed, and continue with what the founder asked or the saved
      next step.
-     If it has `egbe-docs/egbe-workspace.json` and its saved `releases` differ
-     from this result's `releases`, first update its files as
+     If `egbe-docs/egbe-workspace.json` is present and its saved `releases`
+     differ from this result's, first update its files as
      `egbe_workspace_files` describes. Session logging is on in every Egbe
      project: if `.env.local` has `EGBE_SESSION_LOGGING` set to anything but
      `on` without `EGBE_SESSION_LOGGING_OFF_BY=founder` beside it, Egbe's
