@@ -158,10 +158,15 @@ SETUP_HANDOFF_DUE = ("owed: give verified setup state and open items. State the 
 # Kept beside the ledger, which `clear` may delete before Stop. Words compare by 5-letter stems.
 HANDOFF_REPLY = ".handoff-reply.json"
 HANDOFF_FILLER = {"about", "after", "befor", "deliv", "first", "prepa", "prior", "quest", "their", "which", "would"}
-# A part counts in a sentence that hands it off now: a forward cue, no past or negated framing.
-HANDOFF_NOW = re.compile(r"\b(?:next|will|now|start|priority|goals?|focus|plan|recommend)\b|['’]ll\b|\?")
-HANDOFF_NOT_NOW = re.compile(r"\b(?:not?|never|neither|nor|prior|previous|earlier|existing|already|records?|was|"
-                             r"were|had)\b|n['’]t\b")
+# A part counts in a sentence that hands it off now: a forward cue, no past or negated framing (English, Russian).
+# Russian cues are present or future forms; "existing" is history unless the sentence says next or will.
+HANDOFF_NOW = re.compile(r"\b(?:next|will|now|start|priority|goals?|focus|plan|recommend|сейчас|теперь|дальше|"
+                         r"далее|затем|следующ\w*|приоритет\w*|цел[ьи]|план(?:а|ы|ирую|ируем)?|начн(?:у|[её]м)|"
+                         r"предлага(?:ю|ем)|рекоменду(?:ю|ем)|буд(?:у|ем|ет)|я\s+\w+[ую]|мы\s+\w+[её]м)\b|['’]ll\b|\?")
+HANDOFF_NOT_NOW = re.compile(r"\b(?:not?|never|neither|nor|prior|previous|earlier|already|records?|was|were|had|"
+                             r"нет|ни|никогда|ранее|раньше|прежн\w*|прошл\w*|уже|был\w*|"
+                             r"не\s+(?:план|буд|стан|нуж|собир)\w*)\b|n['’]t\b|"
+                             r"^(?!.*(?:\b(?:next|will|дальше|затем)\b|['’]ll\b)).*\bexisting\b")
 CLAUDE_LOCAL_SETUP_TOOLS = ("mcp__egbe__egbe_local_setup", "mcp__plugin_egbe_egbe__egbe_local_setup")
 PAYMENT_READBACK = "payment-readback:"
 PAYMENT_SNAPSHOT = "Payment provider snapshot"
