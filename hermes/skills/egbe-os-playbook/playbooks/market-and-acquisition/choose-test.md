@@ -34,7 +34,9 @@ wrong. If a different market is worth considering, explain the opportunity,
 adaptation costs and comparable evidence; do not mix unrelated country costs or
 silently broaden targeting to make the forecast attractive.
 
-Ground each option in evidence or a stated hypothesis. To assess short-video
+Ground each option in evidence or a stated hypothesis. For [organic acquisition](organic.md),
+look for something useful the audience can discover and a credible path from
+that discovery to the desired action. To assess short-video
 acquisition, use `egbe-os-organic-trend-watch` for TikTok/Reels examples, audience
 response and possible content adaptations; for YouTube Shorts, use the outlier
 and saturation checks in [YouTube](channels/youtube.md). Research a gap when the

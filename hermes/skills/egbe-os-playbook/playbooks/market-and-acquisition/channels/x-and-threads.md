@@ -12,6 +12,8 @@ Discovery can use `egbe-os-search`, or `egbe-os-scrape` where it has a suitable
 source, under those skills' current contracts. Clarify only gaps that
 materially change the work; for a single draft, skip the caps and windows
 below, which apply when the account will act repeatedly.
+If the question is what would be worth sharing in the first place, use
+[organic acquisition](../organic.md).
 
 ## Find conversations worth joining
 

@@ -119,8 +119,8 @@ project workspace: in a persistent project workspace not set up yet, call
 connector alone, answer a narrow assignment with the capabilities they call:
 `egbe-os-research` for cited narrative research, and `egbe-os-search`,
 `egbe-os-scrape` or Google keyword ideas (`egbe-os-google-ads`) for
-measurements. A scrape run is paid: ask the founder before each one, as
-`egbe-os-scrape` says, unless they already approved that spend. Keep the brief,
+measurements. A scrape run is paid: follow `egbe-os-scrape` to agree the
+collection budget once for the scoped runs. Keep the brief,
 requests, job IDs, raw responses and sources at their `egbe-docs/research/<id>/`
 paths in Egbe's artifact store, as
 `egbe-os-quickstart` → `references/artifact-sync.md` ("Through the Egbe
@@ -142,9 +142,8 @@ workflows and [research artifact contract](references/contracts/research-artifac
 - For measurements (keywords, competitors, ad libraries, creative/funnel data,
   reviews, communities and comparable fleet results), use the corresponding
   bundled adapters. Their CLI inputs bound collection. Adapters that start
-  `egbe-os-scrape` actor runs are paid: before running one, tell the founder the
-  number of runs and their caps and get their approval, unless they already
-  approved that spend. Keep raw observations,
+  `egbe-os-scrape` actor runs are paid: before running one, check that the
+  agreed collection budget covers it. Keep raw observations,
   dates, native scope, units, identity/relevance decisions and coverage separate
   from hypotheses about effectiveness.
 - Geography Comparison applies the requested comparison to validated existing

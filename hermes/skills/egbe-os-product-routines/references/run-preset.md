@@ -190,6 +190,8 @@ loop's command to take to their project agent.
 
 Use the selected business and full loop command to find its agreement and last verified result in `egbe-docs/`. Resume its checkpoint under its recorded pause state, permissions and limits. A related loop has its own agreement. If the selected command has no agreement, follow **Agree the launch** for that method.
 
+Before any contact, check the current channel and tool restrictions. A saved method or standing permission cannot override them. For example, even if an older loop authorizes posting on Reddit, give the organic draft to a person and leave publication pending. This applies whether or not the founder adopts a preset update.
+
 ### Find the right method
 
 An exact ID or card URL selects the method even during an informal discussion. A bare ID or `/loops/<id>` card selects the published preset; `mine/<id>` or `/loops/mine/<id>` selects the business loop. Apply the requested method even if a related private copy or shared original exists. Use title matching only when the founder supplied neither an ID nor a link.

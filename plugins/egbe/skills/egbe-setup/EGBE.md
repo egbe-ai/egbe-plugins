@@ -658,6 +658,12 @@ When: Use for paid Reddit campaign operations, targeting IDs, creative uploads, 
 
 Does: Execute Reddit Ads operations through Egbe OS, including paused builds, status changes, metrics, assets and uncertain-write recovery.
 
+#### egbe-os-reddit-organic
+
+When: Use for subreddit discovery, post or comment examples, checking a draft against rules, or reviewing a published Reddit discussion.
+
+Does: Find relevant subreddits and threads, compare public posts, and check or revise a draft against community rules for manual posting. Use for organic Reddit work, not Reddit Ads.
+
 #### egbe-os-tools
 
 When: Use when no higher-level Egbe capability covers the operation.

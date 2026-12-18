@@ -52,6 +52,11 @@ for customer, market or channel questions. Reuse applicable research; follow
 when a decision depends on its freshness. The next action need not use the same
 channel or approach as a previous pilot.
 
+When acquisition matters, check whether a result already cleared for sharing
+could help reach the audience: an experiment, a useful finding or a working
+tool. Consider [organic acquisition](../market-and-acquisition/organic.md)
+when there is a reason people would find and use it.
+
 Recommend one primary focus relative to the goal, comparing the nearest credible
 alternatives by expected contribution, confidence, time, cost, risk and ability
 to execute. Avoid invented numerical rankings. The choice may be a product

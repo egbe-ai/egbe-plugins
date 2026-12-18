@@ -86,36 +86,58 @@ identity automatically. Never mint or deploy an Apify-specific key, and never
 introduce `APIFY_API_KEY` or a direct provider token for this OS capability.
 
 The lifecycle is the same regardless of source:
-**account → discover an actor → founder approves the run → run it → read the rows.**
+**account → discover an actor → agree scope and budget → run → read the rows.**
 
-## Ask the founder before every run
+## Agree the collection budget before spending
 
 Every `POST /scrape/{source}/run` is paid from the Wallet, plus the usage fee
 (`egbe-os-wallet`), within the limits in [Run limits](#run-limits): a charge cap
 for pay-per-event actors, only the timeout for compute-billed ones. Account,
 actor search and actor schema reads are free; a run is not.
 
-Start a run only when the founder approved this spending for this work, in this
-conversation or in a recorded project approval that covers the run's purpose
-and cap. Otherwise stop before the call and ask in one message: the actor, what
-it collects and why, its limit (the cap, or the timeout for a compute-billed
-actor), and what you will do if they decline. Wait for
-their answer.
+Check existing approvals first. Size the smallest collection that can answer
+the question. If not covered, ask once before spending: in plain language,
+what you'll compare and how much, **likely total Wallet cost**, **one rounded
+ceiling for the whole task** and what you can do without spending. Wait for
+approval. Cover necessary follow-ups in that proposal. Round up for normal
+price variation, not for speculative extra work.
+Respect any lower founder limit. Don't ask again for small price changes or
+individual calls within that agreement.
+
+Do the math yourself. Keep technical details, policy references and remaining
+allowance with the work. End the short proposal with the decision, not an
+explanation of the approval process. Include
+starts, results, extras, any other paid calls and the `/wallet/policy` usage
+fee in both totals. Use current account and actor details. If tier names
+differ, use a verified rate or estimate across the published rates for the
+same events, budgeting at the high end. Don't guess a tier, ask the founder
+to match names, or use paid search to price the work. If costs can't be
+bounded, use available material and explain the gap.
+
+For pay-per-event actors, set `max_charge_usd` on each run. Check before
+each start that settled costs, outstanding caps, planned caps and other
+covered costs plus fees fit the ceiling. The API limits individual runs, not
+the batch. Spare budget isn't permission to add work.
+
+For compute billing, give the time limit and explain that it cannot guarantee
+a dollar ceiling; don't run against a strict budget you can't enforce.
+
+The Wallet may temporarily reserve more than the expected charge for each
+start. Distinguish that hold from actual spend; don't count it a second
+time or promise that a small cap guarantees sufficient available funds.
 
 - A small cap, $0.50 included, is still spend and still needs approval.
 - A failed, unavailable or 404 research or search call is not approval, and
-  neither is a request for research in general. Report the failure and ask
-  before replacing it with a paid run.
-- Approval covers the runs and cap the founder agreed to; another or a larger
-  run needs a new yes.
+  neither is a request for research in general. Report the failure. Ask before
+  a paid fallback unless that fallback was explicitly covered.
+- Stop before an unapproved replacement, broader scope or higher total.
+  Ask only for the change. Re-reading an existing dataset isn't a new run.
 
-For example, when `POST /research` failed and the local competitors are missing:
+For example, when `POST /research` failed (illustrative amounts only):
 
-> Deep research is unavailable right now (404). I can collect up to 50 competing
-> studios in your city, with ratings and review counts, from Google Maps with the
-> Apify `compass/crawler-google-places` actor, capped at $0.50 plus the usage fee
-> from your Wallet. Shall I run it, or should I continue with free web search
-> only?
+> Deep research is unavailable (404). I can compare ratings and review counts
+> for up to 50 local studios on Google Maps. I'd expect about $0.30 including
+> fees. May I use up to $0.50 total, or should I stick to our existing notes?
 
 ## Account
 
@@ -135,18 +157,27 @@ actor id if you already know one (e.g. `apify/google-search-scraper`,
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/scrape/apify/actors?query=google%20maps%20reviews&limit=5" -s
 ```
 
-`data.actors` is a compact `[{id, name, title, description}]` list. For the full
-input schema of one actor:
+`data.actors` is a compact `[{id, name, title, description}]` list. For actor
+details, including available pricing under `data.raw`:
 
 ```bash
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/scrape/apify/actors/apify/google-search-scraper" -s
 ```
 
+## Before either run
+
+Run only within the [agreed budget](#agree-the-collection-budget-before-spending).
+Replace the sample amounts and keys. Use the provider cap allocated to
+each run, leaving room for fees. Use a distinct `Idempotency-Key` per run
+and keep it stable across retries. If the gateway reports
+`apify_submission_pending` without a handle, request reconciliation;
+don't launch a replacement. A key alone can't guarantee exactly-once
+execution if the start response was lost.
+
 ## Run — synchronous (default)
 
-Run only after the founder approved it ([above](#ask-the-founder-before-every-run)).
 The simplest path: `sync` is true by default, so the call blocks and returns the
-scraped rows directly. Keep `limit` small to save credits, and always set the
+scraped rows directly. `limit` only bounds the response, not the bill. Set the
 actor's own cap field (`maxResults`, `maxPagesPerQuery`, …) inside `input`.
 A synchronous run can wait up to about 5 minutes. Through the Egbe MCP
 connection, start any run that may take over a minute asynchronously (below),
@@ -154,33 +185,25 @@ because the connector's client can stop waiting before a synchronous run returns
 
 ```bash
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/scrape/apify/run" -s -X POST  \
- -H 'Content-Type: application/json' \
-  -d '{
-    "actor": "apify/google-search-scraper",
-    "input": {"queries": "best AI tools 2026", "maxPagesPerQuery": 1, "countryCode": "us"},
-    "limit": 20
-  }'
+  -H 'Idempotency-Key: ai-tools-search-v1' \
+  -H 'Content-Type: application/json' \
+  -d '{"actor":"apify/google-search-scraper","input":{"queries":"best AI tools 2026","maxPagesPerQuery":1,"countryCode":"us"},"limit":20,"max_charge_usd":0.08}'
 ```
 
 `data` carries `rows` (the scraped records), `count`, and `raw`.
 
 ## Run — asynchronous (long jobs)
 
-For big crawls pass `"sync": false`. You get a run handle back instead of rows;
-poll the run, then read its dataset when it's `SUCCEEDED`.
-
-Send a stable `Idempotency-Key` for every logical actor run. Persist the returned
-`run_id` and `dataset_id`, then reuse or poll them after a retry instead of
-starting another paid run. The header is a best-effort retry identity, not a
-durable exactly-once guarantee if the start response is lost before the handle
-is persisted.
+For long jobs pass `"sync": false`. Save the returned `run_id` and
+`dataset_id`. Poll the existing run and read its dataset, including partial
+results at a limit, rather than starting another paid run.
 
 ```bash
 # 1. start
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/scrape/apify/run" -s -X POST  \
   -H 'Idempotency-Key: places-ramen-tokyo-v1' \
   -H 'Content-Type: application/json' \
-  -d '{"actor":"compass/crawler-google-places","input":{"searchStringsArray":["ramen Tokyo"],"maxCrawledPlacesPerSearch":50},"sync":false}'
+  -d '{"actor":"compass/crawler-google-places","input":{"searchStringsArray":["ramen Tokyo"],"maxCrawledPlacesPerSearch":50},"sync":false,"timeout_seconds":600,"max_charge_usd":0.40}'
 # -> data: {run_id, status, dataset_id}
 
 # 2. poll
@@ -200,26 +223,19 @@ fewer rows) and keeps the rows collected so far: poll the run for its
 `dataset_id` and read that dataset.
 
 Tighten either limit for one run with `timeout_seconds` and `max_charge_usd`
-(at least 0.01). A lower cap bounds spend; it does not replace the founder's
-approval ([above](#ask-the-founder-before-every-run)):
+(at least 0.01), as in the asynchronous example above.
 
-```bash
-OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/scrape/apify/run" -s -X POST  \
-  -H 'Idempotency-Key: places-ramen-tokyo-v2' \
-  -H 'Content-Type: application/json' \
-  -d '{"actor":"compass/crawler-google-places","input":{"searchStringsArray":["ramen Tokyo"],"maxCrawledPlacesPerSearch":50},"sync":false,"timeout_seconds":600,"max_charge_usd":0.75}'
-```
-
-A value above a limit is refused with 400 before anything is spent: split a
-larger job into several runs. Some actors refuse a cap below their own minimum
+A value above a limit is refused with 400 before anything is spent. Split a
+job only if all runs still fit the agreement. Some actors refuse a cap below their own minimum
 (for example $0.50) and say so in the error. The one-hour timeout replaces the
 actor's own default even when that default is shorter, so pass
 `timeout_seconds` for a job that should stop sooner. Still set the actor's own
 cap field in `input`: it is what keeps a small job small.
 
 The limits are not part of a run's retry identity: the same `Idempotency-Key`
-returns the run already started, with the limits it started with. Send a new
-key to try again with other limits.
+returns the run already started, with the limits it started with. Changing
+limits requires a separate run: resolve the original first and check the
+remaining scope and budget before using a new key.
 
 ## Passthrough — the native API
 
@@ -235,7 +251,7 @@ Body and query string are forwarded as-is.
 ## Notes
 
 - Set `$OS_URL` to `https://egbe.dev` (or your local gateway).
-- Always cap results: a `limit` on the call **and** the actor's own cap field in `input`.
+- Limit rows on synchronous calls and dataset reads. Bound collection in `input`.
 - A non-empty result isn't proof of relevance — check the rows actually match the
   requested place/topic/geography before trusting them.
 - Actor ids accept both `user/actor` and `user~actor` forms.

@@ -103,6 +103,11 @@ Base URL: `https://egbe.dev`.
 
 ## Web search (Brave) — 250/day
 
+The daily limit is a quota, not free searches. Successful searches charge
+the Wallet. Include them in the task's agreed budget before calling, even for
+a price lookup or fallback. If spending isn't covered, use existing sources
+or ask once for the necessary search scope and total, not per query.
+
 ```bash
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/search/web/brave" -s -X POST  \
  -H 'Content-Type: application/json' \

@@ -112,10 +112,11 @@ A 422 rejects the body without creating a job, names each invalid field
 each named field before submitting again; never resubmit the same body.
 
 When submission fails otherwise (404, 5xx, a quota refusal) or the job fails,
-tell the founder what failed. Free search (`egbe-os-search`) can continue the
-work. A scrape run (`egbe-os-scrape`) is paid from the Wallet even with a small
-cap: propose it with its actor and limit and start it only after the founder
-agrees, as that skill's "Ask the founder before every run" says.
+tell the founder what failed. Continue with existing sources or an authorized
+alternative. Brave web search (`egbe-os-search`) charges the Wallet.
+A scrape run (`egbe-os-scrape`) is paid from the Wallet even with a small
+cap. Follow that skill's "Agree the collection budget before spending";
+the failed job does not authorize a paid replacement.
 
 Persist `data.id` before doing other work. Through the Egbe connector without a
 project folder, persist it, and later the result you rely on, in Egbe's artifact
