@@ -69,8 +69,15 @@ An intentional authentication or price step is not inherently a defect.
 
 When competing explanations imply different changes, explain what evidence
 favors each. If the choice is open, lead the first recommendation with the
-smallest authorized observation that can distinguish the changes. Say which
-finding at each plausible stopping point would favor which change. When the
+smallest authorized observation that can distinguish the changes. That is often
+a read of records you can already access, such as analytics, attempt and result
+records, payments, errors or saved feedback for the affected cohort. Before
+making customer research, recruited tests, added tracking or a founder report a
+condition of the recommendation, use what those records show, or give the
+reason they cannot distinguish the changes. Read only what could change the
+choice; propose the new observation directly when no accessible record can
+answer it.
+Say which finding at each plausible stopping point would favor which change. When the
 uncertainty includes both an initial customer action and a handoff, observe
 each separately from the same entry point, including people who never get
 as far as the handoff. A successful smoke check shows that a step works

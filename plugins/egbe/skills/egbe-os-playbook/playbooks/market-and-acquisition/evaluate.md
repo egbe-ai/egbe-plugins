@@ -32,7 +32,7 @@ Review, account readiness and delivery failures are not evidence of absent deman
 Unknown attribution is not an absent outcome. When channel or link tracking
 shows no attributed visits, sign-ups, product use or purchases, read the
 accessible downstream records for the same period, such as product analytics,
-application data, payments or the founder's reports, before concluding nothing
+application data, payments or reports the founder has already saved, before concluding nothing
 happened. Name the records you could not access. If those records show the
 outcome during the run while tracking was incomplete or unverified, report it as
 observed but unattributed, not as a failed visitor path, and compare it with the
@@ -48,6 +48,19 @@ restore attribution, compare new accounts with the prior period, or ask new
 users how they found the product and where they stopped. Measurement repair
 need not come first, and this evidence alone does not show that the product or
 destination is the problem.
+
+Before making a new observation a condition of the recommendation, such as
+asking users or the founder, recruiting testers, adding tracking or waiting for
+more traffic, check the accessible records that could already answer the same
+question: product analytics, application records, payments, errors, feedback
+and saved results for the period. Use what they show in the first
+recommendation, or give the reason they cannot answer this decision, for
+example they start after the run or cover too few people. A missing source is
+not such a reason while a comparison with the period before the run can still
+inform the decision. Do not ask the founder for what you can read. Read only
+what could change the decision, not a full audit. When no accessible record can
+answer the question in time, propose the new observation directly. Until the records show where people stopped, unresolved attribution
+is a measurement gap, not evidence of product friction.
 
 Exclude known-invalid measurements from conclusions and forecast baselines.
 A tracking repair does not validate earlier faulty data; distinguish the verified
