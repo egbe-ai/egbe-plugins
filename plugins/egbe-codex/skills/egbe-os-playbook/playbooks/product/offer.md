@@ -66,7 +66,19 @@ A recommended comparison states, in the reply and in any saved plan:
 When no alternative supports a challenger, or no source can plausibly reach
 enough comparable buyers, recommend holding the current price. Name a plausible
 source of comparable buyers and what would establish its reach, access and cost,
-and keep any comparison conditional on it. Use [choose a
+and keep any comparison conditional on it. Keep the quote buyers can use today
+apart from this internal decision: the hold is provisional, not proof that the
+price is right. State, in the reply and in any saved plan or assessment, the
+observable result that would reopen it, and tie that result to each missing
+input that caused the hold (both, when both are missing): when reach is
+missing, evidence that a named source reaches enough comparable buyers, with
+access and cost confirmed; when no alternative supports a challenger, a buyer
+alternative or value difference that does. A result that leaves such an input
+missing, such as finding or reconfirming an alternative while reach is still
+missing, does not reopen the hold. Also say what that result would still leave
+unresolved, such as which price comparable buyers prefer. Use a number only
+where the records support one, and do not read sparse sales as a demand
+conclusion. Use [choose a
 test](../market-and-acquisition/choose-test.md) for channel selection and sizing.
 Keep price changes, spending, purchases and outreach within the founder's
 authorization.
