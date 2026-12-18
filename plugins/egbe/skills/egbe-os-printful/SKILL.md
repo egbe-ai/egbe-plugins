@@ -77,7 +77,7 @@ Use the business's Egbe OS authorization. Send one request per tool call. Use `e
 ## Connect a store
 
 1. Read `GET /printful/connection` for `available`, `connected`, `store_id` and `manage_url`.
-2. The business owner opens `manage_url`, continues to Printful, chooses their store and grants order access. Read the connection again after they return. To disconnect, the owner uses the same page. This stops access from Egbe and leaves Printful orders in place. If the owner also wants to remove the app's grant at Printful, use the application's authorized removal path in Printful.
+2. The business owner opens `manage_url` or goes to **Business settings → Integrations** in Dashboard. They continue to Printful, choose their store and grant order access. Read the connection again after they return. The owner disconnects from the same section. This stops access from Egbe and leaves Printful orders in place. If the owner also wants to remove the app's grant at Printful, use the application's authorized removal path in Printful.
 
 ## Prepare and submit an order
 

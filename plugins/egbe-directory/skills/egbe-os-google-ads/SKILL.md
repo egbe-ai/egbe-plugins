@@ -120,9 +120,9 @@ If a grant is lost or an operation is unavailable, explain what to reconnect
 or complete in Google Ads; never retry against Egbe's advertiser.
 If no advertiser is available, or the founder wants their own and the account
 is not `google_direct`, offer the owner a clickable route: link to
-`https://dashboard.egbe.ai/businesses/<business-hash>/ads` using the project's
+`https://dashboard.egbe.ai/businesses/<business-hash>/settings/integrations#google-ads` using the project's
 known Dashboard hash. If unknown, link to [Egbe Dashboard](https://dashboard.egbe.ai/)
-→ select the business → **Ads**. Do not substitute an instance or Google customer ID.
+→ select the business → **Settings → Integrations**. Do not substitute an instance or Google customer ID.
 Every project owner can choose **Connect Google Ads** and sign in with the
 Google user that has direct access to an active advertiser. If several are
 offered, the owner chooses one. Recheck the account before writing. If no
