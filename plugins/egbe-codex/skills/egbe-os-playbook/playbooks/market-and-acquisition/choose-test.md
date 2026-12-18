@@ -36,9 +36,10 @@ silently broaden targeting to make the forecast attractive.
 
 Ground each option in evidence or a stated hypothesis. To assess short-video
 acquisition, use `egbe-os-organic-trend-watch` for TikTok/Reels examples, audience
-response and possible content adaptations. Research a gap when the answer could
-change the choice or test plan; reuse sufficient existing evidence instead of
-requiring a new collection.
+response and possible content adaptations; for YouTube Shorts, use the outlier
+and saturation checks in [YouTube](channels/youtube.md). Research a gap when the
+answer could change the choice or test plan; reuse sufficient existing evidence
+instead of requiring a new collection.
 
 For a test adapted from another market or channel, apply the shared
 [evidence guidance](../market-and-acquisition.md#work-from-the-projects-evidence).

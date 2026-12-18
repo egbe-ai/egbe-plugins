@@ -1,11 +1,11 @@
 ---
 name: egbe-os-product-demo-video
-description: Record a real product walkthrough and produce a video and poster.
+description: Record a real product walkthrough, or build an animated explainer with a voice-over, and produce a video and poster.
 metadata:
-  egbe-when: "Offer when a homepage or pitch would benefit from showing the product in action."
+  egbe-when: "Offer when a homepage or pitch would benefit from showing the product in action; use when the founder asks for an animated or voiced explainer video, such as a Short."
   egbe-visible: "true"
   egbe-title: "Product demo video"
-  egbe-description: "Show your product in action with a clear walkthrough video and a preview image."
+  egbe-description: "Show your product in action with a clear walkthrough video and a preview image, or explain it with an animated, voiced video."
   egbe-category: "Product & design"
 ---
 
@@ -89,6 +89,14 @@ artifact store. Recording needs browser and recording tools in your own
 environment, or a set-up project workspace (in a persistent project workspace
 not set up yet, call `egbe_local_setup`). Without either, tell the founder;
 screenshots or a description are not a recording.
+
+## Animated explainer instead of a recording
+
+When the founder asks for an animated video with a voice-over (a Short, Reel or
+TikTok, or a horizontal explainer) rather than a recording of the product,
+follow [Animated explainer](references/animated-explainer.md), including its
+delivery step. It is a separate deliverable: a request to show the product
+still gets a real recording.
 
 ## Prepare the walkthrough
 

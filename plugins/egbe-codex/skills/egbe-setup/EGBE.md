@@ -706,9 +706,9 @@ Does: Build or repair the product's main public page and prepare a new applicati
 
 #### egbe-os-product-demo-video
 
-When: Offer when a homepage or pitch would benefit from showing the product in action.
+When: Offer when a homepage or pitch would benefit from showing the product in action; use when the founder asks for an animated or voiced explainer video, such as a Short.
 
-Does: Record a real product walkthrough and produce a video and poster.
+Does: Record a real product walkthrough, or build an animated explainer with a voice-over, and produce a video and poster.
 
 #### egbe-os-product-market-research
 
