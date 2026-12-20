@@ -103,8 +103,14 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
   -H "Idempotency-Key: promotion-code:<stable-logical-name>" \
   -d '{"coupon":"coupon_...","code":"WELCOME20"}'
 
-OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/payments/promotion-codes?active=true" -s
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/payments/promotion-codes/promo_..." -s
 ```
+
+The create reply's `next_step` names this read with the returned ID. Its cap
+(`max_redemptions`), redemption count (`times_redeemed`), expiry and
+restrictions are verified only by this read; a list made before the create or
+the coupon read does not cover the new code. Report what you did not read back
+as unverified. `GET /payments/promotion-codes?active=true` lists the active codes.
 
 An active code collision returns `409`. Choose the intended product-facing code
 explicitly; do not retry with generated suffixes. To stop one code without

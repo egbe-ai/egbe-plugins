@@ -317,6 +317,11 @@ snapshots as described in [Product checkout](references/workflows/product-checko
 
 A successful coupon create points to `GET /payments/coupons/<id>` in its
 `next_step`. Use the returned coupon ID to verify the coupon through that route.
+A successful promotion-code create names the exact
+`GET /payments/promotion-codes/<id>` read in its `next_step`; a batch create
+names that read for each returned `data[].promotion_code.id`. Report a code's cap, redemption count,
+expiry or restrictions as verified only from that read, not from an earlier
+list or the coupon read, and report anything not read back as unverified.
 
 Evidence is scoped to the current instance and intentionally omits customer
 email values. Use it to verify provider objects; do not copy it into a second
