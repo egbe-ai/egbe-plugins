@@ -560,6 +560,15 @@ hours across daylight-saving changes. For today so far, use local midnight to
 the report cutoff; for the previous complete day, use consecutive local
 midnights. A rolling `period=24h` is not either calendar-day window.
 
+All stats fields share the response's window. `pageviews`, `pages[].views`,
+`referrers[].views` and `series[].pageviews` count pageviews; `events[].total`
+counts custom events. `referrers` lists at most 20 referring domains and leaves
+out pageviews without a referrer (direct visits), so its views never add up to
+more than `pageviews`. Referrers include the site's own domain (navigation
+inside a single-page app) and Egbe or localhost checks; leave those out before
+reading the rest as referred pageviews, which are page traffic, not visitors or
+visits. For visits from outside, use `include=external` below.
+
 Stats are for reporting and real channel iteration decisions. Do not send
 synthetic product events just to make stats pass a readiness check.
 
