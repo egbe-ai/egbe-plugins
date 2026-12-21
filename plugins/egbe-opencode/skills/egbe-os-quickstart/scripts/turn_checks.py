@@ -43,36 +43,33 @@ PERMISSION_DENIAL = re.compile(
     rb"\b(?:operation not permitted|permission denied|read-only file system|eperm|eacces|erofs)(?=\W)", re.I)
 DENIAL_MARKER = "Possible environment permission denial."
 PERMISSION_RECOVERY = (DENIAL_MARKER + " Confirm the cause and report the check to the founder as open with its "
-                       "command and exit status. If the harness offers approval, ask the founder to approve "
-                       "that exact operation before retrying. In a managed runner without approval, ask its "
-                       "operator to provide the prerequisite through supported setup. "
-                       "Do not switch to another route for the denied operation.")
+                       "command and exit status. If the harness offers approval, ask the founder to approve that "
+                       "exact operation before retrying; in a managed runner without it, ask its operator for the "
+                       "prerequisite through supported setup. Do not switch to another route for the denied operation.")
 DENIED_REMINDER = ("Confirm the cause and report each DENIED check as open with its command and exit status. "
                    "Use exact-operation approval where the harness offers it. In a managed runner without "
                    "approval, request supported setup from the runner operator.")
 DENIED_NEXT_STEP_POINTER = ("Use the NEXT STEP listed by `turn_checks.py status` for each DENIED check "
                             "in your final reply.")
-SAME_BLOCKER = ("In a scheduled routine run, a blocker the founder was already told about follows "
-                "product-routines' Same blocker again rule instead of a repeated request.")
+SAME_BLOCKER = ("In a scheduled run, a blocker the founder already knows follows product-routines' "
+                "Same blocker again rule, not a repeated request.")
 PENDING_MARKER = "Started without a recorded result."
-PENDING_DETAIL = PENDING_MARKER + " It is still running, or its session ended before it finished."
-PENDING_REMINDER = ("Each PENDING check started but recorded no result: it may still be running in another "
-                    "session, or its interactive session timed out (write_stdin TimeoutError) or closed first. "
-                    "Do not reattach to a timed-out session, wait on it again or resubmit the operation because of "
-                    "the timeout. In a fresh tool call, make one bounded read of its status, receipt or saved log. "
-                    "If that read shows it succeeded, close the check with "
-                    "`turn_checks.py resolve <check> <verified outcome>`. If it failed, keep it open: fix the cause "
-                    "and re-run it with `turn_checks.py run`, or report it to the founder as open with what the "
-                    "read showed. Re-run a test or build only after a read shows the first run ended. Until its "
-                    "outcome is verified, report it to the founder as pending, not done.")
+PENDING_DETAIL = PENDING_MARKER + " It is still running, or its session ended first."
+PENDING_REMINDER = ("Each PENDING check started but recorded no result: it may still be running in another session, or "
+                    "its interactive session timed out (write_stdin TimeoutError) or closed. Do not reattach to a "
+                    "timed-out session, wait on it again or resubmit it because of the timeout. In a fresh tool "
+                    "call, make one bounded read of its status, receipt or saved log. If that read shows it "
+                    "succeeded, close the check with `turn_checks.py resolve <check> <verified outcome>`. If it "
+                    "failed, keep it open: fix the cause and re-run it with `turn_checks.py run`, or report it as "
+                    "open with what the read showed. Re-run a test or build only after a read shows the first run "
+                    "ended. Until verified, report it as pending, not done.")
 STDERR_FORWARDER = "/bin/cat"
 PROBE_PREFIX = "probe GET "
 PROBE_WAIT = 30
 PROBE_MAX_WAIT = 120
 PROBE_RECOVERY = ("The local server did not pass this probe. Read its saved log or process status, fix the cause "
-                  "(start or restart the server, correct the port or route), then re-run the same "
-                  "`turn_checks.py probe`; only a passing probe closes it. Until then report it to the founder as "
-                  "open, not as working.")
+                  "(start or restart the server, correct the port or route) and re-run the same `turn_checks.py probe`; only "
+                  "a passing probe closes it. Until then report it as open, not working.")
 
 
 def ledger_path(directory=None):
@@ -90,7 +87,7 @@ def ledger_directory():
 
 
 def claude_setup_path(session):
-    """The Claude prompt's setup marker, separate from the workspace ledger."""
+    """The Claude session's setup marker, apart from the ledger."""
     if not isinstance(session, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", session):
         return None
     digest = hashlib.sha256(session.encode()).hexdigest()[:32]
@@ -127,7 +124,7 @@ def redact(text):
 
 
 def record(key, command, code, detail=None, path=None):
-    """Append one check result; an unwritable ledger is skipped silently."""
+    """Append one result; an unwritable ledger is skipped silently."""
     path = path or ledger_path()
     entry = {"key": redact(key), "command": redact(command), "exit": int(code), "at": round(time.time())}
     if detail:
@@ -155,7 +152,7 @@ SETUP_HANDOFF_DUE = ("owed: give verified setup state and open items. State the 
                      "blocks setup, give the recovery step. Before sending, resolve it with both as the reply names "
                      "them (if the founder declined questions, the step's purpose as the priority): "
                      "`resolve setup-handoff \"<priority or goal question>\" \"<next step and deliverable>\"`")
-# Kept beside the ledger, which `clear` may delete before Stop. Words compare by 5-letter stems.
+# Beside the ledger, which `clear` may delete before Stop. Words compare by 5-letter stems.
 HANDOFF_REPLY = ".handoff-reply.json"
 HANDOFF_FILLER = {"about", "after", "befor", "deliv", "first", "prepa", "prior", "quest", "their", "which", "would"}
 # A part counts in a sentence that hands it off now: a forward cue, no past or negated framing (English, Russian).
@@ -172,10 +169,23 @@ PAYMENT_READBACK = "payment-readback:"
 PAYMENT_SNAPSHOT = "Payment provider snapshot"
 PAYMENT_READBACK_DUE = ("Fetch GET /payments/evidence for the same project before reporting provider state. "
                         "Check that result before repeating a payment action. "
-                        "If the original readback is unavailable, report the gap and leave readiness unconfirmed.")
+                        "If that readback is unavailable, report the gap; readiness stays unconfirmed.")
 PAYMENT_SNAPSHOT_LIMIT = ("A fetched snapshot is a current, bounded provider read. Check the relevant objects "
                           "and coverage, compare the matching before and after snapshots for validate-only QA, "
                           "and check the deployed checkout before reporting readiness.")
+LOOP_OFFER = "loop-offer:"
+LOOP_OFFER_DUE = ("Business Loop offer decision open: for a verified milestone, offer per \"Offer a Business Loop\" "
+                  "(product-routines references/run-preset.md), then `turn_checks.py resolve <check> "
+                  "\"<loop offered or why none fits>\"`.")
+
+
+def open_loop_offer(business, release):  # may raise OSError
+    key = f"{LOOP_OFFER}{business}:{release}"
+    return key in {entry["key"] for entry in latest()} or record(key, "Business Loop offer", 1)
+
+
+def is_offer(entry):
+    return entry["key"].startswith(LOOP_OFFER) and bool(entry["exit"])
 
 
 def open_setup_handoff(path=None):
@@ -188,7 +198,7 @@ def handoff_words(text):
 
 
 def handoff_gap(path, reply):
-    """The resolved handoff's parts this reply leaves out; read once, at the next Stop."""
+    """Handoff parts this reply leaves out; read once, at the next Stop."""
     try:
         parts = json.loads(read_private(path + HANDOFF_REPLY) or "null")
         os.unlink(path + HANDOFF_REPLY)
@@ -210,12 +220,10 @@ def handoff_gap(path, reply):
 
 
 def skipped():
-    """A skill script making its own requests opted out."""
     return os.environ.get(SKIP_ENV) == "1"
 
 
 def private_directory(directory):
-    """A real directory owned by this user, closed to others."""
     try:
         info = os.lstat(directory)
     except OSError:
@@ -274,7 +282,6 @@ def exit_text(entry):
 
 
 def running_parents():
-    """Keys of wrapped commands enclosing this process."""
     try:
         keys = json.loads(os.environ.get(RUNNING_ENV) or "[]")
     except ValueError:
@@ -292,7 +299,7 @@ def check_label(entry):
 
 
 def describe(entry):
-    # Render the current handoff, not old stored wording; keep probe diagnostics.
+    # Current handoff wording, not stored; keep probe diagnostics.
     recorded_detail = DENIAL_MARKER if is_denied(entry) and not is_probe(entry) else entry.get("detail")
     detail = f" ({recorded_detail})" if recorded_detail else ""
     if entry["key"].startswith(PAYMENT_READBACK):
@@ -302,7 +309,7 @@ def describe(entry):
 
 
 def read_private(path):
-    """A private, bounded turn-check file read without following links; b"" if missing."""
+    """A private, bounded, no-follow read; b"" if missing."""
     directory = os.path.dirname(os.path.abspath(path))
     if not os.path.lexists(directory):
         return b""
@@ -331,7 +338,6 @@ def pending(path):
 
 
 def open_payment_readbacks():
-    """Capture the checks a later provider read can satisfy."""
     try:
         return tuple(entry["key"] for entry in pending(ledger_path()) if entry["key"].startswith(PAYMENT_READBACK))
     except (OSError, ValueError):
@@ -339,7 +345,6 @@ def open_payment_readbacks():
 
 
 def record_payment_readback(scope, *, due, captured=()):
-    """Match a completed read to checks that existed before it."""
     digest = hashlib.sha256(scope.encode()).hexdigest()[:32]
     prefix = f"{PAYMENT_READBACK}{digest}:"
     if due:
@@ -364,11 +369,12 @@ def pending_reminder(path=None, current=None, result=""):
     if not failing:
         return ""
     failing.sort(key=lambda entry: entry["key"] != mine)
-    # Types and positions only: shell arguments and labels may hold secrets.
+    # Types and positions only: arguments and labels may hold secrets.
     checks = []
     for number, entry in enumerate(failing[:MAX_LISTED_CHECKS], start=1):
         kind = "setup-handoff" if entry["key"] == SETUP_HANDOFF else (
             "payment provider readback" if entry["key"].startswith(PAYMENT_READBACK) else
+            "Business Loop offer decision" if is_offer(entry) else
             "Egbe request" if entry["key"].startswith("egbe-curl ") else
             "local server probe" if is_probe(entry) else "recorded command")
         if is_denied(entry):
@@ -380,10 +386,10 @@ def pending_reminder(path=None, current=None, result=""):
         checks.append(f"{number}. {kind} ({exit_text(entry)})")
     if len(failing) > MAX_LISTED_CHECKS:
         checks.append(f"… {len(failing) - MAX_LISTED_CHECKS} more open checks")
-    instructions = (
+    instructions = "" if all(map(is_offer, failing)) else (
         "Run `turn_checks.py status` to identify the OPEN, DENIED and PENDING checks in this order. "
         "Re-run the OPEN checks relevant to this task, resolve an expected outcome with "
-        "`turn_checks.py resolve <check> <reason>`, or report what remains open to the founder. "
+        "`turn_checks.py resolve <check> <reason>`, or report to the founder what remains open. "
         "Base completion claims on verified results."
     )
     if any(is_denied(entry) for entry in failing):
@@ -394,10 +400,12 @@ def pending_reminder(path=None, current=None, result=""):
         instructions += f" Setup-handoff is {SETUP_HANDOFF_DUE}."
     if any(entry["key"].startswith(PAYMENT_READBACK) for entry in failing):
         instructions += " " + PAYMENT_READBACK_DUE
+    if any(map(is_offer, failing)):
+        instructions += " " + LOOP_OFFER_DUE
     where = "in this workspace"
     if result:
         where += f", {len(failing) - (failing[0]['key'] == mine)} besides this command"
-    return f"{result}Egbe has {len(failing)} open check(s) {where}.\n" + "\n".join(checks) + "\n" + instructions
+    return f"{result}Egbe has {len(failing)} open check(s) {where}.\n" + "\n".join(checks) + "\n" + instructions.strip()
 
 
 def read_hook_event():
@@ -417,7 +425,7 @@ def codex_stop():
         return 0
     path = ledger_path(directory)
     active = event.get("stop_hook_active")
-    # Checked even in a continuation: the handoff is often resolved after a reminder.
+    # Even in a continuation: the handoff is often resolved after a reminder.
     gap = handoff_gap(path, event.get("last_assistant_message"))
     reason = gap if active else " ".join(filter(None, (pending_reminder(path), gap)))
     if reason:
@@ -426,7 +434,7 @@ def codex_stop():
 
 
 def claude_hook():
-    """Arm, check or expire the local handoff for this native Claude session."""
+    """Arm, check or expire this Claude session's local handoff."""
     event = read_hook_event()
     path = claude_setup_path(event.get("session_id"))
     if path is None or event.get("agent_id"):
@@ -450,9 +458,9 @@ def claude_hook():
             return 0
         if handoff_open:
             print(json.dumps({"decision": "block", "reason": f"Egbe setup-handoff is {SETUP_HANDOFF_DUE}. "
-                              "Run `turn_checks.py status` for local checks and include any failed connector calls. "
-                              "Keep the reminder and its resolution out of the founder-facing reply. "
-                              "Closing the local handoff requires no remote setup write."}))
+                              "Run `turn_checks.py status` for local checks and include failed connector calls. "
+                              "Keep this reminder and its resolution out of the reply; closing the local handoff "
+                              "needs no remote setup write."}))
         elif gap:
             print(json.dumps({"decision": "block", "reason": gap}))
     return 0
@@ -465,42 +473,42 @@ def denied_next_step(entry):
             f"check and the refused operation `{shown}`, and say what verification you will repeat. "
             "If the harness offers approval for this exact operation, ask the founder to approve it through "
             "that mechanism before retrying. If the managed runner has no such approval, ask its operator to "
-            "provide the specific missing prerequisite through supported setup, such as provisioning the "
-            "required dependency in the runner image. Keep the runner's permissions in place. "
-            "Once the prerequisite is available, repeat the blocked verification. If the evidence shows "
-            "another cause, such as a missing SSH key or file ownership, give the next step for that cause. "
-            "The quoted command is the recorded form for reporting, with shell quoting, credentials, query "
-            f"strings and long tails omitted. {SAME_BLOCKER}")
+            "provide the specific missing prerequisite through supported setup. Keep the runner's permissions in "
+            "place. Once the prerequisite is available, repeat the blocked verification. If evidence shows "
+            "another cause, such as a missing SSH key or file ownership, give its next step. "
+            f"The quoted command omits shell quoting, credentials, query strings and long tails. {SAME_BLOCKER}")
 
 
 def status(path=None, out=sys.stdout):
-    """Print the recorded checks; 1 while any fails, else 0."""
     try:
         entries = local_checks(path, strict=True)
     except (OSError, ValueError):
-        print("turn-checks: could not read the ledger safely. Recorded checks are unverified. "
-              "Report the missing verification before using `clear --reported` to reset a damaged ledger.", file=out)
+        print("turn-checks: could not read the ledger safely; recorded checks are unverified. Report the "
+              "missing verification before `clear --reported` resets the damaged ledger.", file=out)
         return 1
     if not entries:
         print("turn-checks: no checks recorded in this workspace. A check you did not run is unverified, "
               "not passed.", file=out)
         return 0
-    failing = [entry for entry in entries if entry["exit"] != 0]
+    failing = [entry for entry in entries if entry["exit"] and not is_offer(entry)]
     for entry in entries:
-        state = ("DENIED  " if is_denied(entry) else "PENDING " if is_pending(entry)
+        state = ("DENIED  " if is_denied(entry) else "PENDING " if is_pending(entry) else "OFFER   " if is_offer(entry)
                  else "OPEN    " if entry["exit"] != 0 else "passed  ")
         print(state + describe(entry), file=out)
+    offers = sum(map(is_offer, entries))
     if any(entry["key"].startswith(PAYMENT_READBACK) and entry["exit"] == 0 for entry in entries):
         print("turn-checks: " + PAYMENT_SNAPSHOT_LIMIT, file=out)
     if not failing:
-        print(f"turn-checks: all {len(entries)} recorded checks passed on their latest run.", file=out)
-        return 0
-    print(f"turn-checks: {len(failing)} of {len(entries)} checks still fail. Before ending the turn, fix the "
-          "cause of each OPEN check and re-run it, or report it to the founder as open with the command, exit status and "
-          "your next step. Do not describe the work as done, working or verified while one fails. "
-          "A failure that was the expected answer can be closed with `turn_checks.py resolve <check> <reason>`. "
-          "At the end of the turn, use `turn_checks.py clear --reported` only after reporting any "
-          "remaining open checks.", file=out)
+        print(f"turn-checks: all {len(entries) - offers} recorded checks passed on their latest run.", file=out)
+    if offers:
+        print("turn-checks: " + LOOP_OFFER_DUE, file=out)
+    if not failing:
+        return min(offers, 1)
+    print(f"turn-checks: {len(failing)} of {len(entries)} checks still fail. Before ending the turn, fix and "
+          "re-run each OPEN check, or report it to the founder as open with its command, exit status and your next "
+          "step. Do not describe the work as done, working or verified while one fails. Close an expected failure "
+          "with `turn_checks.py resolve <check> <reason>`; use `clear --reported` only after reporting open checks.",
+          file=out)
     if blocked := [entry for entry in failing if is_denied(entry)]:
         print(f"turn-checks: {len(blocked)} DENIED check(s) above.", file=out)
         for entry in blocked:
@@ -538,7 +546,7 @@ def remove_scratch(paths):  # temp files only; never a ledger or a marked worksp
     roots = [os.path.realpath(root) + os.sep for root in (tempfile.gettempdir(), "/tmp")]
     work = workspace_root(".")
     marked = work + os.sep not in roots or bool(marker(work, True))
-    held = []  # by identity: one file can have two names (letter case, links)
+    held = []  # by identity: one file can have two names
     for path in [ledger_directory(), ledger_path()] + [work] * marked:
         try:
             held.append(os.stat(path))
@@ -571,7 +579,7 @@ def remove_scratch(paths):  # temp files only; never a ledger or a marked worksp
 
 
 def run_command(arguments):
-    """Forward stderr; return the exit code and whether a denial appeared."""
+    """Forward stderr; return (exit code, denial seen)."""
     # Inherit streams selectors cannot watch.
     if (os.name != "posix" or not hasattr(sys.stderr, "buffer") or sys.stderr.isatty()
             or not os.access(STDERR_FORWARDER, os.X_OK)):
@@ -637,7 +645,7 @@ def run(arguments):
     command = " ".join(arguments)
     if reserved(name or command):
         return 2
-    # A session that dies mid-command leaves it PENDING; nested commands learn their parent.
+    # A session dying mid-command leaves it PENDING; nested commands learn their parent.
     record(name or command, command, 1, PENDING_DETAIL)
     os.environ[RUNNING_ENV] = json.dumps(running_parents() + [redact(name or command)])
     try:
@@ -675,7 +683,7 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def probe_once(url, timeout):
     """(status, None, False) for an answer, else (None, reason, retrying is futile)."""
-    # Loopback only: accept a dev server's self-signed certificate.
+    # Loopback only: accept self-signed certificates.
     context = ssl.create_default_context()
     context.check_hostname = False
     context.verify_mode = ssl.CERT_NONE
@@ -690,7 +698,7 @@ def probe_once(url, timeout):
     except (urllib.error.URLError, OSError, ValueError, http.client.HTTPException) as error:
         reason = getattr(error, "reason", error)
         text = getattr(reason, "strerror", None) or str(reason) or type(reason).__name__
-        # Refused/reset/timeout may be a server starting; denial, TLS or non-HTTP is final.
+        # Refused/reset/timeout may be a starting server; denial, TLS or non-HTTP is final.
         final = (getattr(reason, "errno", None) in {errno.EACCES, errno.EPERM}
                  or bool(PERMISSION_DENIAL.search(text.encode() + b"\n"))
                  or isinstance(reason, (ssl.SSLError, http.client.HTTPException)))
@@ -717,7 +725,7 @@ def probe(arguments):
     url = arguments[0]
     if not loopback_url(url):
         print("turn-checks: probe takes an http(s) URL on localhost, 127.x or [::1]. Check a deployed site "
-              "through its skill's status route, or wrap another command with `run`.", file=sys.stderr)
+              "through its skill's status route, or use `run`.", file=sys.stderr)
         return 2
     command = PROBE_PREFIX + url
     key = name or command
@@ -813,7 +821,7 @@ def main(argv=None):
     if action == "clear" and arguments in ([], ["--reported"]):
         path = ledger_path()
         try:
-            # A reported reset recovers a damaged record; the handoff resolves separately.
+            # A reported reset recovers a damaged record; the handoff resolves apart.
             failing = [entry for entry in local_checks(strict=not arguments) if entry["exit"]]
         except (OSError, ValueError):
             print(f"turn-checks: could not read the ledger at {path!r}, so it was kept. "
@@ -821,6 +829,9 @@ def main(argv=None):
             return 1
         if any(entry["key"] == SETUP_HANDOFF for entry in failing):
             print(f"turn-checks: setup-handoff is {SETUP_HANDOFF_DUE}.", file=sys.stderr)
+            return 1
+        if any(map(is_offer, failing)):
+            print("turn-checks: " + LOOP_OFFER_DUE, file=sys.stderr)
             return 1
         if failing and not arguments:
             print("turn-checks: open checks kept. Resolve them or use `clear --reported` after "

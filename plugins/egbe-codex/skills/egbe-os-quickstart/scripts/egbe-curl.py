@@ -570,8 +570,8 @@ def run_traced(args, arguments, url, release_connection=None, *, project_base=No
     hint = transport_failure(code, urlsplit(url).hostname)
     if hint:
         line = "egbe-curl: " + hint + "\n" + line
-    # register_site.py skips its own checks but records here, so its result
-    # replaces a refused hand-built registration in the ledger.
+    live = code == 0 and status == "200" and request_id != "-" and release_business and release_connection
+    # register_site.py records here, replacing a refused hand-built registration.
     if check_requests:
         state, project = (
             payment if project_base and payment and status == "200" and request_id != "-" else (None, None)
@@ -590,10 +590,14 @@ def run_traced(args, arguments, url, release_connection=None, *, project_base=No
             if not recorded:
                 line = ("egbe-curl: could not record the payment provider check. "
                         + turn_checks.PAYMENT_READBACK_DUE + "\n" + line)
+        try:
+            live and turn_checks.open_loop_offer(release_business, path.rsplit("/", 1)[-1])
+        except OSError:
+            pass
         reminder = turn_checks.pending_reminder(None, label, f"egbe-curl: this request exited {code} (HTTP {status}). ")
         if reminder:
             line = reminder + "\n" + line
-    if code == 0 and status == "200" and request_id != "-" and release_business and release_connection:
+    if live:
         lookup = release_loop_lookup(release_connection, release_business)
         line = "Business Loop offer lookup: " + lookup + "\n" + line
     print(("" if separate else "\n") + line, file=sys.stderr)
@@ -737,8 +741,7 @@ def main():
     if refused:
         print(analytics_register_refusal(), file=sys.stderr)
         if turn_checks is not None and not turn_checks.skipped():
-            # Same key register_site.py's traced POST /analytics uses, so its
-            # next success clears a refusal for any hand-built analytics path.
+            # register_site.py's traced POST /analytics key: its success clears this.
             label = f"egbe-curl POST {egbe_base(environment).path.rstrip('/')}/analytics"
             turn_checks.record(label, label, 2, "refused: use register_site.py")
             reminder = turn_checks.pending_reminder(None, label, "egbe-curl: this request was refused (exit 2). ")
@@ -746,8 +749,7 @@ def main():
                 print(reminder, file=sys.stderr)
         return 2
     if len(destinations) == 1:
-        # A dump of several transfers cannot be attributed to their URLs once
-        # retries or a proxy add responses, so only single requests are traced.
+        # Retries or a proxy add responses no URL can claim: trace single requests.
         return run_traced(args, arguments, destinations[0], release_connection, project_base=egbe_base(environment))
     try:
         return subprocess.run(args).returncode

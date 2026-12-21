@@ -105,6 +105,10 @@ not permission to invent one. A narrow repair needs no complete PRD or new app.
 - For a user-facing interface, use [interface quality](references/interface-quality.md).
 - For review that must remain usable after handoff, use
   [private review](references/workflows/private-review-handoff.md).
+- After a verified milestone, such as the product first served to visitors or
+  sign-in or payments first working live, make the Business Loop offer the
+  reply's next step: follow "Offer a Business Loop" in
+  **egbe-os-product-routines** → `references/run-preset.md`.
 
 Use an existing work plan or `egbe-docs/development/<work-id>/` for the concrete
 plan, TODOs and evidence. Keep accepted requirements in their existing product
