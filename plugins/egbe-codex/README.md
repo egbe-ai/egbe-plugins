@@ -9,8 +9,10 @@ Approve it in Codex to let it request one follow-up when checks remain open.
 The hook reads only the local ledger and works independently of session logging.
 
 The optional shell hook flags direct Egbe request or verification commands
-batched with `chmod` or `rm` before the batch runs. Approve it separately in
-Codex. File operations follow Codex's normal approval flow.
+batched with `chmod` or `rm`, including batches with other commands, before the
+batch runs. When the batch deletes files, it names
+`turn_checks.py status --remove <file>...` for temp-folder scratch files.
+Approve it separately in Codex. File operations follow Codex's normal approval flow.
 
 The [portable package](https://github.com/egbe-ai/egbe-plugins/tree/main/plugins/egbe-portable)
 describes the bundled skills and connector data.
