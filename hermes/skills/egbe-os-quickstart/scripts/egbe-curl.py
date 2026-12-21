@@ -17,9 +17,7 @@ import tempfile
 from urllib.parse import quote, urlsplit
 from uuid import UUID
 
-# The helper imports its neighbours from the installed catalog, which must stay
-# exactly as published. A caller that starts it with its own environment drops
-# PYTHONDONTWRITEBYTECODE, so the helper must not depend on that variable.
+# Keep the installed catalog as published, even if the caller drops PYTHONDONTWRITEBYTECODE.
 sys.dont_write_bytecode = True
 
 try:
@@ -376,8 +374,7 @@ def loop_list(environment, business):
                  "-H", "X-Egbe-Business: " + business, "-sS", "--max-time", "5",
                  "--write-out", "\n%{http_code}"]
     try:
-        # Add the size limit after building the authenticated command (it is
-        # an internal curl option, not accepted from workspace callers).
+        # Internal size limit, added after the command checks workspace callers' options.
         result = subprocess.run(command(arguments, environment) + ["--max-filesize", str(LOOKUP_MAX_BYTES)],
                                 capture_output=True, timeout=6)
         body, _, status = result.stdout.rpartition(b"\n")
@@ -428,6 +425,9 @@ def project_loop_offers(docs, business):
         data = {"state": "read", "offers": statuses}
         if isinstance(reporting.get("enabled"), bool):
             data["reporting_enabled"] = reporting["enabled"]
+        general = records.get("recurring_work", {}).get(business, {}).get("status")
+        if general in {"declined", "paused"}:
+            data["recurring_work"] = general
         return data
     except FileNotFoundError:
         return {"state": "missing"}

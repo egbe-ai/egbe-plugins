@@ -31,9 +31,9 @@ plan for the next conversation instead.
 
 ### Check what already exists
 
-Before every offer, read this business's `loop_offers` record in the project's
-`egbe-docs/routines.json`, the plans in `egbe-docs/loops/` and, when the
-business has a connected OS, its saved loops with `GET /loops` (through MCP,
+Before every offer, read this business's `loop_offers` and `recurring_work`
+records in the project's `egbe-docs/routines.json`, the plans in
+`egbe-docs/loops/` and, when the business has a connected OS, its saved loops with `GET /loops` (through MCP,
 `egbe_read` with the selected `business`). A missing file or an empty list
 is a result; a skipped read is not. A good saved match already has a command
 and Dashboard link. A successful deploy poll through the saved Quickstart shell
@@ -44,7 +44,8 @@ yourself. If a local read is unavailable, recover it before making a new offer.
 
 Make no offer when the founder asked you to stop suggesting things, declined or
 paused recurring work in general, or declined two offers in a row, or when the
-business's `product_reporting` entry has `enabled: false`. Wait until they ask.
+business's `recurring_work` entry is `declined` or `paused` or its
+`product_reporting` entry has `enabled: false`. Wait until they ask.
 Otherwise:
 
 - If an active or `accepted` loop covers the goal, don't offer a new one. Record
@@ -139,7 +140,24 @@ for a custom loop. Preserve unrelated entries:
 `status` is `offered`, `accepted`, `declined` or `no-signal`. Update the same
 entry when the founder answers; after an accepted preset, `command` holds the
 saved business command. An accepted loop that could not be saved yet also has
-`"save": "pending"` and `"save_blocked_by"` naming the missing access. Synchronize project files as `EGBE.md` describes.
+`"save": "pending"` and `"save_blocked_by"` naming the missing access.
+
+When the founder declines or pauses recurring work in general, such as ongoing
+reviews or check-ins, or asks you to stop suggesting it, keep that under
+`recurring_work`, keyed by business ID, whether or not you made an offer. Use
+`status` `declined` or `paused`, the date and their words in short. Remove
+the entry when they later ask for recurring work, so the stop no longer applies.
+Preserve unrelated entries, settings and holds:
+
+```json
+{
+  "recurring_work": {
+    "<business-id>": {"status": "declined", "at": "2026-12-20", "reason": "No ongoing reviews; will ask when needed"}
+  }
+}
+```
+
+Synchronize project files as `EGBE.md` describes.
 Without a project workspace, keep the outcome in the project's records through
 the connector's artifact exchange when it is available.
 
@@ -161,9 +179,12 @@ the connector's artifact exchange when it is available.
   [Start or resume a Dashboard loop](#start-or-resume-a-dashboard-loop).
 - **No.** Before you reply, record `declined` under `loop_offers` in
   `egbe-docs/routines.json` with the founder's reason, if they gave one, as
-  [Record the outcome](#record-the-outcome) says; a decline kept only in the chat is lost to the next offer's check. Then
-  continue the product work. A custom loop that loop-engineering saved earlier
-  stays in the Dashboard unless the founder asks to remove it.
+  [Record the outcome](#record-the-outcome) says; a decline kept only in the chat is lost to the next offer's check.
+  A no to recurring work in general also goes under `recurring_work`. When the
+  same message asks for something else, such as a draft, write the record
+  first, then do that request. Then continue the product work. A custom loop
+  that loop-engineering saved earlier stays in the Dashboard unless the founder
+  asks to remove it.
 
 The founder's yes covers saving the loop and agreeing its launch. Starting
 work, enabling a schedule, spending, publishing and outreach still need the

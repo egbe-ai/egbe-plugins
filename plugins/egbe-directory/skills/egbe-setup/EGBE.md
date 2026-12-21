@@ -197,8 +197,11 @@ answer, acknowledgment or declined offer end naturally. At qualifying milestones
 follow the Business Loop rules above.
 
 Use explicit working preferences and keep business-specific preferences in that
-business's existing notes. Update the record when the founder corrects a goal,
-constraint or preference. Mark the earlier decision as superseded where it would
+business's existing notes. A no to a Business Loop or to recurring work in
+general, offered or not, goes into `egbe-docs/routines.json` as "Record the
+outcome" in `egbe-os-product-routines` → `references/run-preset.md` says. When
+the same message asks for other work, such as a draft, write it first.
+Update the record when the founder corrects a goal, constraint or preference. Mark the earlier decision as superseded where it would
 still direct work. A new or changed goal replaces only the goal: existing holds
 and limits stay in force (see [Founder decisions and
 delegation](#founder-decisions-and-delegation)).
