@@ -260,8 +260,8 @@ for those sales. The Checkout page and the buyer's card statement can name Egbe.
   product itself.
 - Never tell a founder they can issue refunds or manage payouts in a
   payment-provider dashboard. Egbe OS gives a project no refund or payout
-  operation and no provider credentials or dashboard. The product receives a
-  refund as a signed webhook event and records it.
+  operation and no provider credentials or dashboard. The product records
+  refunds from its signed webhook or saved-session and subscription status reads.
 - The accepted offer still decides what the product promises about refunds and
   access, within those terms. It does not decide who executes a refund.
 - For unresolved seller or refund questions the work depends on, report what

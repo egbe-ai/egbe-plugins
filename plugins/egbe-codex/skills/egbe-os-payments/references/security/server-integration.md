@@ -93,7 +93,9 @@ Before catalog setup or paid activation, [check the paid offer](../../SKILL.md#c
   `client_reference_id`, `payment_status`, and applicable refund information.
   Checkout can be complete while payment is still pending. A free trial or
   zero-amount Checkout can report `no_payment_required`; apply the product's
-  trial or free-order policy. Record fulfillment idempotently in the product.
+  trial or free-order policy. For one-time orders, follow the
+  [transaction and refund rules](../workflows/one-time-purchase.md#apply-payment-separately-from-delivery)
+  and [force a failed commit and retry in isolation](durable-verification.md#exercise-the-implementation-against-isolated-durable-state).
 - Save any returned `subscription_id` to the local account. Read
   `GET /payments/app/subscriptions/{id}` for current status, period, scheduled
   cancellation, pause state, prices, and the latest invoice and its refund
@@ -101,10 +103,11 @@ Before catalog setup or paid activation, [check the paid offer](../../SKILL.md#c
   checkout charge or the latest subscription invoice. Amounts use the
   currency's minor unit. Use the confirmed
   provider facts to update local access.
-- Periodically refresh pending orders and active subscriptions by their stored
-  IDs, including when the buyer has left the site. A transient error or rate
-  limit means the current state is unknown. Keep the last confirmed state
-  separate and retry with backoff. Apply a newly confirmed order once.
+- Periodically refresh pending orders, active subscriptions, and paid one-time
+  orders that can still affect delivery, access or refund follow-up. Read by
+  stored ID, including when the buyer has left the site. A transient error or
+  rate limit leaves the current state unknown. Keep the last confirmed state
+  and retry with backoff.
 - To open Customer Portal for a subscription created by this contract, call
   `POST /payments/app/portal-sessions` with the subscription ID saved for the
   signed-in account and a relative `return_path`. Redirect to the returned URL.
