@@ -8,7 +8,23 @@ import sys
 
 
 class Conflict(ValueError):
-    pass
+    """A refusal to resolve a collision for the caller, raised before anything is written.
+
+    `next_step` names what resolves it; rerunning with other options usually does not.
+    """
+
+    def __init__(self, reason: str, next_step: str):
+        super().__init__(f"{reason}. Next: {next_step}")
+        self.reason = reason
+        self.next_step = next_step
+
+
+REFRESH = "refresh the complete catalog, then run the same command again"
+REFUSAL = ("This is a refusal to guess, not an error to retry: "
+           "take the Next step; do not try options the step does not name.")
+FIX_PACKAGE = "fix package.json, then plan again"
+OMIT_NEXTJS = "--nextjs is for new apps only; plan again without it, with only the foundation needed"
+NOT_THROUGH = "the helper does not write there; move that path aside or install the foundation's file there by hand"
 
 
 @dataclass
@@ -23,33 +39,33 @@ def skill(root: Path, name: str) -> Path:
     for candidate in (root / ("egbe-os-" + name), root / name):
         if (candidate / "SKILL.md").is_file():
             return candidate
-    raise Conflict(f"Missing skill bundle: egbe-os-{name}; refresh the complete catalog")
+    raise Conflict(f"Missing skill bundle: egbe-os-{name}", REFRESH)
 
 
 def check_path(root: Path, path: Path):
     for candidate in (path, *path.parents):
         if candidate.is_symlink():
-            raise Conflict(f"Symlink destination: {candidate}")
+            raise Conflict(f"Symlink destination: {candidate}", NOT_THROUGH)
         if candidate == root:
             break
     if path.exists() and not path.is_file():
-        raise Conflict(f"Expected a regular file: {path}")
+        raise Conflict(f"Expected a regular file: {path}", NOT_THROUGH)
     for parent in path.parents:
         if parent == root.parent:
             break
         if parent.exists() and not parent.is_dir():
-            raise Conflict(f"Expected a directory: {parent}")
+            raise Conflict(f"Expected a directory: {parent}", NOT_THROUGH)
 
 
 def tree(source: Path):
     if not source.is_dir():
-        raise Conflict(f"Missing shipped foundation: {source}")
+        raise Conflict(f"Missing shipped foundation: {source}", REFRESH)
     for path in sorted(source.rglob("*")):
         relative = path.relative_to(source)
         if any(part in {"node_modules", ".next", "__pycache__"} for part in relative.parts):
             continue
         if path.is_symlink():
-            raise Conflict(f"Symlink in foundation: {path}")
+            raise Conflict(f"Symlink in foundation: {path}", REFRESH)
         if path.is_file() and path.name not in {"package.fragment.json", "AGENTS.append.md"}:
             yield relative, path.read_bytes()
 
@@ -59,7 +75,9 @@ def append_marked(existing: str, marker: str, text: str, *, ignore_file=False) -
     block = start + "\n" + text.rstrip() + "\n" + end
     if start in existing or end in existing:
         if existing.count(start) != 1 or existing.count(end) != 1 or block not in existing:
-            raise Conflict(f"Existing foundation guidance differs: {marker}; review it manually")
+            where = ".gitignore" if ignore_file else "AGENTS.md"
+            raise Conflict(f"Existing foundation guidance differs: {marker} in {where}",
+                           f"keep edited rules outside the {start} block, remove that block, then plan again")
         return existing
     return existing.rstrip() + ("\n\n" if existing.strip() else "") + block + "\n"
 
@@ -171,7 +189,7 @@ def show(*, base=False, auth_db=False, accounts=False, subscriptions=False, skil
     sources += [{"source": str(foundation), "destination": "."} for foundation in foundations]
     for entry in sources:
         if not Path(entry["source"]).is_dir():
-            raise Conflict(f"Missing shipped foundation: {entry['source']}")
+            raise Conflict(f"Missing shipped foundation: {entry['source']}", REFRESH)
     for foundation in foundations:
         fragment = read_fragment(foundation)
         for section in PACKAGE_SECTIONS:
@@ -180,7 +198,7 @@ def show(*, base=False, auth_db=False, accounts=False, subscriptions=False, skil
     if copied:
         contract = copied[0][0] / "README.md"
         if not contract.is_file():
-            raise Conflict(f"Missing auth database contract: {contract}; refresh the complete catalog")
+            raise Conflict(f"Missing auth database contract: {contract}", REFRESH)
         result["auth_db_contract"] = str(contract)
     return result
 
@@ -194,14 +212,16 @@ def compose(read, *, base=False, auth_db=False, accounts=False, subscriptions=Fa
     """
     skills = skills or Path(__file__).resolve().parents[2]
     if not (base or auth_db or accounts or subscriptions):
-        raise Conflict("Select --nextjs, --auth-db, --accounts or --subscriptions explicitly")
+        raise Conflict("Select --nextjs, --auth-db, --accounts or --subscriptions explicitly",
+                       "run `list` and plan again with only the options the product needs "
+                       "(--nextjs only for a new app)")
     files = {}
 
     def add(source, prefix=Path()):
         for relative, content in tree(source):
             relative = prefix / relative
             if relative in files and files[relative] != content:
-                raise Conflict(f"Overlapping foundation files: {relative}")
+                raise Conflict(f"Overlapping foundation files: {relative}", REFRESH)
             files[relative] = content
 
     if base:
@@ -209,10 +229,11 @@ def compose(read, *, base=False, auth_db=False, accounts=False, subscriptions=Fa
     existing_package = read(Path("package.json"))
     package_bytes = existing_package if existing_package is not None else files.get(Path("package.json"))
     if package_bytes is None:
-        raise Conflict("A product package.json is required; use --nextjs only for a new app")
+        raise Conflict("A product package.json is required",
+                       "target the app's folder that holds its package.json, or add --nextjs only for a new app")
     package = json.loads(package_bytes)
     if not isinstance(package, dict):
-        raise Conflict("package.json must contain an object")
+        raise Conflict("package.json must contain an object", FIX_PACKAGE)
     agents = (read(Path("AGENTS.md")) or b"").decode()
     if base:
         starter_guidance = files[Path("AGENTS.md")].decode()
@@ -230,19 +251,26 @@ def compose(read, *, base=False, auth_db=False, accounts=False, subscriptions=Fa
         fragment = read_fragment(foundation)
         scripts = package.setdefault("scripts", {})
         if not isinstance(scripts, dict):
-            raise Conflict("package.json scripts must contain an object")
+            raise Conflict("package.json scripts must contain an object", FIX_PACKAGE)
         for name, expected in fragment.get("expectedScripts", {}).items():
-            if scripts.get(name) not in (expected, fragment.get("scripts", {}).get(name, expected)):
-                raise Conflict(f"Incompatible script: {name}; expected {expected!r}")
+            actual = scripts.get(name)
+            if actual not in (expected, fragment.get("scripts", {}).get(name, expected)):
+                raise Conflict(f"Incompatible script: {name} is {'missing' if actual is None else repr(actual)}; "
+                               f"the foundation expects {expected!r}",
+                               f"set scripts.{name} to {expected!r} only if the app runs that way, then plan "
+                               "again; a custom Node/Postgres app keeps its scripts with --auth-db instead")
         for section in PACKAGE_SECTIONS:
             current = package.setdefault(section, {})
             if not isinstance(current, dict):
-                raise Conflict(f"package.json {section} must contain an object")
+                raise Conflict(f"package.json {section} must contain an object", FIX_PACKAGE)
             for name, value in fragment.get(section, {}).items():
                 if name in current and current[name] != value:
                     expected = fragment.get("expectedScripts", {}).get(name)
                     if section != "scripts" or current[name] != expected:
-                        raise Conflict(f"Conflicting {section} entry: {name}")
+                        raise Conflict(f"Conflicting {section} entry: {name} is {current[name]!r}; "
+                                       f"the foundation adds {value!r}",
+                                       f"set package.json {section}.{name} to {value!r} if the app works with it, "
+                                       "then plan again; otherwise keep the app's and add the foundation by hand")
                 current[name] = value
         add(foundation)
         agents = append_marked(agents, fragment["agentsMarker"], (foundation / "AGENTS.append.md").read_text())
@@ -251,7 +279,8 @@ def compose(read, *, base=False, auth_db=False, accounts=False, subscriptions=Fa
         # Repeated installation is allowed only when its merged package agrees.
         starter = json.loads(files[Path("package.json")])
         if any(package.get(key) != value for key, value in starter.items() if key not in {"scripts", "dependencies", "devDependencies"}):
-            raise Conflict("Existing app package differs; omit --nextjs and integrate only the selected foundation")
+            raise Conflict("Existing app package differs from the starter",
+                           OMIT_NEXTJS)
         for section in ("scripts", "dependencies", "devDependencies"):
             for name, value in starter.get(section, {}).items():
                 allowed = {value}
@@ -260,7 +289,8 @@ def compose(read, *, base=False, auth_db=False, accounts=False, subscriptions=Fa
                     if name in fragment.get(section, {}):
                         allowed.add(fragment[section][name])
                 if package.get(section, {}).get(name) not in allowed:
-                    raise Conflict(f"Existing app differs from starter: {section}.{name}")
+                    raise Conflict(f"Existing app differs from starter: {section}.{name}",
+                                   OMIT_NEXTJS)
     if package == original_package:
         files[Path("package.json")] = package_bytes
     else:
@@ -285,17 +315,19 @@ def compose(read, *, base=False, auth_db=False, accounts=False, subscriptions=Fa
         if before == after:
             continue
         if before is not None and relative not in replaceable:
-            raise Conflict(f"Existing file differs: {relative}; no files were written")
+            raise Conflict(f"Existing file differs: {relative}",
+                           "the helper never overwrites app files; merge the foundation's copy into it "
+                           "and add the rest of the foundation by hand")
         changes.append((relative, before, after))
     return changes
 
 
 def plan(target: Path, *, base=False, auth_db=False, accounts=False, subscriptions=False, skills=None):
     if target.is_symlink():
-        raise Conflict(f"Symlink destination: {target}")
+        raise Conflict(f"Symlink destination: {target}", "pass the real product folder as --target")
     root = target.resolve()
     if root.exists() and not root.is_dir():
-        raise Conflict(f"Expected a product directory: {root}")
+        raise Conflict(f"Expected a product directory: {root}", "pass the product's folder as --target")
 
     def read(relative):
         path = root / relative
@@ -313,11 +345,19 @@ def apply(root, edits):
         check_path(root, edit.path)
         before = edit.path.read_bytes() if edit.path.exists() else None
         if before != edit.before:
-            raise Conflict(f"Destination changed since planning: {edit.path}")
+            raise Conflict(f"Destination changed since planning: {edit.path}",
+                           "plan again and review the new preview before applying")
     # Ownership guidance describes code already copied, so write it last.
     for edit in sorted(edits, key=lambda item: item.path.name == "AGENTS.md"):
         edit.path.parent.mkdir(parents=True, exist_ok=True)
         edit.path.write_bytes(edit.after)
+
+
+def stop_message(prefix, exc, *, installing=False):
+    """The stop line; a Conflict adds that it is a refusal (and, when installing, that nothing was written)."""
+    if not isinstance(exc, Conflict):
+        return f"{prefix}: {exc}\n"
+    return f"{prefix}: {exc}\n{'Nothing was written. ' if installing else ''}{REFUSAL}\n"
 
 
 def main():
@@ -340,8 +380,8 @@ def main():
         try:
             print(json.dumps(show(base=args.nextjs, auth_db=args.auth_db, accounts=args.accounts,
                                   subscriptions=args.subscriptions), indent=2))
-        except (Conflict, OSError, ValueError) as exc:
-            parser.exit(1, f"Scaffold lookup stopped: {exc}\n")
+        except (OSError, ValueError) as exc:
+            parser.exit(1, stop_message("Scaffold lookup stopped", exc))
         return
     try:
         root, edits = plan(args.target, base=args.nextjs, auth_db=args.auth_db, accounts=args.accounts, subscriptions=args.subscriptions)
@@ -350,8 +390,8 @@ def main():
         print(json.dumps({"target": str(root), "applied": args.command == "apply", "changes": [str(e.path.relative_to(root)) for e in edits]}, indent=2))
         if edits:
             print("Next: install dependencies with your package manager (refresh the lockfile only if it was edited or npm ci fails), implement accepted behavior, configure real bindings and verify before publishing.", file=sys.stderr)
-    except (Conflict, OSError, ValueError) as exc:
-        parser.exit(1, f"Scaffold installation stopped: {exc}\n")
+    except (OSError, ValueError) as exc:
+        parser.exit(1, stop_message("Scaffold installation stopped", exc, installing=True))
 
 
 if __name__ == "__main__":

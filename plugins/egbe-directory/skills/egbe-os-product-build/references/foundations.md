@@ -57,8 +57,9 @@ files and appends the installed foundation's marked ownership guidance to
 starter appends its build/secret ignore rules to `.gitignore`, preserving existing
 rules; review their order in the resulting file. Different
 existing files, dependency versions, scripts or marked guidance stop the whole
-plan before writes; resolve the integration deliberately rather than deleting
-working code. Symlinks within the destination are rejected. Repeating the same
+plan before writes: it exits 1 with `Scaffold installation stopped: <reason>. Next: <step>`.
+Take the named step, then plan again; do not try options the step does not name,
+and never delete working code to pass it. Symlinks within the destination are rejected. Repeating the same
 installation without intervening edits makes no changes. Edited foundations
 remain a manual review, not an update/overwrite target.
 
@@ -77,7 +78,13 @@ POST /git/commit-sessions/<session_id>/scaffold
 `auth-db`, `accounts`, `subscriptions`); `directory` is the product's folder in
 the repository (empty for its root). The plan is made against the session's base
 commit and anything already staged in the session, with the same merging and
-refusals as the local helper; a refusal (409) stages nothing. The result lists
+refusals as the local helper; a refusal (409) stages nothing and its message names the
+same next step. Read an option in it such as `--nextjs` as that `foundations` entry,
+the target folder as `directory` and "plan again" as a fresh preview: send the
+corrected request with `"apply": false` (or without `apply`) and review it
+before staging, even if the refused request had `"apply": true`. A missing
+bundle or foundation there is an Egbe fault; its 409 says to report it through
+support, not to refresh a catalog. The result lists
 `changes` (`path`, `action`, `size`); review them, then repeat the same request
 with `"apply": true` to stage those files and commit the session with a message.
 Repeating an installation that is already staged or committed returns no changes.
