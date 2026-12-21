@@ -509,7 +509,7 @@ Does: Package Business Loop results or requested status reviews as concise updat
 
 #### egbe-os-product-routines
 
-When: Use when the founder names or opens a Dashboard loop to discuss, try, start or resume it, after verified work reaches a milestone a loop could carry forward (a live product, working payments or analytics, a built campaign, delivered research, first signups or sales), or for recurring work. A bare preset ID selects the shared method; mine/<id> selects the business method.
+When: Use when the founder names or opens a Dashboard loop to discuss, try, start or resume it, after verified or founder-confirmed work reaches a milestone a loop could carry forward (a live product, working payments or analytics, a built campaign, delivered research, first signups or sales), or for recurring work. A bare preset ID selects the shared method; mine/<id> selects the business method.
 
 Does: Handle “Run Egbe Loop” commands from the Dashboard, offer a fitting Business Loop after a project milestone, and configure recurring Business Loops, reports, product-health checks and campaign oversight.
 
