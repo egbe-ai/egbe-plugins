@@ -37,6 +37,9 @@ Keep local account, order, and entitlement records in the product database.
 Payment Gateway reads Stripe on demand. This integration uses a server OS key
 and outgoing HTTPS requests.
 
+For pricing copy or a buyer-currency check, use
+[Currency on the hosted checkout](../workflows/product-checkout.md#currency-on-the-hosted-checkout).
+
 Before catalog setup or paid activation, [check the paid offer](../../SKILL.md#check-the-paid-offer).
 
 ### Connect the app

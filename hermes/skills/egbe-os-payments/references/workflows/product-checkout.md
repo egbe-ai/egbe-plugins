@@ -14,6 +14,40 @@ Checkout Session creation. `one_time` uses `mode: "payment"`; `subscription`
 uses `mode: "subscription"` with a recurring price. Do not choose a commercial
 model as an implementation shortcut.
 
+## Currency on the hosted checkout
+
+Keep the accepted amount and currency in the product catalog, pricing copy,
+and provider Price. On eligible one-time or subscription checkouts, Stripe's
+[Adaptive Pricing](https://docs.stripe.com/payments/currencies/localize-prices/adaptive-pricing.md?payment-ui=stripe-hosted)
+can show the buyer a converted price. Stripe may offer a currency chooser.
+When conversion can affect the offer, say near the paid button that checkout
+may show a converted price. Ask buyers to check the final amount and currency
+at Stripe before paying.
+
+Egbe OS uses the shared Stripe account's Checkout settings. The current OS
+Checkout Session contract has no founder or app setting to pin the buyer's
+currency or turn off Adaptive Pricing. If the agreed offer requires one
+currency for all buyers, hold the affected link under that condition when the
+requirement is unverified or an observed checkout shows a different currency.
+A matching view establishes the display for that visit.
+
+- **Configured price and display.** A validate-only receipt and provider
+  Price readback establish the checked setup. For an exact display claim,
+  use a saved observation or inspect an authorized unpaid checkout for that
+  plan and buyer location. Record the displayed amount and currency and any
+  chooser. Leave display unverified when only the setup was checked.
+- **Payment.** When Adaptive Pricing applies, Stripe's Session and
+  PaymentIntent amounts use the configured price currency. Keep payment and
+  access checks tied to the saved order and confirmed provider data. Use
+  `presentment_details` from a matching verified successful payment event
+  when it is available for the exact converted amount and currency. The OS
+  app-bound status response and compact payment evidence leave that detail
+  unverified. A checkout view shows a quote before payment.
+- **Founder payout.** Follow [Read payout terms](../../SKILL.md#read-payout-terms)
+  and use the separately verified amount available for payout. The buyer's
+  quote or charge and the configured price alone leave net proceeds, payout
+  currency and any settlement exchange rate unverified.
+
 ## References
 
 Read before implementation:

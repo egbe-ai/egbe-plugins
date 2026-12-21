@@ -183,6 +183,8 @@ offer on a compatible stack; provider setup and product integration remain here.
   payout, [read the current payout terms](#read-payout-terms).
 - For catalog, provider setup, checkout, and pricing handoff,
   read [references/workflows/product-checkout.md](references/workflows/product-checkout.md).
+- For a different currency at Stripe or a fixed-currency offer, read
+  [Currency on the hosted checkout](references/workflows/product-checkout.md#currency-on-the-hosted-checkout).
 - For app-bound checkout and status reads on either hosting path,
   read [Checkout and status through OS](references/security/server-integration.md#checkout-and-status-through-os).
 - For a one-time purchase and its delivery/access lifecycle, also read
