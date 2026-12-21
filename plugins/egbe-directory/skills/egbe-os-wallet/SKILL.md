@@ -109,6 +109,14 @@ Response `data.wallet`:
 - `settled_balance_cents` — settled funds.
 - `held_cents` — reserved by in-flight operations.
 
+The balance is not a charge record. Paid usage is debited after the call and
+sub-cent charges carry over until they reach a whole cent, so an unchanged or
+lower balance between reads shows neither what a call cost nor that nothing was
+charged. Follow the reply's `data.next_step`. State a cost or no extra cost
+only when a returned price, quote or charge covers the specific action, costs
+and period you are describing. Otherwise report the cost as unverified. Label
+prices and quotes separately from actual charges.
+
 ## Read the operating policy
 
 Before budgeting continued operation or making customer commitments, read the
@@ -119,7 +127,9 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
 ```
 
 `data.policy` is a read-only snapshot. It does not debit the Wallet, advance a
-billing clock, buy credit or change a subscription.
+billing clock, buy credit or change a subscription. Follow the reply's
+`data.next_step` when reporting cost. Use the returned accounting basis to
+describe whether managed Wallet accounting reports a hard spending cap.
 Existing authentication fences still apply: read it before making commitments,
 and do not assume an agent can keep querying after work/access is disabled.
 Use the owner's normal Dashboard recovery path if access is blocked; never ask
@@ -175,9 +185,10 @@ AI, paid tools and advertising can produce additional usage debits. Managed app
 hosting and the attached database currently have no separate usage meter in
 that accounting path; the periodic project fee still applies. This is not a
 perpetual free-service promise, a provider price quote or a statement about
-external/manual charges. The Wallet is not a hard spending cap: reconciliation
-of incurred usage and due fees can exceed a small available balance. A null or
-missing basis is unknown, including legacy projects and older deployments.
+external/manual charges. When the returned basis reports
+`hard_spending_cap: false`, reconciliation of incurred usage and due fees can
+exceed a small available balance. A null or missing basis leaves the accounting
+basis unknown, including for legacy projects and older deployments.
 Use capability-specific costs or proportionate estimates for variable work.
 Sale deductions, refunds, chargebacks and payout timing remain separate
 commercial questions; absence of a Wallet debit does not erase those liabilities
