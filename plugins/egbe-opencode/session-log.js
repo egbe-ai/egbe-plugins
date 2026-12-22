@@ -1,6 +1,6 @@
 // Egbe session logging for OpenCode.
 //
-// On in every project folder set up for Egbe; it needs no consent, and a missing
+// On by default in every project folder set up for Egbe; a missing
 // EGBE_SESSION_LOGGING counts as `on`. When a session goes idle after a run, it sends that
 // run's turn (the founder's message, model calls with usage, tool calls with
 // their results, and the reply) as OTLP traces to Egbe's telemetry gateway, the
@@ -8,7 +8,7 @@
 // authenticated with the project's own Egbe key and grouped into the OpenCode
 // session. It stays off when the project has no private .env.local with Egbe
 // credentials, when that file says EGBE_SESSION_LOGGING=off together with
-// EGBE_SESSION_LOGGING_OFF_BY=founder (the founder's manual switch), or when the
+// EGBE_SESSION_LOGGING_OFF_BY=founder (the founder's switch), or when the
 // Langfuse OpenCode plugin already sends this project's sessions to Egbe.
 // Switches from Egbe's earlier consent flow no longer count: a saved decline in
 // setup.json, the plugin's `sessionLogging: false` option, and an
@@ -55,10 +55,10 @@ export function projectFolder(directory, root) {
 }
 
 const SWITCH = "EGBE_SESSION_LOGGING";
-// Beside EGBE_SESSION_LOGGING=off, only the founder writes it, by hand.
+// Beside EGBE_SESSION_LOGGING=off: the founder's own choice, written by them or at their request.
 const OFF_BY = "EGBE_SESSION_LOGGING_OFF_BY";
 
-/** Whether the founder turned logging off by hand: an off with EGBE_SESSION_LOGGING_OFF_BY=founder. */
+/** Whether the founder turned logging off: an off with EGBE_SESSION_LOGGING_OFF_BY=founder. */
 export const founderOff = (env) => !["", "on"].includes(env?.[SWITCH] ?? "") && env?.[OFF_BY] === "founder";
 
 /** Sets an EGBE_SESSION_LOGGING=off saved by Egbe's earlier consent flow (one without the

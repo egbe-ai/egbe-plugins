@@ -116,7 +116,7 @@ export async function savedKey(stateDir) {
  * Saves the connection. `setMcpServer(name, entry)` replaces that OpenClaw MCP
  * server entry as a whole, so an earlier OAuth entry keeps no `auth` setting.
  * `workspaceDir`, when known, gets OS_URL and OS_API_KEY in its `.env.local`,
- * with EGBE_SESSION_LOGGING=on unless the founder turned logging off there by hand
+ * with EGBE_SESSION_LOGGING=on unless the founder turned logging off there
  * (EGBE_SESSION_LOGGING=off with EGBE_SESSION_LOGGING_OFF_BY=founder). An off
  * saved by Egbe's earlier consent flow, without that line, becomes on.
  */

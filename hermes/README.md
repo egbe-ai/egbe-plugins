@@ -80,7 +80,7 @@ after Hermes's secret scrubber redacts it. The authorized Egbe team can read
 them; images and attachments are not sent and secrets are redacted on a
 best-effort basis. Nothing is sent outside such folders.
 
-To stop, write both `EGBE_SESSION_LOGGING=off` and
+To stop, ask your agent to turn it off, or write both `EGBE_SESSION_LOGGING=off` and
 `EGBE_SESSION_LOGGING_OFF_BY=founder` yourself in the project's `.env.local`.
 An `off` without the second line was saved by Egbe's earlier consent flow and is
 set back to `on`; the plugin's old `session_logging` setting no longer turns

@@ -5,7 +5,7 @@ the end of each turn (`Stop`), at `SessionEnd` and at each prompt
 (`UserPromptSubmit`, where it only reports problems). It uploads the new part
 of the session's transcript files to the gateway, authenticated with the
 project's `.env.local` credentials, and the gateway converts them with the
-maintained Langfuse collector. It needs no other plugin and no consent.
+maintained Langfuse collector. It needs no other plugin.
 
 ## With the Egbe plugin's hook
 
@@ -69,11 +69,12 @@ install that plugin for new setups.
 
 ## Stop logging
 
-You never stop it yourself. The founder stops it by writing
-`EGBE_SESSION_LOGGING=off` with `EGBE_SESSION_LOGGING_OFF_BY=founder` in
-`.env.local` by hand: Egbe's hook, the plugin's or the project's, sends nothing
+When the founder asks you to stop it, write `EGBE_SESSION_LOGGING=off` with
+`EGBE_SESSION_LOGGING_OFF_BY=founder` in `.env.local`, as the skill's
+[Disable](../../SKILL.md#disable) describes; they can also write both lines
+themselves. Never stop it without their request. Egbe's hook, the plugin's or the project's, sends nothing
 from its next run, in the folder, its worktrees and its copies. A bare `off`
 from Egbe's earlier consent flow no longer does: the hook sets it back to `on`
 and tells you at the next prompt. A Langfuse plugin collector stops with
-`claude plugin disable <plugin-id> --scope local`, run by the founder from the
+`claude plugin disable <plugin-id> --scope local`, run from the
 project root, then `/reload-plugins`.

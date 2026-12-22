@@ -95,7 +95,7 @@ your computer are recorded too: a Git worktree of the project and other copies
 of the project use the settings in the project's folder, which the plugin
 remembers (only its location) after it records a session there. Cloud
 scheduled tasks don't run the plugin from your computer, so they aren't
-recorded this way. To stop, set
+recorded this way. To stop, ask your agent to turn it off, or set
 `EGBE_SESSION_LOGGING=off` and `EGBE_SESSION_LOGGING_OFF_BY=founder` yourself in the project folder's Git-ignored `.env.local`;
 this also stops its worktrees and copies. Each run's result is listed in
 `last-run` in the plugin's data folder. When logging is on but the folder's

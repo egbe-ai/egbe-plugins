@@ -75,12 +75,12 @@ and a refused compound command does not stall setup.
   `GEMINI.md`. Then read the whole
   `EGBE.md` once and use it for the rest of setup.
 
-- **Session logging.** Egbe records this folder's sessions; it needs no
-  consent, so don't ask. This plugin has no hook of its own: where
+- **Session logging.** Egbe records this folder's sessions by default.
+  This plugin has no hook of its own: where
   `egbe_workspace_files(group="logging")` applies to this harness (its `apply`
   says which), write it as described; otherwise set logging up as the
-  `egbe-os-telemetry` skill describes. Tell the founder once that Egbe records
-  this folder's sessions, and verify the first receipt as that skill describes.
+  `egbe-os-telemetry` skill describes. Tell the founder once what is recorded,
+  who can read it and how to turn it off, and verify the first receipt as that skill describes.
 
 Later, the `egbe-os-playbook` skill's catalog guide delivers new playbooks and
 keeps `EGBE.md` current from the plugin. Egbe's skills update with the plugin.

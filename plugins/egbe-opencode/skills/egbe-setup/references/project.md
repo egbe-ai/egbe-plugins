@@ -75,9 +75,10 @@ and a refused compound command does not stall setup.
   `GEMINI.md`. Then read the whole
   `EGBE.md` once and use it for the rest of setup.
 
-- **Session logging.** The plugin's hook records this folder's sessions. It
-  needs no consent and a choice saved by Egbe's earlier consent flow doesn't
-  stop it: don't ask, tell the founder once and record it as the
+- **Session logging.** The plugin's hook records this folder's sessions by
+  default; a choice saved by Egbe's earlier consent flow doesn't stop it. Tell
+  the founder once what is recorded, who can read it and how to turn it off,
+  and record it as the
   `egbe-os-telemetry` skill's plugin section describes.
 
 Later, the `egbe-os-playbook` skill's catalog guide delivers new playbooks and

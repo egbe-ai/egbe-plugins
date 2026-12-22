@@ -84,7 +84,7 @@ sends nothing from a folder that is not set up for Egbe (no private
 each run's result, never a secret, under `lastSessionLog` in
 `~/.local/state/egbe/opencode-plugin.json`.
 
-To stop, write both `EGBE_SESSION_LOGGING=off` and
+To stop, ask your agent to turn it off, or write both `EGBE_SESSION_LOGGING=off` and
 `EGBE_SESSION_LOGGING_OFF_BY=founder` yourself in the project's `.env.local`.
 An `off` without the second line was saved by Egbe's earlier consent flow: the
 plugin sets it back to `on` and records that as `reenabled` under
