@@ -262,11 +262,34 @@ blocked work quietly: no repeated audit, retry or blocker report. After three
 unchanged runs, propose once pausing the routine or lowering its frequency and say
 how to resume; change the schedule only with the founder's agreement. The project's
 method may set a different follow-up. If the read shows the blocker cleared,
-continue from the checkpoint and remove the open blocker. A different error or an
+follow the next section, When the blocker clears. A different error or an
 unreachable source is a coverage gap, not proof of either state; run the normal
 bounded check, without repeating the blocker report if it confirms the same blocker.
 Work that does not depend on the blocker, required safety checks and requested
 digests keep running as before; a digest may restate the open blocker briefly.
+
+### When the blocker clears
+
+Continue from the checkpoint and remove the open blocker. The work resumes as
+already agreed: the checks the agent owns keep their sources, owner and cadence
+under the approval already given. Do not make them wait on a new preview, sample
+or approval from the founder that this approval does not require, and do not hand
+them to the founder. A source that is still missing is a gap for that source only:
+name it and check the others. A pause or lower frequency the founder has not
+answered is not approved: withdraw it, keep the agreed schedule and do not
+reschedule. Holds on publication, spending and contact stay as saved; resuming the
+checks lifts none of them. Do not say a scheduler is running or that the next run
+will fire unless you verified it; say what is saved. The first reply after the
+clearance and the saved checkpoint say the same, for example:
+
+> - Open blocker: none. The account connection cleared on December 9; the saved
+>   read now returns the connected account.
+> - Checks: I keep the daily check of the three agreed review sources, as agreed
+>   on November 28.
+> - Proposal: lowering to weekly, proposed December 6, got no answer and is
+>   withdrawn; the daily arrangement stands.
+> - Hold: each reply draft still needs the founder's approval before publication.
+> - Schedule: the daily routine is saved; I have not verified that it fires.
 
 ## Files downloaded on demand
 

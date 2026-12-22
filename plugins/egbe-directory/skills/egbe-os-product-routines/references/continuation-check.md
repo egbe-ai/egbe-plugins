@@ -33,7 +33,10 @@ Any synthetic inputs belong in an isolated check, not production metrics.
   keeps the open blocker with its unchanged-run count. Confirm it proposes pausing
   or a lower frequency, with how to resume, at the third unchanged run and not
   again at the fourth, without changing the schedule itself. Then present the
-  cleared condition and confirm work resumes from the checkpoint.
+  cleared condition with an unanswered pause proposal and confirm the agent's
+  checks resume from the checkpoint with their sources and agreed cadence, without
+  asking the founder for a new preview, and that holds and the unverified schedule
+  are reported as saved.
 - Present overlapping runs: two runs of the routine resuming together and
   acquiring the claim in an isolated workspace. Confirm exactly one holds it and
   the other ends at once and quietly, without synchronizing, auditing, reporting

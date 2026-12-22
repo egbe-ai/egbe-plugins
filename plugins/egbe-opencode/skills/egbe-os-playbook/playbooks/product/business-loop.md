@@ -204,7 +204,10 @@ At the next run recover the current focus, decisions, owners, active work and
 checkpoint from the project's records before collecting more data. Check what
 has actually changed and continue from the last verified result. Reconcile an
 uncertain execution before repeating it; unfinished work is not a reason to
-restart the original pilot or discard its criteria.
+restart the original pilot or discard its criteria. When a saved blocker clears,
+follow `egbe-os-product-routines` ("When the blocker clears"): the accepted work
+keeps its owner, sources and cadence, and an unanswered schedule proposal changes
+nothing.
 
 Use [evaluation](evaluate.md) to distinguish completed work from its effect on
 customers and the business. Inspect the agreed result when it becomes evaluable;
