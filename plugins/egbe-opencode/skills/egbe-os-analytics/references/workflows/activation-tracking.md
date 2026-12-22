@@ -26,9 +26,9 @@ Always read the live event contract first:
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/analytics/events" -s
 ```
 
-`canonical-events.v1.json` remains the source of truth for the activation event
-name, required payload fields, recommended attribution fields, and delivery
-policy.
+[`canonical-events.v1.json`](../../canonical-events.v1.json) remains the source
+of truth for the activation event name, required payload fields, recommended
+attribution fields, and delivery policy.
 
 ## Event
 

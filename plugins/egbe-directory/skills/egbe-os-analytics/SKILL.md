@@ -187,6 +187,10 @@ Read the machine-readable event config:
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/analytics/events" -s
 ```
 
+The same contract ships with this skill as
+[`canonical-events.v1.json`](canonical-events.v1.json); if they differ, use the
+live response.
+
 Canonical product events:
 
 - `campaign-visit` - system first-touch acquisition event emitted by the shared

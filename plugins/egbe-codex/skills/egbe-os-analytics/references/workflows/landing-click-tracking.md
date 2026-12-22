@@ -11,8 +11,9 @@ Always read the live event contract first:
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/analytics/events" -s
 ```
 
-`canonical-events.v1.json` remains the source of truth for event names and
-payload fields. This reference explains how to apply that contract to HTML.
+[`canonical-events.v1.json`](../../canonical-events.v1.json) remains the source
+of truth for event names and payload fields. This reference explains how to
+apply that contract to HTML.
 
 ## HTML Attribute Mapping
 

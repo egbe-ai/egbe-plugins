@@ -12,7 +12,8 @@ SQL. If the product adopts an ORM or auth library with its own migration ledger 
 Drizzle, a batteries-included auth lib), do **not** apply this raw SQL — it would
 drift against the ORM's migration table. Instead create the same users,
 sessions, and unique provider-subject binding via that library's migration
-mechanism. See build-auth.md §3 for the branch.
+mechanism. See `references/workflows/build-auth.md` §3 in the
+**egbe-os-product-auth** skill for the branch.
 
 ## Files
 - `migrations/0001_auth.sql` — the universal user/session tables. Idempotent.
