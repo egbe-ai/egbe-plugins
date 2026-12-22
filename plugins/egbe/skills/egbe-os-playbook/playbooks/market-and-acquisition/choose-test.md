@@ -13,6 +13,11 @@ claims. Choose an observable outcome that serves this decision, not a universal
 "new paying customer" target. Qualified enquiries may suit a long buying cycle;
 clicks can test response but do not establish customer value.
 
+When the test's offer is a free result (a guide, calculator, sample or
+assessment) that invites a product next step or a service request, apply the
+free-result check in [Business Loop](../product/business-loop.md#turn-the-decision-into-work)
+to the test's observations, including for a small test of an existing one.
+
 Consider relevant ways to resolve the uncertainty, including preparation or
 customer research before paid traffic. Compare a small set of credible options,
 not every channel in the catalog. A requested channel is a starting point: explain

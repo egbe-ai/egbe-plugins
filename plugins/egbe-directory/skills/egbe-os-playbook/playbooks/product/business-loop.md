@@ -140,11 +140,16 @@ Example of a saved planning-only agreement with the build deferred:
 When a plan uses a free result (a guide, calculator, sample or assessment) to
 invite a product next step or a service request such as a quote or booking, read
 `references/presets/lead-magnet-to-product.md` in `egbe-os-product-routines` and
-apply its **Check whether people use it** step in the proposed plan. Count valid
-attempts and confirmed receipts separately: a low count of results cannot by
-itself tell failed delivery from too few visitors. The plan compares them before
-any exposure, offer or handoff decision, and first resolves unknown receipt, or
-receipts clearly short of valid attempts.
+apply its **Check whether people use it** step in the proposed plan. This
+includes planning a first or small test of an existing free result, before any
+results exist. Its counts fill the plan's decision-changing observations: name
+suitable visitors, valid attempts, confirmed receipts, eligible handoff actions
+and missing-input help as separate counts. A low count of results cannot by
+itself tell failed delivery from too few visitors, and few handoff actions show
+a weak next step only among recipients with confirmed receipt whose action
+window has passed.
+The plan compares them before any exposure, offer or handoff decision, and first
+resolves unknown receipt, or receipts clearly short of valid attempts.
 
 Distinguish proposed continuation from accepted responsibility. Use the applicable
 delivery or channel method and technical skills to do agreed agent-owned work,
