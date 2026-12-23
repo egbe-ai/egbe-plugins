@@ -139,8 +139,19 @@ for administrator credentials to bypass the fence.
   null policy fields mean no wallet-funded enrollment, not free legacy service.
 - `service_fee` gives the existing installment in cents, its interval in
   seconds, the billable states, and the persisted billing clock. A delayed
-  sweep can charge several completed intervals; a small remaining balance is
-  not a cap on a due installment. Paused states are not currently billable.
+  sweep can charge several completed intervals. Paused states are not
+  currently billable. Its `kind` says which fee applies:
+  - `periodic` (also when `kind` is absent): charged for every interval while
+    the business is active; a small remaining balance is not a cap on a due
+    installment.
+  - `inactivity`: charged only after `applies_after_inactive_seconds` without
+    paid usage or a top-up, and never below zero. `inactive_since` is when
+    that count began and `charges_start_at` the earliest possible first
+    charge. `next_charge_at` is when the next dollar is actually due; null
+    means none is scheduled yet. The founder is emailed a week
+    and a day before; paid usage, a top-up or a redeemed promo code starts the
+    count again. Do not
+    spend only to avoid the fee; tell the founder the date and let them decide.
 - `welcome_credit_expires_at` describes a remaining welcome-credit bucket in
   this Wallet. It does not assert that every positive balance is promotional.
 - `depletion` explains when new paid work stops and the purchased-funds runtime
