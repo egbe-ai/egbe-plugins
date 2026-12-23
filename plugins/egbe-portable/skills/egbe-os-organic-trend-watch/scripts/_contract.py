@@ -752,7 +752,7 @@ def validate_linked_tiktok_comments_bundle(
         raise ContractError("TikTok linked comments datasets differ from actor output")
 
     comments_by_video: dict[str, list[dict[str, Any]]] = {}
-    for index, (actual, expected_entry) in enumerate(zip(datasets, expected, strict=True)):
+    for index, (actual, expected_entry) in enumerate(zip(datasets, expected)):
         if not isinstance(actual, dict):
             raise ContractError(f"TikTok linked comments dataset {index} must be an object")
         for field in ("dataset_id", "source_urls", "parents"):
