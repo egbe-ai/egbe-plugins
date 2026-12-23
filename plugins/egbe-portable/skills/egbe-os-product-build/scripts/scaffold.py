@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import sys
+from typing import Optional
 
 
 class Conflict(ValueError):
@@ -31,7 +32,9 @@ NOT_THROUGH = "the helper does not write there; move that path aside or install 
 @dataclass
 class Edit:
     path: Path
-    before: bytes | None
+    # Not `bytes | None`: Python 3.9 rejects it here, and a dataclass with postponed
+    # annotations fails in callers that load this file without registering the module.
+    before: Optional[bytes]
     after: bytes
 
 
