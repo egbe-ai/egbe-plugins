@@ -55,8 +55,15 @@ Review the preview, then repeat the same arguments with `apply` instead of
 files and appends the installed foundation's marked ownership guidance to
 `AGENTS.md`, preserving existing project guidance and credentials. The Next.js
 starter appends its build/secret ignore rules to `.gitignore`, preserving existing
-rules; review their order in the resulting file. Different
-existing files, dependency versions, scripts or marked guidance stop the whole
+rules; review their order in the resulting file. When the app and a foundation
+both list a dependency as a plain caret range with the same upper bound, the
+helper keeps the narrower one, which satisfies both: `^8.16.0` becomes the
+foundation's `^8.16.3`, while `^8.17.0` stays. `dependency_ranges` in the result
+lists each app range this changes (`from`, `to`). This does not cover the
+starter's own dependencies: `--nextjs` on an app that changed one is refused;
+omit `--nextjs` there. Any other dependency
+difference (an exact or `~` version, another major, a tag, a URL), and different
+existing files, scripts or marked guidance, stop the whole
 plan before writes: it exits 1 with `Scaffold installation stopped: <reason>. Next: <step>`.
 Take the named step, then plan again; do not try options the step does not name,
 and never delete working code to pass it. Symlinks within the destination are rejected. Repeating the same
@@ -85,7 +92,7 @@ corrected request with `"apply": false` (or without `apply`) and review it
 before staging, even if the refused request had `"apply": true`. A missing
 bundle or foundation there is an Egbe fault; its 409 says to report it through
 support, not to refresh a catalog. The result lists
-`changes` (`path`, `action`, `size`); review them, then repeat the same request
+`changes` (`path`, `action`, `size`) and any `dependency_ranges`; review them, then repeat the same request
 with `"apply": true` to stage those files and commit the session with a message.
 Repeating an installation that is already staged or committed returns no changes.
 

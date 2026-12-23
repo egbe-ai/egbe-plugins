@@ -4,6 +4,7 @@ import argparse
 from dataclasses import dataclass
 import json
 from pathlib import Path
+import re
 import sys
 
 
@@ -168,6 +169,41 @@ def read_fragment(foundation: Path) -> dict:
     return json.loads((foundation / "package.fragment.json").read_text())
 
 
+NUMBER = r"(0|[1-9][0-9]{0,8})"
+CARET = re.compile(rf"\^{NUMBER}(?:\.{NUMBER}(?:\.{NUMBER})?)?")
+
+
+def caret_bounds(value):
+    """The `(floor, ceiling)` of a plain caret range such as `^8.16.3`, `^8` or `^0.7.1`; None for anything else."""
+    match = CARET.fullmatch(value) if isinstance(value, str) else None
+    if match is None:
+        return None
+    parts = [int(part) for part in match.groups() if part is not None]
+    # A caret range ends at the next value of its first non-zero part, or of its last part when all are zero.
+    fixed = next((index for index, part in enumerate(parts) if part), len(parts) - 1)
+    return parts + [0] * (3 - len(parts)), parts[:fixed] + [parts[fixed] + 1]
+
+
+def compatible_range(app, foundation):
+    """The narrower of two caret ranges with the same ceiling, which satisfies both; None when a person must decide."""
+    ours, theirs = caret_bounds(app), caret_bounds(foundation)
+    if ours is None or theirs is None or ours[1] != theirs[1]:
+        return None
+    return app if ours[0] >= theirs[0] else foundation
+
+
+def changed_ranges(changes) -> dict:
+    """The app's own dependency ranges changed by an installation, from `compose`'s `(relative, before, after)` list."""
+    before, after = next(((old, new) for relative, old, new in changes if relative == Path("package.json")),
+                         (None, None))
+    if before is None:  # package.json is unchanged or new
+        return {}
+    old, new = json.loads(before), json.loads(after)
+    return {f"{section}.{name}": {"from": value, "to": new[section][name]}
+            for section in LOCKED_SECTIONS for name, value in (old.get(section) or {}).items()
+            if new[section][name] != value}
+
+
 def show(*, base=False, auth_db=False, accounts=False, subscriptions=False, skills=None):
     """Where the selected foundations come from in this catalog, without a target.
 
@@ -265,12 +301,17 @@ def compose(read, *, base=False, auth_db=False, accounts=False, subscriptions=Fa
                 raise Conflict(f"package.json {section} must contain an object", FIX_PACKAGE)
             for name, value in fragment.get(section, {}).items():
                 if name in current and current[name] != value:
-                    expected = fragment.get("expectedScripts", {}).get(name)
-                    if section != "scripts" or current[name] != expected:
+                    if section == "scripts":
+                        expected = fragment.get("expectedScripts", {}).get(name)
+                        accepted = value if current[name] == expected else None
+                    else:
+                        accepted = compatible_range(current[name], value)
+                    if accepted is None:
                         raise Conflict(f"Conflicting {section} entry: {name} is {current[name]!r}; "
                                        f"the foundation adds {value!r}",
                                        f"set package.json {section}.{name} to {value!r} if the app works with it, "
                                        "then plan again; otherwise keep the app's and add the foundation by hand")
+                    value = accepted
                 current[name] = value
         add(foundation)
         agents = append_marked(agents, fragment["agentsMarker"], (foundation / "AGENTS.append.md").read_text())
@@ -387,7 +428,11 @@ def main():
         root, edits = plan(args.target, base=args.nextjs, auth_db=args.auth_db, accounts=args.accounts, subscriptions=args.subscriptions)
         if args.command == "apply":
             apply(root, edits)
-        print(json.dumps({"target": str(root), "applied": args.command == "apply", "changes": [str(e.path.relative_to(root)) for e in edits]}, indent=2))
+        result = {"target": str(root), "applied": args.command == "apply", "changes": [str(e.path.relative_to(root)) for e in edits]}
+        ranges = changed_ranges((e.path.relative_to(root), e.before, e.after) for e in edits)
+        if ranges:
+            result["dependency_ranges"] = ranges
+        print(json.dumps(result, indent=2))
         if edits:
             print("Next: install dependencies with your package manager (refresh the lockfile only if it was edited or npm ci fails), implement accepted behavior, configure real bindings and verify before publishing.", file=sys.stderr)
     except (OSError, ValueError) as exc:
