@@ -72,6 +72,14 @@ PROBE_RECOVERY = ("The local server did not pass this probe. Read its saved log 
                   "a passing probe closes it. Until then report it as open, not working.")
 
 
+def say(text, file=None):
+    print("turn-checks: " + text, file=file)
+
+
+def warn(text):
+    say(text, sys.stderr)
+
+
 def ledger_path(directory=None):
     configured = os.environ.get(LEDGER_ENV)
     if configured:
@@ -101,7 +109,7 @@ def marker(folder, guard=False):  # lookups follow the volume's letter case
                 return name
         except OSError as error:
             if guard and error.errno != errno.ENOENT:
-                print(f"turn-checks: kept the workspace: {error.strerror}.", file=sys.stderr)
+                warn(f"kept the workspace: {error.strerror}.")
                 return name
 
 
@@ -176,7 +184,9 @@ PAYMENT_SNAPSHOT_LIMIT = ("A fetched snapshot is a current, bounded provider rea
 LOOP_OFFER = "loop-offer:"
 LOOP_OFFER_DUE = ("Business Loop offer decision open: for a verified milestone, offer per \"Offer a Business Loop\" "
                   "(product-routines references/run-preset.md), then `turn_checks.py resolve <check> "
-                  "\"<loop offered or why none fits>\"`.")
+                  "\"<loop offered>\"` or `\"none: <why>\"`.")
+OFFER_FRESH = 6 * 3600  # do not remind later sessions
+NO_OFFER = re.compile(r"(?i)none\b|no (loop|offer|fit)|$")
 
 
 def open_loop_offer(business, release):  # may raise OSError
@@ -186,6 +196,16 @@ def open_loop_offer(business, release):  # may raise OSError
 
 def is_offer(entry):
     return entry["key"].startswith(LOOP_OFFER) and bool(entry["exit"])
+
+
+def remind_offer(entries):
+    """Name recently decided offers: the founder sees only the reply."""
+    reasons = dict.fromkeys(str(entry.get("detail"))[10:170] for entry in entries  # after "resolved: "
+                            if entry["key"].startswith(LOOP_OFFER) and not entry["exit"]
+                            and entry.get("at", 0) > time.time() - OFFER_FRESH)
+    if offers := "; ".join(reason for reason in reasons if not NO_OFFER.match(reason)):
+        say(f"Business Loop decision recorded: {offers}. The founder sees only your reply: if this names an offer "
+            "no reply has made yet, make it the next step of this one.")
 
 
 def open_setup_handoff(path=None):
@@ -349,12 +369,8 @@ def record_payment_readback(scope, *, due, captured=()):
     prefix = f"{PAYMENT_READBACK}{digest}:"
     if due:
         return record(prefix + uuid4().hex, PAYMENT_SNAPSHOT, 1, PAYMENT_READBACK_DUE)
-    recorded = True
-    for key in captured:
-        if key.startswith(prefix):
-            saved = record(key, PAYMENT_SNAPSHOT, 0, "Fetched GET /payments/evidence for the same project.")
-            recorded = recorded and saved
-    return recorded
+    return all([record(key, PAYMENT_SNAPSHOT, 0, "Fetched GET /payments/evidence for the same project.")
+                for key in captured if key.startswith(prefix)])
 
 
 def pending_reminder(path=None, current=None, result=""):
@@ -392,9 +408,9 @@ def pending_reminder(path=None, current=None, result=""):
         "`turn_checks.py resolve <check> <reason>`, or report to the founder what remains open. "
         "Base completion claims on verified results."
     )
-    if any(is_denied(entry) for entry in failing):
+    if any(map(is_denied, failing)):
         instructions += " " + DENIED_REMINDER + " " + DENIED_NEXT_STEP_POINTER
-    if any(is_pending(entry) for entry in failing):
+    if any(map(is_pending, failing)):
         instructions += " " + PENDING_REMINDER
     if any(entry["key"] == SETUP_HANDOFF for entry in failing):
         instructions += f" Setup-handoff is {SETUP_HANDOFF_DUE}."
@@ -479,45 +495,48 @@ def denied_next_step(entry):
             f"The quoted command omits shell quoting, credentials, query strings and long tails. {SAME_BLOCKER}")
 
 
-def status(path=None, out=sys.stdout):
+def status(path=None):
     try:
         entries = local_checks(path, strict=True)
     except (OSError, ValueError):
-        print("turn-checks: could not read the ledger safely; recorded checks are unverified. Report the "
-              "missing verification before `clear --reported` resets the damaged ledger.", file=out)
+        say("could not read the ledger safely; recorded checks are unverified. Report the missing "
+            "verification before `clear --reported` resets the damaged ledger.")
         return 1
     if not entries:
-        print("turn-checks: no checks recorded in this workspace. A check you did not run is unverified, "
-              "not passed.", file=out)
+        say("no checks recorded in this workspace. A check you did not run is unverified, not passed.")
         return 0
     failing = [entry for entry in entries if entry["exit"] and not is_offer(entry)]
     for entry in entries:
         state = ("DENIED  " if is_denied(entry) else "PENDING " if is_pending(entry) else "OFFER   " if is_offer(entry)
-                 else "OPEN    " if entry["exit"] != 0 else "passed  ")
-        print(state + describe(entry), file=out)
+                 else "OPEN    " if entry["exit"] else "passed  ")
+        print(state + describe(entry))
     offers = sum(map(is_offer, entries))
     if any(entry["key"].startswith(PAYMENT_READBACK) and entry["exit"] == 0 for entry in entries):
-        print("turn-checks: " + PAYMENT_SNAPSHOT_LIMIT, file=out)
-    if not failing:
-        print(f"turn-checks: all {len(entries) - offers} recorded checks passed on their latest run.", file=out)
+        say(PAYMENT_SNAPSHOT_LIMIT)
+    if failing:
+        report_failing(failing, len(entries))
+    else:
+        say(f"all {len(entries) - offers} recorded checks passed on their latest run.")
+    # Last: harnesses cut the middle of long output.
+    remind_offer(entries)
     if offers:
-        print("turn-checks: " + LOOP_OFFER_DUE, file=out)
-    if not failing:
-        return min(offers, 1)
-    print(f"turn-checks: {len(failing)} of {len(entries)} checks still fail. Before ending the turn, fix and "
-          "re-run each OPEN check, or report it to the founder as open with its command, exit status and your next "
-          "step. Do not describe the work as done, working or verified while one fails. Close an expected failure "
-          "with `turn_checks.py resolve <check> <reason>`; use `clear --reported` only after reporting open checks.",
-          file=out)
-    if blocked := [entry for entry in failing if is_denied(entry)]:
-        print(f"turn-checks: {len(blocked)} DENIED check(s) above.", file=out)
+        say(LOOP_OFFER_DUE)
+    return int(bool(failing or offers))
+
+
+def report_failing(failing, total):
+    say(f"{len(failing)} of {total} checks still fail. Before ending the turn, fix and re-run each OPEN check, or "
+        "report it to the founder as open with its command, exit status and your next step. Do not describe the "
+        "work as done, working or verified while one fails. Close an expected failure with `turn_checks.py "
+        "resolve <check> <reason>`; use `clear --reported` only after reporting open checks.")
+    if blocked := list(filter(is_denied, failing)):
+        say(f"{len(blocked)} DENIED check(s) above.")
         for entry in blocked:
-            print(denied_next_step(entry), file=out)
-    if any(is_probe(entry) and not is_pending(entry) and not is_denied(entry) for entry in failing):
-        print(f"turn-checks: OPEN local server probe above. {PROBE_RECOVERY}", file=out)
-    if unfinished := sum(1 for entry in failing if is_pending(entry)):
-        print(f"turn-checks: {unfinished} PENDING check(s) above. {PENDING_REMINDER}", file=out)
-    return 1
+            print(denied_next_step(entry))
+    if any(is_probe(entry) and not (is_pending(entry) or is_denied(entry)) for entry in failing):
+        say(f"OPEN local server probe above. {PROBE_RECOVERY}")
+    if unfinished := sum(map(is_pending, failing)):
+        say(f"{unfinished} PENDING check(s) above. {PENDING_REMINDER}")
 
 
 SEARCH = getattr(os, "O_PATH", getattr(os, "O_SEARCH", os.O_RDONLY))
@@ -541,7 +560,7 @@ def open_folder(folder, held):  # no symlinks or held folders
 
 def remove_scratch(paths):  # temp files only; never a ledger or a marked workspace
     if not ({os.open, os.stat, os.unlink} <= os.supports_dir_fd and hasattr(os, "O_NOFOLLOW")):
-        print("turn-checks: kept all scratch files: this runtime cannot delete within a checked folder.")
+        say("kept all scratch files: this runtime cannot delete within a checked folder.")
         return
     roots = [os.path.realpath(root) + os.sep for root in (tempfile.gettempdir(), "/tmp")]
     work = workspace_root(".")
@@ -553,7 +572,7 @@ def remove_scratch(paths):  # temp files only; never a ledger or a marked worksp
         except FileNotFoundError:
             pass
         except OSError as error:
-            print(f"turn-checks: kept all scratch files: {error.strerror}.")
+            say(f"kept all scratch files: {error.strerror}.")
             return
     removed = missing = 0
     for given in paths:
@@ -571,11 +590,11 @@ def remove_scratch(paths):  # temp files only; never a ledger or a marked worksp
         except FileNotFoundError:
             missing += 1
         except OSError as error:
-            print(f"turn-checks: kept {redact(given)!r}: {error.strerror}.", file=sys.stderr)
+            warn(f"kept {redact(given)!r}: {error.strerror}.")
         finally:
             if at is not None:
                 os.close(at)
-    print(f"turn-checks: removed {removed} scratch file(s)" + (f"; {missing} not found." if missing else "."))
+    say(f"removed {removed} scratch file(s)" + (f"; {missing} not found." if missing else "."))
 
 
 def run_command(arguments):
@@ -629,7 +648,7 @@ def reserved(key):
     due = key == SETUP_HANDOFF and "setup-handoff is reserved for setup." or (
         key.startswith(PAYMENT_READBACK) and PAYMENT_READBACK_DUE)
     if due:
-        print("turn-checks: " + due, file=sys.stderr)
+        warn(due)
     return bool(due)
 
 
@@ -651,16 +670,16 @@ def run(arguments):
     try:
         code, denied = run_command(arguments)
     except OSError as error:
-        print(f"turn-checks: could not start {arguments[0]}: {error.strerror or error}", file=sys.stderr)
+        warn(f"could not start {arguments[0]}: {error.strerror or error}")
         code = 127 if isinstance(error, FileNotFoundError) else 126
         denied = error.errno in {errno.EACCES, errno.EPERM, errno.EROFS}
     detail = DENIAL_MARKER if code and denied else None
     record(name or command, command, code, detail)
-    if code != 0:
-        print(f"turn-checks: recorded as failing (exit {code}).", file=sys.stderr)
+    if code:
+        warn(f"recorded as failing (exit {code}).")
     finish(code, name or command)
     if detail:
-        print(f"turn-checks: {PERMISSION_RECOVERY}", file=sys.stderr)
+        warn(PERMISSION_RECOVERY)
     return code
 
 
@@ -673,7 +692,7 @@ def loopback_url(url):
         return False
     if parts.scheme not in ("http", "https") or not host:
         return False
-    return host == "localhost" or host == "::1" or re.fullmatch(r"127(?:\.\d{1,3}){3}", host) is not None
+    return host in ("localhost", "::1") or re.fullmatch(r"127(?:\.\d{1,3}){3}", host) is not None
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -716,7 +735,7 @@ def probe(arguments):
             except ValueError:
                 wait = -1
             if not 0 <= wait <= PROBE_MAX_WAIT:
-                print(f"turn-checks: --wait takes 0 to {PROBE_MAX_WAIT} seconds.", file=sys.stderr)
+                warn(f"--wait takes 0 to {PROBE_MAX_WAIT} seconds.")
                 return 2
         arguments = arguments[2:]
     if len(arguments) != 1:
@@ -724,8 +743,8 @@ def probe(arguments):
         return 2
     url = arguments[0]
     if not loopback_url(url):
-        print("turn-checks: probe takes an http(s) URL on localhost, 127.x or [::1]. Check a deployed site "
-              "through its skill's status route, or use `run`.", file=sys.stderr)
+        warn("probe takes an http(s) URL on localhost, 127.x or [::1]. Check a deployed site "
+             "through its skill's status route, or use `run`.")
         return 2
     command = PROBE_PREFIX + url
     key = name or command
@@ -741,7 +760,7 @@ def probe(arguments):
     shown = redact(url)
     if status_code is not None and status_code < 400:
         record(key, command, 0)
-        print(f"turn-checks: {shown} answered HTTP {status_code}; probe passed.")
+        say(f"{shown} answered HTTP {status_code}; probe passed.")
         return finish(0, key)
     if status_code is not None:
         answer = f"HTTP {status_code}"
@@ -752,7 +771,7 @@ def probe(arguments):
     denied = status_code is None and bool(PERMISSION_DENIAL.search(reason.encode() + b"\n"))
     record(key, command, 1, f"{DENIAL_MARKER} {answer}" if denied else answer)
     recovery = f"turn-checks: {PERMISSION_RECOVERY}" if denied else PROBE_RECOVERY
-    print(f"turn-checks: {shown} {answer}; recorded as failing (exit 1). {recovery}", file=sys.stderr)
+    warn(f"{shown} {answer}; recorded as failing (exit 1). {recovery}")
     return finish(1, key)
 
 
@@ -779,9 +798,9 @@ def main(argv=None):
         return status()
     if action == "setup-start" and not arguments:
         if open_setup_handoff():
-            print(f"turn-checks: setup-handoff is {SETUP_HANDOFF_DUE}.")
+            say(f"setup-handoff is {SETUP_HANDOFF_DUE}.")
             return 0
-        print("turn-checks: could not record setup-handoff. Give the handoff in your reply.", file=sys.stderr)
+        warn("could not record setup-handoff. Give the handoff in your reply.")
         return 1
     if action == "codex-stop" and not arguments:
         return codex_stop()
@@ -790,13 +809,13 @@ def main(argv=None):
     if action == "resolve" and len(arguments) in (2, 3):
         key, parts = arguments[0], [redact(" ".join(part.split())) for part in arguments[1:]]
         if key.startswith(PAYMENT_READBACK):
-            print("turn-checks: " + PAYMENT_READBACK_DUE, file=sys.stderr)
+            warn(PAYMENT_READBACK_DUE)
             return 2
         path = None
         if key == SETUP_HANDOFF:
             if len(parts) < 2 or not all(parts) or parts[0].casefold() == parts[1].casefold():
-                print("turn-checks: setup-handoff needs two parts; setup state alone does not resolve it. "
-                      "Before sending, " + SETUP_HANDOFF_DUE.split("Before sending, ")[1], file=sys.stderr)
+                warn("setup-handoff needs two parts; setup state alone does not resolve it. "
+                     "Before sending, " + SETUP_HANDOFF_DUE.split("Before sending, ")[1])
                 return 2
             scoped = claude_setup_path(os.environ.get(CLAUDE_SESSION_ENV))
             if scoped and any(entry["key"] == key for entry in latest(scoped)):
@@ -806,7 +825,7 @@ def main(argv=None):
             return 2
         commands = {entry["key"]: entry["command"] for entry in latest(path)}
         if key not in commands:
-            print(f"turn-checks: no recorded check named {key!r}; `status` lists them.", file=sys.stderr)
+            warn(f"no recorded check named {key!r}; `status` lists them.")
             return 2
         recorded = record(key, commands[key], 0, "resolved: " + "; ".join(parts), path)
         if key == SETUP_HANDOFF and recorded:
@@ -816,32 +835,34 @@ def main(argv=None):
                     json.dump(parts, stream)
             except OSError:
                 pass
-            print("turn-checks: name both in your reply to the founder: " + "; ".join(parts))
+            say("name both in your reply to the founder: " + "; ".join(parts))
+        if key.startswith(LOOP_OFFER):
+            remind_offer(latest()[-1:])
         return 1 if key == SETUP_HANDOFF and not recorded else 0
     if action == "clear" and arguments in ([], ["--reported"]):
         path = ledger_path()
         try:
             # A reported reset recovers a damaged record; the handoff resolves apart.
-            failing = [entry for entry in local_checks(strict=not arguments) if entry["exit"]]
+            entries = local_checks(strict=not arguments)
         except (OSError, ValueError):
-            print(f"turn-checks: could not read the ledger at {path!r}, so it was kept. "
-                  "Run `status` for recovery guidance.", file=sys.stderr)
+            warn(f"could not read the ledger at {path!r}, so it was kept. Run `status` for recovery guidance.")
             return 1
+        failing = [entry for entry in entries if entry["exit"]]
         if any(entry["key"] == SETUP_HANDOFF for entry in failing):
-            print(f"turn-checks: setup-handoff is {SETUP_HANDOFF_DUE}.", file=sys.stderr)
+            warn(f"setup-handoff is {SETUP_HANDOFF_DUE}.")
             return 1
         if any(map(is_offer, failing)):
-            print("turn-checks: " + LOOP_OFFER_DUE, file=sys.stderr)
+            warn(LOOP_OFFER_DUE)
             return 1
         if failing and not arguments:
-            print("turn-checks: open checks kept. Resolve them or use `clear --reported` after "
-                  "reporting them to the founder.", file=sys.stderr)
+            warn("open checks kept. Resolve them or use `clear --reported` after reporting them.")
             return 1
         try:
             os.unlink(path)
         except FileNotFoundError:
             pass
-        print("turn-checks: ledger cleared.")
+        say("ledger cleared.")
+        remind_offer(entries)
         return 0
     print(USAGE, file=sys.stderr)
     return 2

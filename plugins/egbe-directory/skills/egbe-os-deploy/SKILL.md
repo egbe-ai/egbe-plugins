@@ -393,7 +393,7 @@ Quickstart shell connection, the successful poll also prints a
 plans before deciding whether to reuse or offer a loop. A failed or unavailable
 lookup is not an empty result. The same poll opens a `loop-offer:` turn check
 for that release; it stays open until you resolve it with the loop you offered
-or why none fits.
+or `none: <why>`. The founder sees the offer only in your reply.
 
 App status returns `{host, runtime, lastDeploy}`. To tell a healthy app from one
 whose latest deploy silently failed, compare the two revision fields:
