@@ -238,10 +238,6 @@ providers have no async mode and OS forwards the flag to them unchanged.
 
 ## More providers
 
-For delegated research or processing with Theona agents, follow
-[Theona runs](references/theona.md): discover the agent, start a run, and
-continue using its returned project-owned handle.
-
 `GET /tools` lists the low-level providers. Do not use `/tools/apollo`,
 `/tools/instantly`, or `/tools/*-ads` for normal outreach or ads workflows;
 use `/outreach/skill` or the selected channel's `/ads/{source}/skill` instead.
