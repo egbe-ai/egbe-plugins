@@ -67,23 +67,43 @@ that would distinguish it from a serious alternative. Consider execution errors,
 waiting or lost work, offer exposure/value, audience fit, buying delay and coverage.
 An intentional authentication or price step is not inherently a defect.
 
-When competing explanations imply different changes, explain what evidence
-favors each. If the choice is open, lead the first recommendation with the
-smallest authorized observation that can distinguish the changes. That is often
-a read of records you can already access, such as analytics, attempt and result
-records, payments, errors or saved feedback for the affected cohort. Before
-making customer research, recruited tests, added tracking or a founder report a
-condition of the recommendation, use what those records show, or give the
-reason they cannot distinguish the changes. Read only what could change the
-choice; propose the new observation directly when no accessible record can
-answer it.
-Say which finding at each plausible stopping point would favor which change. When the
-uncertainty includes both an initial customer action and a handoff, observe
-each separately from the same entry point, including people who never get
-as far as the handoff. A successful smoke check shows that a step works
-under the checked conditions. To learn where customers stop or need help,
-use evidence from their attempts. A demonstrated defect can move directly
-to approved repair planning.
+Before you propose an improvement to a step where people stop, use what the
+evidence shows about that loss to decide what the first recommendation is:
+
+| Evidence about the loss | Lead with |
+| --- | --- |
+| A demonstrated defect stops people at the step where the loss occurs | Its repair, through approved repair planning |
+| Records place most of the loss at one step and support a cause there | One change to that step, with the evidence for it and what remains uncertain |
+| Weak signs at several steps, such as a remark about each, or totals that do not show where people stopped; or causes at one step that need different changes | The smallest authorized observation of the current path that tells the steps or causes apart, and which finding leads to which change |
+
+In the last case the changes are candidates, even when they fit together in one
+release. Shipping them together spends work on a step that may not stop anyone,
+and the result cannot show which change helped. Example: 30 people start a
+catalogue and 4 publish it. One was unsure which file to upload; another did not
+know whether their supplier had approved it. Nothing records the steps between.
+
+- Not this: “Add an upload guide and a clearer supplier approval in one release,
+  and count each step afterwards.”
+- This: “First follow the next starters on the current path. If most stop before
+  an upload, I'd propose the guide; if most upload but approval never arrives,
+  the approval step. Until then I'd build neither.”
+
+This settles what to recommend; it does not reopen a change the founder has
+already agreed. A demonstrated defect elsewhere can still go to approved repair
+planning, without being presented as the cause of this loss.
+
+The observation that tells them apart is often a read of records you can already
+access, such as analytics, attempt and result records, payments, errors or saved
+feedback for the affected cohort. Before making customer research, recruited
+tests, added tracking or a founder report a condition of the recommendation, use
+what those records show, or give the reason they cannot distinguish the changes.
+Read only what could change the choice; propose the new observation directly
+when no accessible record can answer it.
+When the uncertainty includes both an initial customer action and a handoff,
+observe each separately from the same entry point, including people who never get
+as far as the handoff. A successful smoke check shows that a step works under the
+checked conditions. To learn where customers stop or need help, use evidence from
+their attempts.
 
 Inspect the code or live behavior where it can resolve that question, not as an
 exhaustive bug hunt. Recommend instrumentation only when the missing observation
