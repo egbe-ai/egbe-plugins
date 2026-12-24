@@ -1,9 +1,10 @@
-"""The runs egbe-curl.py sends only with an approved spending ceiling (#6090).
+"""The runs Egbe sends only with an approved spending ceiling (#6090).
 
 Deep research, and a scrape run in its normalized or passthrough form. Other
 metered calls, such as web search, are not checked here. egbe-curl.py loads this
 file by path, so the check also holds under `python3 -I`; it is a separate file
-because a connector workspace receives each file in one size-limited page.
+because a connector workspace receives each file in one size-limited page. The
+connector's `egbe_write` (os/app/agent_mcp.py) loads this file too.
 """
 import re
 import sys
@@ -18,13 +19,25 @@ BODY_OPTIONS = {"-d", "-F"} | {option for option in LONG_VALUE_OPTIONS
 OPTION = "--egbe-approved-usd"
 # An amount above zero, not a placeholder or a note.
 CEILING = re.compile(r"(?=.*[1-9])[0-9]{1,6}(?:\.[0-9]{1,2})?")
-REFUSAL = (
-    "egbe-curl: not sent. Nothing was charged. This run is paid from the Wallet, so it needs the founder's approval "
-    "first. If they already approved spending that covers it (in this conversation, or in the accepted plan or budget "
-    f"of this work), run the same command again with {OPTION} <approved ceiling in USD>, a plain number such as 0.50. Otherwise ask the founder "
-    "once, with the likely total cost and one ceiling for the whole task, and wait for the answer. A request for "
-    "research in general is not that approval. If nobody can answer now, leave the run out and report it. Never add "
-    "the option without an approval.")
+
+
+def refusal(caller, again, claim):
+    """What `caller` says about an unapproved run: `again` repeats it with a ceiling, `claim` is the act of stating one."""
+    return (
+        f"{caller}: not sent. Nothing was charged. This run is paid from the Wallet, so it needs the founder's approval "
+        "first. If they already approved spending that covers it (in this conversation, or in the accepted plan or "
+        f"budget of this work), {again}, a plain number such as 0.50. Otherwise ask the founder once, with the likely "
+        "total cost and one ceiling for the whole task, and wait for the answer. A request for research in general is "
+        "not that approval. If nobody can answer now, leave the run out and report it. "
+        f"Never {claim} without an approval.")
+
+
+REFUSAL = refusal("egbe-curl", f"run the same command again with {OPTION} <approved ceiling in USD>", "add the option")
+# How the connector's egbe_write states the ceiling, and its refusal. In `query`, not in a parameter of its own: a
+# client holding an older copy of the tool's schema can still send it.
+QUERY_KEY = "egbe_approved_usd"
+CONNECTOR_REFUSAL = refusal(
+    "egbe_write", f'repeat this call with "{QUERY_KEY}": <approved ceiling in USD> added to `query`', "state a ceiling")
 
 
 def refuse(paths, ceiling):

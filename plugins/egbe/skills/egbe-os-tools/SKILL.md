@@ -139,7 +139,8 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
 This passthrough takes the gateway's own field names: `actorId`, and
 optionally `timeoutSecs` and `maxTotalChargeUsd`. The run is paid from the
 Wallet: the approval ("Agree the collection budget before spending") and run
-limits described in `/scrape/skill` apply here too.
+limits described in `/scrape/skill` apply here too. Through the connector, state
+the approved ceiling as `egbe_approved_usd` in `egbe_write`'s `query`.
 
 ## Meta Ad Library
 

@@ -113,8 +113,9 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
   }'
 ```
 
-The helper refuses the submission without `--egbe-approved-usd`, as the scrape
-rule describes; pass the ceiling the founder approved.
+Without the ceiling the founder approved, the submission is refused, as the
+scrape rule describes: `--egbe-approved-usd` for the helper, `egbe_approved_usd`
+in the `query` of the connector's `egbe_write`. Repeating a submission needs it too.
 
 `query`, `instructions` and `idempotency_key` are required and non-blank.
 

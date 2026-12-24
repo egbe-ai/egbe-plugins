@@ -104,11 +104,12 @@ price variation, not for speculative extra work.
 Respect any lower founder limit. Don't ask again for small price changes or
 individual calls within that agreement.
 
-The request helper refuses a paid run (exit 2, nothing sent or charged) without
-`--egbe-approved-usd <ceiling>`. Give the ceiling the founder approved for the
-task, never your own estimate. It only records that approval: it doesn't cap
-the bill, and Egbe doesn't receive it. Egbe connector calls have no such option;
-the same approval comes first.
+Egbe refuses a paid run, with nothing sent or charged, until the call states
+the approved ceiling: `--egbe-approved-usd <ceiling>` for the request helper
+(exit 2 without it), or `"egbe_approved_usd": <ceiling>` in the `query` of the
+connector's `egbe_write`. Give the ceiling the founder approved for the
+task, never your own estimate. It only states that approval: it doesn't cap
+the bill and isn't sent on with the run.
 
 Do the math yourself. Keep technical details, policy references and remaining
 allowance with the work. End the short proposal with the decision, not an
