@@ -1,7 +1,7 @@
 ---
 name: egbe-os-apollo-lead-finder
 description: Search and enrich Apollo contacts or extract contact candidates from Places business websites through Egbe OS.
-version: 1.1.3
+version: 1.1.4
 user-invocable: true
 argument-hint: "[find-leads --config <file> | search --titles <t> | enrich --input <file> | places-leads --queries <q;q>] --output <leads.json>"
 metadata:
@@ -86,6 +86,13 @@ count within the authorized budget. Defaults: $0.0196 per accepted input, plus
 units ($0.20286 including fee). Accepted no-match inputs are charged. Search has
 no Apollo allocation but still consumes quota. See the pricing and uncertain-outcome
 rules in [operations](references/operations.md); a quote does not authorize spend.
+
+When the founder's limit also covers other paid steps, such as an Instantly import, read
+those prices too and total every step before the first paid one. Over the limit,
+start none, even one that fits: give the total and ask for a smaller scope or a
+higher limit. If a price read fails, start no paid step, tell the founder that
+nothing ran and what comes next, and do not compare the defaults with the limit or
+offer to run on them. See "Work within an authorized amount" in `egbe-os-wallet`.
 
 Read [operations](references/operations.md) for commands, input/output shapes,
 limits and recovery. The four commands are:

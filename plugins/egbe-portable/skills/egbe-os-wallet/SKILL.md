@@ -235,6 +235,18 @@ as advertising, or anything beyond the stated amount. Whether the remaining
 credit can sustain a customer promise is an offer-sizing question, not a reason
 to skip authorized preparation.
 
+When the amount covers a named set of paid steps, such as enriching one list and
+importing another, price every step before the first one, across all providers.
+When a later count depends on an earlier step, use its maximum. If the total is
+above the amount, start none of them, not even a step that fits by itself: which
+part to drop is the founder's choice. Give the full total and ask for a smaller
+scope that fits or a higher limit. A step without a price read uses its
+capability's documented cost or a conservative estimate. When a capability has a
+price read and it fails, the total is unknown: start no paid step in the set, and
+do not say that the set fits the amount or offer to run it on default prices. Tell
+the founder that nothing ran and what comes next, such as reading the price again
+later or a support ticket.
+
 ## Top up
 
 ### Dashboard Wallet

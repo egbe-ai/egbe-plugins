@@ -1,7 +1,7 @@
 ---
 name: egbe-os-instantly-campaign-launcher
 description: Prepare, explicitly activate, observe and recover project-owned Instantly email campaigns and reply queues; inspect assigned sender state.
-version: 1.3.6
+version: 1.3.7
 user-invocable: true
 metadata:
   egbe-when: "Use for Instantly campaign preparation, activation, replies, observation or recovery."
@@ -103,6 +103,13 @@ replies are included in this allocation. Optional accepted verification attempts
 use $47/1500 plus fee (about $0.0360333/attempt). Read
 [pricing and recovery](references/instantly-ops.md#price-before-import) for the
 configured tariff, free paths and uncertain outcomes. A rate does not authorize spend.
+
+When the founder's limit also covers other paid steps, such as Apollo enrichment, read
+those prices too and total every step before the first paid one. Over the limit,
+start none, even one that fits: give the total and ask for a smaller scope or a
+higher limit. If a price read fails, start no paid step, tell the founder that
+nothing ran and what comes next, and do not compare the defaults with the limit or
+offer to run on them. See "Work within an authorized amount" in `egbe-os-wallet`.
 
 Read only the reference needed for the operation:
 
