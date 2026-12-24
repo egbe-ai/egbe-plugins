@@ -85,10 +85,25 @@ returned job ID, and poll that job until it reaches a terminal state.
 Authenticate with `Authorization: Bearer $OS_API_KEY`. Base URL: `$OS_URL`
 (`https://egbe.dev`).
 
+## Agree the cost before submitting
+
+A research job is paid from the Wallet (`egbe-os-wallet`) for the AI usage and
+searches it makes, and it has no per-job charge cap. The founder's approval
+comes first, under the same rule as a scrape run: `egbe-os-scrape` → "Agree the
+collection budget before spending". A request to investigate a market is not
+approval to spend. Since the final cost isn't known in advance, call your figure
+an estimate, and don't submit against a strict budget you can't enforce. Until
+then, work from existing material. Paid web search has its own budget rule in
+`egbe-os-search`.
+
+Polls, result reads and repeating a submission with its saved key start no new
+paid job; the original approval covers them.
+
 ## Submit or recover a job
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/research" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/research" -s -X POST \
+  --egbe-approved-usd "<approved ceiling in USD>" \
   -H 'Content-Type: application/json' \
   -d '{
     "query": "Market demand and competitors for AI tutoring apps for European teens in 2026",
@@ -97,6 +112,9 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
     "idempotency_key": "market-research:target-audience:INPUT_SHA256"
   }'
 ```
+
+The helper refuses the submission without `--egbe-approved-usd`, as the scrape
+rule describes; pass the ceiling the founder approved.
 
 `query`, `instructions` and `idempotency_key` are required and non-blank.
 
@@ -144,8 +162,9 @@ research.
 - `failed` is terminal. Repeating its key returns that failure, not a requeue;
   HTTP 202 alone does not mean the engine is running. Read `data.status`.
 - For `retryable: true`, a transient failure permits one deliberate new attempt
-  after a short wait. Persist a new stable key, e.g. append `:retry-1`, and reuse
-  that key for all submission/polling recovery. Stop and report repeated failure.
+  after a short wait, if the approved amount still covers it. Persist a new
+  stable key, e.g. append `:retry-1`, and reuse that key for all
+  submission/polling recovery. Stop and report repeated failure.
 - For `retryable: false`, report the error and job ID. Model-access or upstream
   authentication errors require Egbe to repair the service configuration. Start
   a new attempt/key only after the cause is addressed.

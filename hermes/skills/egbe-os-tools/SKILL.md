@@ -130,14 +130,16 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
 ## Scrape the web (Apify)
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/tools/apify/run-sync" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/tools/apify/run-sync" -s -X POST \
+  --egbe-approved-usd "<approved ceiling in USD>" \
  -H 'Content-Type: application/json' \
   -d '{"actorId":"apify/web-scraper","input":{"startUrls":[{"url":"https://example.com"}]}}'
 ```
 
 This passthrough takes the gateway's own field names: `actorId`, and
-optionally `timeoutSecs` and `maxTotalChargeUsd`. The run limits described in
-`/scrape/skill` apply here too.
+optionally `timeoutSecs` and `maxTotalChargeUsd`. The run is paid from the
+Wallet: the approval ("Agree the collection budget before spending") and run
+limits described in `/scrape/skill` apply here too.
 
 ## Meta Ad Library
 

@@ -9,6 +9,7 @@ import os
 import json
 from pathlib import Path
 import re
+from runpy import run_path
 import shlex
 import stat
 import subprocess
@@ -21,9 +22,17 @@ from uuid import UUID
 sys.dont_write_bytecode = True
 
 try:
-    import turn_checks  # beside this script in an installed quickstart
-except ImportError:  # e.g. a pre-install copy saved alone
+    import turn_checks  # beside this script when installed
+except ImportError:  # a copy saved alone
     turn_checks = None
+
+try:
+    paid_runs = run_path(str(Path(__file__).with_name("paid_runs.py")))
+    paid_runs["refuse"]
+except Exception:
+    paid_runs = {"take_approval": lambda *_: None, "spread": list, "refuse": lambda paths, _: any(
+        re.search("/(research|run(-sync)?)$", path) for path in paths) and not print(
+        "egbe-curl: not sent. paid_runs.py is missing or bad: refresh the installed skills.", file=sys.stderr)}
 
 SETUP_COMPLETE = "/me/setup-complete"
 CATALOG_DIGEST = re.compile(r"[a-f0-9]{64}")
@@ -69,6 +78,13 @@ def project_environment(settings_file=None, *, saved_credentials=False):
     values.update({key: value for key, value in os.environ.items()
                    if not (key.startswith("OS_CONNECTION_ID_") or key == "OS_WORKSPACE_NAME"
                            or (saved_credentials and key in {"OS_URL", "OS_API_KEY"}))})
+    return values
+
+
+def saved_environment():
+    values = project_environment(saved_credentials=True)
+    if not values.get("OS_URL") or not values.get("OS_API_KEY"):
+        raise ValueError("Save OS_URL and OS_API_KEY in the project-local .env.local first")
     return values
 
 
@@ -215,27 +231,22 @@ def analytics_register_refusal(script=__file__):
 ANALYTICS_SITE_WRITES = re.compile(r"/analytics/[^/]+/(replay|share)")
 
 
-def is_inline_analytics_registration(arguments, environment):
-    """The URL of a hand-built POST /analytics, or a POST to an analytics path
-    the OS does not serve, that did not come from register_site.py, else None.
+def posted_paths(arguments, environment):
+    """The OS API paths a command POSTs to."""
+    method = request_method(arguments)
+    if method == "GET" and any(arg.startswith(("--json", "--data-ascii")) for arg in arguments):
+        method = "POST"
+    base = egbe_base(environment)
+    return [urlsplit(url).path[len(base.path):].rstrip("/") for url in curl_destinations(arguments)[0]
+            if method == "POST" and is_egbe_url(url, base)]
 
-    URLs are read even when other options are unsupported (e.g. --json), so
-    that form cannot slip past as an untraced pass-through request.
-    """
+
+def is_inline_analytics_registration(arguments, environment):
+    """The path of a hand-built POST /analytics or to an unserved analytics path, else None."""
     if environment.get(ANALYTICS_REGISTER_SCRIPT) == "1":
         return None
-    method = request_method(arguments)
-    if method == "GET" and any(arg.partition("=")[0] in {"--json", "--data-ascii"} for arg in arguments):
-        method = "POST"
-    if method != "POST":
-        return None
-    base = egbe_base(environment)
-    base_path = base.path.rstrip("/")
-
-    def registration(url):
-        path = urlsplit(url).path.rstrip("/")[len(base_path):]
-        return path == "/analytics" or (path.startswith("/analytics/") and not ANALYTICS_SITE_WRITES.fullmatch(path))
-    return next((url for url in curl_destinations(arguments)[0] if is_egbe_url(url, base) and registration(url)), None)
+    return next((path for path in posted_paths(arguments, environment) if path == "/analytics" or (
+        path.startswith("/analytics/") and not ANALYTICS_SITE_WRITES.fullmatch(path))), None)
 
 
 def connection_variable(agent):
@@ -626,10 +637,8 @@ def run_git(arguments):
     if len(arguments) < 2:
         raise ValueError("--egbe-git requires an Egbe Git remote URL and Git arguments")
     remote, git_arguments = arguments[0], arguments[1:]
-    environment = project_environment(saved_credentials=True)
-    key = environment.get("OS_API_KEY")
-    if not environment.get("OS_URL") or not key:
-        raise ValueError("Save OS_URL and OS_API_KEY in the project-local .env.local first")
+    environment = saved_environment()
+    key = environment["OS_API_KEY"]
     base, target = egbe_base(environment), urlsplit(remote)
     if (not is_egbe_url(remote, base) or target.username is not None or target.password is not None
             or target.query or target.fragment or not target.path.startswith(base.path + "/git/http/")):
@@ -663,10 +672,7 @@ def run_with_settings(arguments):
     and identity replace ambient ones, and the command's other environment is kept."""
     if not arguments:
         raise ValueError("--egbe-run requires a command")
-    environment = project_environment(saved_credentials=True)
-    if not environment.get("OS_URL") or not environment.get("OS_API_KEY"):
-        raise ValueError("Save OS_URL and OS_API_KEY in the project-local .env.local first")
-    return subprocess.run(arguments, env=environment).returncode
+    return subprocess.run(arguments, env=saved_environment()).returncode
 
 
 def setup_failure(error, message):
@@ -704,17 +710,15 @@ def main():
                                 ".env.local, the remote URL (under the saved OS_URL's /git/http/) and that Git "
                                 "2.31 or later is installed."), file=sys.stderr)
             return 2
-    if len(sys.argv) == 5 and sys.argv[1] == "--identity-headers" and sys.argv[3] == "--env-file":
-        print(json.dumps(connection_headers(sys.argv[2], sys.argv[4])))
-        return 0
-    if len(sys.argv) == 3 and sys.argv[1] == "--identity-headers":
-        print(json.dumps(connection_headers(sys.argv[2])))
+    if sys.argv[1:2] == ["--identity-headers"] and (len(sys.argv) == 3 or len(sys.argv) == 5 and sys.argv[3] == "--env-file"):
+        print(json.dumps(connection_headers(*sys.argv[2::2])))
         return 0
     try:
         arguments = sys.argv[1:]
+        ceiling = paid_runs["take_approval"](arguments, SUPPORTED_VALUE_OPTIONS)
         release_connection = None
         saved_request = bool(arguments and arguments[0] == "--egbe-request")
-        environment = project_environment(saved_credentials=saved_request)
+        environment = saved_environment() if saved_request else project_environment()
         if saved_request:
             if len(arguments) < 2 or not arguments[1].startswith('/') or arguments[1].startswith('//'):
                 raise ValueError("--egbe-request requires an API path beginning with a single slash")
@@ -722,9 +726,7 @@ def main():
             destinations, unsupported = curl_destinations(options)
             if destinations or unsupported:
                 raise ValueError("Use supported curl options without destinations or redirects with --egbe-request")
-            base, key = environment.get("OS_URL"), environment.get("OS_API_KEY")
-            if not base or not key:
-                raise ValueError("Save OS_URL and OS_API_KEY in the project-local .env.local first")
+            base, key = environment["OS_URL"], environment["OS_API_KEY"]
             # An explicit header may change the business or credentials.
             if (RELEASE_TICKET.fullmatch(urlsplit(endpoint).path)
                     and request_method(options) == "GET"
@@ -747,6 +749,8 @@ def main():
             reminder = turn_checks.pending_reminder(None, label, "egbe-curl: this request was refused (exit 2). ")
             if reminder:
                 print(reminder, file=sys.stderr)
+        return 2
+    if paid_runs["refuse"](posted_paths(paid_runs["spread"](arguments), environment), ceiling):
         return 2
     if len(destinations) == 1:
         # Retries or a proxy add responses no URL can claim: trace single requests.

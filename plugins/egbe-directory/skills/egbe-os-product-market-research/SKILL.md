@@ -127,6 +127,9 @@ workflows and [research artifact contract](references/contracts/research-artifac
   `--assignment-file <existing-task-text>`. Its evidence prompt does not replace
   the task. The deterministic query preserves selected context, assignment and
   receipt-backed supporting evidence.
+  Each new job is paid from the Wallet: before running it, check that the
+  approved amount covers it (`egbe-os-research` → "Agree the cost before
+  submitting"). The runner does not check this for you.
 - For measurements (keywords, competitors, ad libraries, creative/funnel data,
   reviews, communities and comparable fleet results), use the corresponding
   bundled adapters. Their CLI inputs bound collection. Adapters that start

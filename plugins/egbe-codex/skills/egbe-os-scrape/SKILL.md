@@ -104,6 +104,12 @@ price variation, not for speculative extra work.
 Respect any lower founder limit. Don't ask again for small price changes or
 individual calls within that agreement.
 
+The request helper refuses a paid run (exit 2, nothing sent or charged) without
+`--egbe-approved-usd <ceiling>`. Give the ceiling the founder approved for the
+task, never your own estimate. It only records that approval: it doesn't cap
+the bill, and Egbe doesn't receive it. Egbe connector calls have no such option;
+the same approval comes first.
+
 Do the math yourself. Keep technical details, policy references and remaining
 allowance with the work. End the short proposal with the decision, not an
 explanation of the approval process. Include
@@ -184,7 +190,8 @@ connection, start any run that may take over a minute asynchronously (below),
 because the connector's client can stop waiting before a synchronous run returns.
 
 ```bash
-OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/scrape/apify/run" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/scrape/apify/run" -s -X POST \
+  --egbe-approved-usd "<approved ceiling in USD>" \
   -H 'Idempotency-Key: ai-tools-search-v1' \
   -H 'Content-Type: application/json' \
   -d '{"actor":"apify/google-search-scraper","input":{"queries":"best AI tools 2026","maxPagesPerQuery":1,"countryCode":"us"},"limit":20,"max_charge_usd":0.08}'
@@ -200,7 +207,8 @@ results at a limit, rather than starting another paid run.
 
 ```bash
 # 1. start
-OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/scrape/apify/run" -s -X POST  \
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/scrape/apify/run" -s -X POST \
+  --egbe-approved-usd "<approved ceiling in USD>" \
   -H 'Idempotency-Key: places-ramen-tokyo-v1' \
   -H 'Content-Type: application/json' \
   -d '{"actor":"compass/crawler-google-places","input":{"searchStringsArray":["ramen Tokyo"],"maxCrawledPlacesPerSearch":50},"sync":false,"timeout_seconds":600,"max_charge_usd":0.40}'
