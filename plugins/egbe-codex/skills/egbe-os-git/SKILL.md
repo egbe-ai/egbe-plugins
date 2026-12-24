@@ -69,6 +69,18 @@ setting. Then continue the work that doesn't need it and say what waits on that
 permission. While `egbe_skill` works, `egbe-os-quickstart`'s
 `references/environment.md` lists these cases.
 
+Run a script bundled with this skill from the root of a project folder set up
+for Egbe, with `OS_AGENT_NAME="<your agent name>"` set inline, such as `Codex`.
+A script that calls Egbe reads `OS_URL`, `OS_API_KEY` and this agent's connection
+ID from `.env.local` through Egbe's request helper, which comes with the plugin at
+`../egbe-os-quickstart/scripts/egbe-curl.py` from this skill's folder. Where this
+skill says a script needs `OS_URL` or `OS_API_KEY` in its environment, start it
+through the helper, which loads `.env.local` without executing it:
+`python3 <helper> --egbe-run <command>`, with the helper's absolute path. Where
+this skill writes `<skills-directory>`, use the plugin's `skills` folder, which
+holds this skill's folder. In paths for the request helper, `<installed-quickstart>`
+is the plugin's `skills/egbe-os-quickstart` folder.
+
 
 # Git
 
@@ -111,10 +123,13 @@ Within the founder's existing publishing/deployment authorization:
    stay in use. Otherwise configure the dedicated `egbe` remote, preserving
    `origin` and any unrelated upstream. Verify both effective URL lists when
    using either path. Capture `git remote get-url` output privately.
-3. Check author and committer identities with `git var GIT_AUTHOR_IDENT` and
-   `git var GIT_COMMITTER_IDENT`. If missing, choose identities approved for this
-   project and save them with `git config --local user.name` / `user.email`.
-   Preserve existing identities. These are commit metadata, never API credentials.
+3. Check the author and committer identities from the project folder with
+   `python3 "<skill-root>/scripts/check-identity.py"`, where `<skill-root>` is the
+   installed folder that contains this skill's `scripts/`. `not set` is a normal
+   answer in a new repository. For a missing name or email, choose one approved for
+   this project, save it with `git config --local user.name` / `user.email` and
+   repeat the check. Preserve existing identities. These are commit metadata,
+   never API credentials.
 4. Review and commit the intended files, then push `HEAD` to the explicit
    intended branch through the selected OS HTTP remote. Add `-u` only when
    setting an intended upstream on a branch that has none. Use the exact full
@@ -137,8 +152,7 @@ REMOTE="<saved OS_URL>/git/http/<repository-name>.git"
 git config --local --replace-all remote.egbe.url "$REMOTE"
 git config --local --replace-all remote.egbe.pushurl "$REMOTE"
 git config --local --replace-all remote.egbe.fetch '+refs/heads/*:refs/remotes/egbe/*'
-git var GIT_AUTHOR_IDENT
-git var GIT_COMMITTER_IDENT
+python3 "<skill-root>/scripts/check-identity.py"
 # Review git status/diff, stage intended source files, and commit before pushing.
 ```
 

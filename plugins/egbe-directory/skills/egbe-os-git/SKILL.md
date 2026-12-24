@@ -111,10 +111,13 @@ Within the founder's existing publishing/deployment authorization:
    stay in use. Otherwise configure the dedicated `egbe` remote, preserving
    `origin` and any unrelated upstream. Verify both effective URL lists when
    using either path. Capture `git remote get-url` output privately.
-3. Check author and committer identities with `git var GIT_AUTHOR_IDENT` and
-   `git var GIT_COMMITTER_IDENT`. If missing, choose identities approved for this
-   project and save them with `git config --local user.name` / `user.email`.
-   Preserve existing identities. These are commit metadata, never API credentials.
+3. Check the author and committer identities from the project folder with
+   `python3 "<skill-root>/scripts/check-identity.py"`, where `<skill-root>` is the
+   installed folder that contains this skill's `scripts/`. `not set` is a normal
+   answer in a new repository. For a missing name or email, choose one approved for
+   this project, save it with `git config --local user.name` / `user.email` and
+   repeat the check. Preserve existing identities. These are commit metadata,
+   never API credentials.
 4. Review and commit the intended files, then push `HEAD` to the explicit
    intended branch through the selected OS HTTP remote. Add `-u` only when
    setting an intended upstream on a branch that has none. Use the exact full
@@ -137,8 +140,7 @@ REMOTE="<saved OS_URL>/git/http/<repository-name>.git"
 git config --local --replace-all remote.egbe.url "$REMOTE"
 git config --local --replace-all remote.egbe.pushurl "$REMOTE"
 git config --local --replace-all remote.egbe.fetch '+refs/heads/*:refs/remotes/egbe/*'
-git var GIT_AUTHOR_IDENT
-git var GIT_COMMITTER_IDENT
+python3 "<skill-root>/scripts/check-identity.py"
 # Review git status/diff, stage intended source files, and commit before pushing.
 ```
 
@@ -333,3 +335,30 @@ and a refused one-shot request keeps no session, so send it again in full.
 
 To read or update issues in this project's repository, follow
 [Repository issues](references/issues.md). It uses the same OS connection; no direct Forgejo access is needed.
+
+## Scripts and templates from Egbe
+
+This skill's scripts and code templates are not bundled with the Egbe plugin
+from Claude's directory. They need a persistent project folder set up for Egbe;
+without one, tell the founder that the step needs it and continue with the rest
+of the work.
+
+In a set-up project folder, before a step that runs or copies one of them, get
+this skill's whole bundle into `.egbe/skills/egbe-os-git/` as
+`egbe_workspace_files(group="scripts")` describes: write that group's files,
+which include Egbe's request helper, then download this skill's listed archive,
+check its SHA-256 and extract it. Never download single files: scripts import
+their sibling files and some use other skills' bundles, which come the same way.
+When the `scripts` release changes, refresh the bundles already there.
+
+Wherever this skill names a file by its path in the skill (for example `scripts/...`
+or `assets/...`), use `.egbe/skills/egbe-os-git/<file>`; where it writes `<skills-directory>`, use
+`.egbe/skills`. Run scripts from the project root with
+`OS_AGENT_NAME="<your agent name>"` set inline. Where this skill says a script needs
+`OS_URL` or `OS_API_KEY` in its environment, start it as
+`python3 .egbe/skills/egbe-os-quickstart/scripts/egbe-curl.py --egbe-run <command>`, which loads `.env.local` without
+executing it. Keep `.egbe/skills/` out of Git.
+
+Files in the bundle that this plugin leaves out:
+
+- `scripts/check-identity.py`
