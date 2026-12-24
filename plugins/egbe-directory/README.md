@@ -1,9 +1,10 @@
 # Egbe for Claude
 
-Egbe is an AI co-founder's business stack. This plugin connects Claude to the
-business you run with Egbe, so Claude can build, launch and grow it for you:
-hosting and databases, email, analytics, payments, advertising, market research,
-web search and scraping, and an LLM, all billed to your Egbe wallet.
+Egbe gives your AI agent the tools to find customers for your product, and to
+build and run the business behind it. This plugin connects Claude to that
+business: market research, web search and scraping, advertising, email and
+analytics, plus hosting, databases, payments and an LLM, all billed to your Egbe
+wallet.
 
 ## Get started
 

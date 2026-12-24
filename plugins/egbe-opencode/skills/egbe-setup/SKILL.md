@@ -164,15 +164,16 @@ copies.
    workspace `egbe-docs/playbooks/<path>`, otherwise
    `egbe_read("/playbooks/resources/<path>")`.
    - **A task is already requested:** continue it within its authorized scope
-     through the relevant method and skill instead of offering to start again.
+     through the relevant method and skill.
    - **No product idea yet:** start that conversation now, as
      `market-and-acquisition/market.md` describes, with an easy question about
      the founder's experience, interests or the people they can reach, and say
      what useful result you will prepare from the answer.
    - **An idea but no product yet:** use `product.md` to propose the missing
      definition or the first coherent release.
-   - **An existing product:** use its product method and the evidence from step
-     3 to propose a concrete next step, its benefit and deliverable.
+   - **An existing product:** use its product method and step 3's evidence to
+     propose the next step, benefit and deliverable. If they need customers,
+     propose a first acquisition test (`market-and-acquisition.md`).
 
    Propose the direction yourself: never end by asking the founder to choose one
    or to write a brief. Carry the founder's Business Loop choice from step 4

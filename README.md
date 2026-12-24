@@ -1,9 +1,9 @@
 # Egbe plugins for Claude, Codex, Gemini CLI, OpenCode, OpenClaw and Hermes
 
 This repository is the [Claude plugin marketplace](https://code.claude.com/docs/en/plugin-marketplaces)
-for **Egbe**, an AI co-founder's business stack. Its one plugin, [`egbe`](plugins/egbe),
-connects Claude to the business you run with Egbe: hosting and databases, email,
-analytics, payments, advertising, research, search and an LLM.
+for **Egbe**, the tools your AI agent uses to find customers for your product and to build and
+run the business behind it. Its one plugin, [`egbe`](plugins/egbe), connects Claude to that
+business: research, search, advertising, email, analytics, hosting, databases, payments and an LLM.
 
 ## Install
 

@@ -1,8 +1,8 @@
 # Egbe
 
-The `egbe` MCP server gives you the founder's Egbe business stack: hosting and
-databases, email, analytics, payments, advertising, research, search, scraping
-and an LLM.
+The `egbe` MCP server gives you Egbe's tools to find customers for the founder's
+product and to build and run the business behind it: research, search, scraping,
+advertising, email, analytics, hosting, databases, payments and an LLM.
 
 - Call `egbe_setup` first in a new conversation about Egbe. It verifies the
   business, returns its `business` id and explains setup. Pass that `business`

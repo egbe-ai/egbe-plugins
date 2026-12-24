@@ -1,6 +1,6 @@
 ---
 name: egbe
-description: Use Egbe, the founder's business stack (hosting, databases, email, analytics, payments, ads, research, search, scraping and an LLM), through the Egbe plugin's connector. Use when the founder asks to set up, connect or use Egbe, or work needs one of these services.
+description: Use Egbe to find customers for the founder's product and to build and run the business (research, search, scraping, ads, email, analytics, hosting, databases, payments and an LLM), through the Egbe plugin's connector. Use when the founder asks to set up, connect or use Egbe, or work needs one of these services.
 ---
 
 # Egbe in OpenClaw

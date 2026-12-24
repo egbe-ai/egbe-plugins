@@ -1,6 +1,6 @@
 name: egbe
-version: 0.1.278
-description: "Give Hermes your Egbe business stack: hosting, databases, email, analytics, payments, ads, research, search and more for the business you build with Egbe."
+version: 0.1.279
+description: "Give Hermes Egbe to find customers for your product and to build and run the business behind it: market research, ads, landing pages, email outreach, analytics, hosting, databases, payments and more."
 author: Egbe
 homepage: https://github.com/egbe-ai/egbe-plugins
 tags: [egbe, business, mcp]
