@@ -48,30 +48,30 @@ plugin loaded from a folder updates with `git pull` in that folder.
 
 # Set up Egbe through this connection
 
-You are connected to the founder's Egbe project through MCP. If this result names
-a `business`, pass it to every later egbe_read, egbe_write, egbe_local_setup and
-egbe_complete_setup call.
+If this result names a `business`, pass it to every later egbe_read, egbe_write,
+egbe_local_setup and egbe_complete_setup call.
 
-Use this result's `project.access.read_only` and the founder's scope before
-making any remote setup changes. If either limits setup to reads, continue
-authorized local work using the existing connection. Keep remote writes
-pending, including new workspace credentials, stored artifacts, profile and
+Check this result's `project.access.read_only` and the founder's scope before
+remote setup changes. If either limits setup to reads, continue authorized local
+work. Keep remote writes pending, including new workspace credentials, stored artifacts, profile and
 Dashboard completion. Use the read-only artifact exchange even if the key can
 write.
 
 In a handoff after setup or on a return, say who takes the next action and
 which approval is still needed. If you prepared a check to run on request,
-name who can run it and when. Keep that information when you explain the check
-in more detail.
+name who can run it and when. Keep both when you explain the check further.
 
 **First setup or a return.** `setup_completed: true` in this result, or saved
 records with earlier goals and work (step 3), mean the founder already uses Egbe:
 skip step 1's introduction, read the saved records (step 3), say in a line or
 two where you left off, and continue from their request or the saved next step.
+If that step is the founder's review of prepared material before held work, write the
+material out in this reply, not a promise of it. Ask only for that decision, not
+also to lift the hold, even for later. Another request or an explicit approval of
+the held work comes first.
 If the records hold no saved goal and next step, establish the goal as step 3
 describes and save it as step 5 does before you continue. Without either sign
-the founder is new and this is their onboarding: finish the steps the current
-scope permits. If they opened
+the founder is new: finish the steps the current scope permits. If they opened
 with a request, keep the introduction short, do the request, and complete the
 rest afterwards within that scope.
 
@@ -89,7 +89,7 @@ copies.
    `egbe_skill(name="egbe-os-quickstart", resource="references/introduction.md")` and the
    `skills` list in this result. Give the founder one or two examples of how
    Egbe can help with their business. Use their language and explain the actual
-   setup state as it becomes known. Give a fuller overview if they need options.
+   setup state as it becomes known.
 2. **Choose where setup lives.** Establish from the environment context or native
    documentation whether you work in a persistent project workspace: a project
    folder whose files and configuration persist across sessions, where you can
@@ -137,8 +137,8 @@ copies.
      **Connect** page in Egbe (https://dashboard.egbe.ai).
 3. **Understand the project.** `project.limits` is the verified availability of
    this project. An unused zero allowance (`max_allowed: 0`, `current: 0`) means
-   unavailable, not exhausted. `egbe_read("/me/limits")` adds each allowance's
-   name, description and reset time. Mention a limit only if it affects requested work
+   unavailable, not exhausted. `egbe_read("/me/limits")` adds names,
+   descriptions and reset times. Mention a limit only if it affects requested work
    or the next step. Read the business's saved records: list `/artifacts/files`
    and read those that show earlier goals, decisions and work, as
    `egbe_skill(name="egbe-os-quickstart", resource="references/artifact-sync.md")`
@@ -153,9 +153,9 @@ copies.
    establish the business profile: who the product is for (people, businesses
    or both), whether it is a web product or an app, how far it is, whether
    people outside the team use it and whether anyone pays. Ask the founder only
-   what those leave open, in the conversation rather than as a list; whether
-   anyone pays is usually known only from them. A founder who is unsure or would
-   rather not say leaves that fact out.
+   what those leave open, in the conversation rather than as a list; usually
+   only they know whether anyone pays. Leave out a fact they are unsure of or
+   would rather not say.
 4. **Offer useful follow-through.** Use the founder's goal and project evidence
    with `egbe_skill(name="egbe-os-product-routines", resource="references/run-preset.md")`
    (its "Offer a Business Loop") to recommend a preset or custom loop. Discuss the choice in this chat; keep
@@ -176,8 +176,7 @@ copies.
 
    Propose the direction yourself: never end by asking the founder to choose one
    or to write a brief. Carry the founder's Business Loop choice from step 4
-   instead of offering it again. Save where you stopped so a later conversation
-   continues: the goal as you understood it, the founder's own consequential
+   instead of offering it again. Save where you stopped: the goal as you understood it, the founder's own consequential
    answers and the chosen next step, in existing notes among the records or else
    `goal.md`. In a persistent workspace save it in `egbe-docs/` and exchange
    it within scope. Use `PUT /artifacts/files/<path>` only with remote write
@@ -205,5 +204,5 @@ saved note within scope. When authorized to update a profile fact later, use
 `PUT /me/business-profile` as `egbe_skill(name="egbe-os-me")` describes.
 
 To start another business, call `egbe_create_business` with the name the founder
-chose, only when they ask for one or agree to it, then set it up with
+chose, only when they ask or agree, then set it up with
 `egbe_setup` and the `business` it returns.

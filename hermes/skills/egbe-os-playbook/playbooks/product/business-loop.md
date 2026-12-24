@@ -151,6 +151,16 @@ window has passed.
 The plan compares them before any exposure, offer or handoff decision, and first
 resolves unknown receipt, or receipts clearly short of valid attempts.
 
+When the founder makes a goal yours, write in the plan that you own it, apart
+from what is approved. When you resume a saved plan, start with the first
+unfinished step you can advance now, unless the founder asks for something else
+or explicitly approves the held stage. If that is a review before a held stage,
+show its full material in your reply, if they have not seen it yet, and ask only
+for that decision; ask to lift
+the hold once the review is done, unless the founder already said that approval
+lifts it. If the plan lists no such review, do not add one; name the approval the
+held stage needs.
+
 Distinguish proposed continuation from accepted responsibility. Use the applicable
 delivery or channel method and technical skills to do agreed agent-owned work,
 not merely repeat an offer to begin it.

@@ -111,6 +111,15 @@ needed for the current work; see [inputs](references/inputs.md). Planning,
 reference research, local implementation and release are distinct scopes, not
 mandatory stages of every request.
 
+When the founder makes a goal yours, write in the saved plan that you own it;
+that approves neither the design nor the build. If the plan lists an unfinished
+design review before a held build, that review is the next step, unless the
+founder asks for something else or explicitly approves the build; do not add one
+the plan does not list. Write the questions, answers, results and next action
+out in your reply, not only a link, and ask only whether they approve that
+design. Ask to lift the build hold once the design is approved, unless the
+founder already said that approval lifts it.
+
 For a focused reference investigation, use the optional
 [competitor teardown](references/competitor-teardown.md) and its local
 [observation contract](references/walk-mechanics.v2.json). Research is not a

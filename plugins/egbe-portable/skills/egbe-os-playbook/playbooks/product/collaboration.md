@@ -7,10 +7,12 @@ reuse unchanged approvals with their scope. Do not save every decision for one
 final approval or ask again to perform an already agreed bounded repair.
 
 Agreeing on a goal, or taking ownership of it, does not clear an outstanding
-review or lift an explicit hold. Continue the work outside the hold that the
-founder already approved. If they authorized a step once a condition is met,
-proceed when it is met. Keep that scope clear in the plan: permission to build
-locally does not imply approval of the materials, publication or spending.
+review or lift an explicit hold. Finish that review before asking for approval of
+a stage that depends on it. Continue the work outside the hold that the founder
+already approved. If they authorized a step once a condition is met, proceed when
+it is met. Keep that scope clear in the plan: permission to build locally does
+not imply approval of the materials, publication or spending, and approval of the
+materials does not imply permission to build.
 
 Show complete proposed materials and behavior, not just illustrative fragments.
 Use `egbe-os-report-ui` when a visual comparison helps; derive it from the
