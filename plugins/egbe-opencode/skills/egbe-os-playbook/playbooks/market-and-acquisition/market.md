@@ -81,7 +81,8 @@ Use these lenses as needed, not as required stages:
   charging units and delivery costs. Treat willingness to pay and retention as
   hypotheses unless observed. Use contribution after relevant variable costs,
   not revenue alone, when reasoning about affordable acquisition; avoid assumed
-  lifetime value hiding an uneconomic first transaction.
+  lifetime value hiding an uneconomic first transaction. For a current margin,
+  first [check that its price and costs are current](#base-current-margins-on-current-inputs).
 - **Market and reach:** distinguish a broad market estimate from the audience
   this offer can actually reach and serve. Preserve geography, currency, period
   and units; avoid summing overlapping segments or searches. Show assumptions
@@ -106,6 +107,29 @@ relevance, market change and collection cost, not the frequency of reports.
 Reuse sufficient evidence; refresh a consequential gap, a due finding or an
 observed change with a targeted question that could alter the decision. A new
 day does not require repeating the market study.
+
+### Base current margins on current inputs
+
+A saved price or cost describes its date. Before a market watch, margin rule or
+recommendation relies on one, find what applies now through the records and free
+reads already in scope. A recent check of the live price or the founder's
+confirmation counts; an older plan or price note does not.
+
+| Price and costs | In the saved plan and in the reply |
+| --- | --- |
+| All verified as current | Use them, name their source and date, and give the margin conclusion |
+| Any not verified | Leave the current margin open. Write the rule as a formula or condition, name each missing input and the free check that would settle it, and keep old figures only as dated context |
+
+Calling a price unverified and then calculating the threshold from it is still
+relying on it. Not this: "Live price not checked. Act when print cost passes
+$11, which leaves $8 on our $20 price." This: "Margin = current price − current
+costs. The $20 price is from March; read the shop's price before the first
+review, then set the cost limit." A margin target the founder sets stays valid.
+An open input does not hold back the rest of the plan, and settling it does not
+call for paid research or a price change. If the price and main costs are
+verified and an open cost is too small to change the decision, give the margin
+with that gap named. A labelled example may use old figures, but never as
+today's margin or the threshold.
 
 ## Recommend and hand off
 
