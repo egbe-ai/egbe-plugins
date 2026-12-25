@@ -8,6 +8,7 @@ connector's `egbe_write` (os/app/agent_mcp.py) loads this file too.
 """
 import re
 import sys
+from urllib.parse import unquote
 
 RUN = re.compile(r"/research|/scrape/[^/]+/(?:run|raw/run(?:-sync)?)|/tools/apify/run(?:-sync)?")
 # curl options whose value is the next word, or for a short one also the rest of its own word.
@@ -45,6 +46,16 @@ def refuse(paths, ceiling):
 
     No turn check is recorded: nothing failed, and an open one would press the agent to run it again.
     """
+    # Match the path ASGI and downstream passthrough services decode, without
+    # changing the URL curl sends. Keep the same bound as the connector.
+    for _ in range(9):
+        decoded = [unquote(path).rstrip("/") for path in paths]
+        if decoded == paths:
+            break
+        paths = decoded
+    else:
+        print("egbe-curl: not sent. This path is percent-encoded too many times. Pass the plain path.", file=sys.stderr)
+        return True
     refused = any(map(RUN.fullmatch, paths)) and not CEILING.fullmatch(ceiling or "")
     if refused:
         print(REFUSAL, file=sys.stderr)

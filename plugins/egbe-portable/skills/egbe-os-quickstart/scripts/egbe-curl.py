@@ -31,7 +31,7 @@ try:
     paid_runs["refuse"]
 except Exception:
     paid_runs = {"take_approval": lambda *_: None, "spread": list, "refuse": lambda paths, _: any(
-        re.search("/(research|run(-sync)?)$", path) for path in paths) and not print(
+        re.search("/(research|run(-sync)?)$|%", path) for path in paths) and not print(
         "egbe-curl: not sent. paid_runs.py is missing or bad: refresh the installed skills.", file=sys.stderr)}
 
 SETUP_COMPLETE = "/me/setup-complete"
