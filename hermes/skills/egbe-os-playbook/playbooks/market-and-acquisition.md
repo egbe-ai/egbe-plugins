@@ -23,6 +23,8 @@ the whole process again.
 Use [working together](product/collaboration.md) for intermediate founder review.
 Channel methods live in `market-and-acquisition/channels/`. Inspect the available
 files' names and opening descriptions, then read those relevant to the work.
+Without a workspace copy, list them with
+`egbe_read("/playbooks/resources/market-and-acquisition/channels/")`.
 They supplement the shared method, not rank channels or limit Egbe's capabilities.
 Find current tools through the skill index in `EGBE.md`; read the relevant skill
 for operations and technical contracts. A specific status read or requested pause
