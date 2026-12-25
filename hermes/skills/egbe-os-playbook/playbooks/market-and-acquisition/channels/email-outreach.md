@@ -6,19 +6,23 @@ keep concrete choices and results in the existing test plan, not in this playboo
 
 ## Plan for qualified conversations
 
-When the goal is useful conversations, draft the reply decisions in the plan or
-research checkpoint, even if sourcing is blocked. Define what a human exchange
-would need to show about the buyer's fit and interest for this offer. Name the
-agreed reply owner or leave ownership open with the decision needed before launch.
+When the goal is useful conversations, draft what happens after sending in the
+plan or research checkpoint, even if the work stops at research and drafts or
+sourcing is blocked. Define what a human exchange would need to show about the
+buyer's fit and interest for this offer. Name the agreed reply owner or leave
+ownership open with the decision needed before launch.
 
-Plan different responses to the signals you expect.
+Write all three responses into the saved plan. Whoever sends later works from it.
 
-- If delivery crosses an agreed stop limit, pause affected sends and check the
-  addresses, suppression list and sender health before considering a restart.
-- If delivered replies show poor buyer fit, revisit the targeting and verify
-  a revised sample before expanding.
-- If a suitable recipient shows concrete interest, pass the thread promptly to
-  the reply owner with context and a proposed next step, even if sending is paused.
+| Signal | Response |
+| --- | --- |
+| Delivery fails: bounces, complaints or sender errors reach the agreed stop limit | Pause affected sends, but keep passing interested replies to the reply owner. Check three things before considering a restart: the addresses, the suppression list and sender health. |
+| Delivered replies show poor buyer fit | Revisit the targeting and verify a revised sample before expanding. |
+| A suitable recipient shows concrete interest | Pass the thread promptly to the reply owner with context and a proposed next step. |
+
+If no stop limit is agreed, still write the delivery response and list the limit
+as a decision needed before launch; do not invent a number. Dropping one bounced
+address is not the delivery response.
 
 Keep these actions prospective during research-only work. Keep sourcing criteria
 and evidence intact, and wait for approval before any contact or scheduling.

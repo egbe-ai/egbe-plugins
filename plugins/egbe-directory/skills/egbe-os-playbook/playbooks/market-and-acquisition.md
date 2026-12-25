@@ -117,3 +117,5 @@ that account meeting their age or karma limits." An undecided sender and
 unchecked conditions do not block research or drafting. They decide only when
 contact can start. Where a channel method exists, such as
 [Reddit](market-and-acquisition/channels/reddit.md), it adds that channel's details.
+For email, read [Email outreach](market-and-acquisition/channels/email-outreach.md)
+before drafting messages or a plan, even when nothing will be sent yet.
