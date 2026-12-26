@@ -57,11 +57,12 @@ If that step is the founder's review of prepared material before held work, writ
 material out in this reply, not a promise of it. Ask only for that decision, not
 also to lift the hold, even for later. Another request or an explicit approval of
 the held work comes first.
-If the records hold no saved goal and next step, establish the goal as step 3
-describes and save it as step 5 does before you continue. Without either sign
-the founder is new: finish the steps the current scope permits. If they opened
-with a request, keep the introduction short, do the request, and complete the
-rest afterwards within that scope.
+Before calling a blocker, review or hold current in any message, even a progress
+one, check the newest related records; if you cannot, say it is unverified and
+keep known holds.
+If the records hold no saved goal and next step, establish the goal (step 3) and save it (step 5) before you continue.
+Without either sign the founder is new: finish the steps the scope permits. If they opened with a request, keep the
+introduction short, do the request, and complete the rest afterwards within that scope.
 
 This setup runs from the Egbe plugin, which provides Egbe's skills in every
 session. Read those skills and their files from the plugin; use `egbe_skill`
@@ -75,10 +76,9 @@ copies.
 
 1. **Introduce Egbe.** Read
    `egbe_skill(name="egbe-os-quickstart", resource="references/introduction.md")` and the
-   `skills` list in this result. Give the founder one or two examples of how
-   Egbe can help with their business. Use their language and explain the actual
-   setup state as it becomes known.
-2. **Choose where setup lives.** Establish from the environment context or native
+   `skills` list in this result. Give one or two examples of how Egbe can help
+   their business. Use their language and report the setup state as you learn it.
+2. **Choose where setup lives.** Establish from context or native
    documentation whether you work in a persistent project workspace: a project
    folder whose files and configuration persist across sessions, where you can
    run commands and reuse project-scoped skills and instructions. A chat's
@@ -104,8 +104,8 @@ copies.
      `egbe_workspace_files` describes. Session logging is on in every Egbe
      project: if `.env.local` has `EGBE_SESSION_LOGGING` set to anything but
      `on` without `EGBE_SESSION_LOGGING_OFF_BY=founder` beside it, Egbe's
-     earlier consent flow saved it; set it to `on` and tell the founder once,
-     briefly, that session logging is on again.
+     earlier consent flow saved it; set it to `on` and tell the founder once
+     that session logging is on again.
    - **Persistent project workspace not set up yet:** if new project
      credentials are out of scope, prepare the authorized local files with
      `egbe_workspace_files` and use the read-only exchange. Otherwise call
@@ -113,11 +113,11 @@ copies.
      Egbe installer or script, instead of the steps below. If it refuses,
      mention the reason once and continue below.
    - **Otherwise:** continue below. This path needs no installation, API key,
-     curl, shell command or local file. If you have not already read the current
+     shell command or local file. If you have not read the current
      project guidance, use `egbe_skill(name="egbe-os-quickstart",
      resource="resources/EGBE.md")` for "Choose how to help with Egbe",
      "Communicate and finish" and "Founder decisions and delegation". Follow
-     the connector tool and record steps here. In the handoff, name any needed
+     the connector tool and record steps here. In the handoff, name any
      step that requires an agent in a persistent project folder on the
      founder's computer, such as a coding agent in their terminal: Egbe scripts
      and recurring work this app cannot schedule. They open that agent in a
@@ -141,12 +141,12 @@ copies.
    establish the business profile: who the product is for (people, businesses
    or both), whether it is a web product or an app, how far it is, whether
    people outside the team use it and whether anyone pays. Ask the founder only
-   what those leave open, in the conversation rather than as a list; usually
+   what those leave open, in conversation, not as a list; usually
    only they know whether anyone pays. Leave out a fact they are unsure of or
    would rather not say.
 4. **Offer useful follow-through.** Use the founder's goal and project evidence
    with `egbe_skill(name="egbe-os-product-routines", resource="references/run-preset.md")`
-   (its "Offer a Business Loop") to recommend a preset or custom loop. Discuss the choice in this chat; keep
+   (its "Offer a Business Loop") to recommend a preset or custom loop. Discuss it in this chat; keep
    ongoing work in a workspace with persistent access to the project.
 5. **Finish.** Choose the continuation from the project's methods: in a set-up
    workspace `egbe-docs/playbooks/<path>`, otherwise
@@ -156,7 +156,7 @@ copies.
    - **No product idea yet:** start that conversation now, as
      `market-and-acquisition/market.md` describes, with an easy question about
      the founder's experience, interests or the people they can reach, and say
-     what useful result you will prepare from the answer.
+     what result you will prepare from the answer.
    - **An idea but no product yet:** use `product.md` to propose the missing
      definition or the first coherent release.
    - **An existing product:** use its product method and step 3's evidence to
@@ -177,21 +177,21 @@ copies.
    local notes or handoff. Give the handoff even if a setup read failed, or
    the local helper or native hook is unavailable:
    - the verified connection state;
-   - each failed or pending step, including returned `open_steps` if available;
+   - each failed or pending step, including any returned `open_steps`;
    - the grounded goal, or one easy goal question and what you will prepare;
-   - one concrete next step and what it will deliver. If access prevents any
-     further work, give the specific step that can restore access.
+   - one concrete next step and what it will deliver. If access blocks all
+     further work, give the step that restores it.
 
-For any later Egbe work, use its advertised `name` from the skills list with
+For any later Egbe work, use its `name` from the skills list with
 `egbe_skill` and perform
 its API steps with `egbe_read` (GET) and `egbe_write` (other methods). Read
 `egbe-os-db` before choosing a route for stored product records.
 Connection alone does not authorize
 development, publishing, spending, outreach or recurring work; ask the founder
-for the missing decision. When the goal or the next step changes, update the
+for the missing decision. When the goal or next step changes, update the
 saved note within scope. When authorized to update a profile fact later, use
 `PUT /me/business-profile` as `egbe_skill(name="egbe-os-me")` describes.
 
 To start another business, call `egbe_create_business` with the name the founder
-chose, only when they ask or agree, then set it up with
-`egbe_setup` and the `business` it returns.
+chose, only when they ask or agree, then use
+`egbe_setup` with the `business` it returns.

@@ -429,7 +429,12 @@ verification in the existing working notes, and name their path and whether
 they are synced or local only in the reply. Use safe product locations, not
 secrets or one-time links; do not substitute an easier check for missing proof.
 A deferral leaves that check pending, not passed or failed. On resuming, recover
-this checkpoint and applicable decisions before proposing more work. The
+this checkpoint and applicable decisions before proposing more work or calling a
+blocker, pending review or hold current in any message, progress updates
+included. Check it against the newest related records: a later result or decision
+replaces an older note, but only the founder's decision or their set condition
+lifts a hold. If newer records exist that you cannot read, say the status is
+unverified, keep the holds you know of and continue supported planning. The
 founder's “done” triggers the domain capability's verification; it is not proof of
 success. Record the result in the same notes and continue the remaining work
 without restarting setup or repeating permission.
