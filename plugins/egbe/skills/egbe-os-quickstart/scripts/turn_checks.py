@@ -19,6 +19,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from contextlib import suppress
 from uuid import uuid4
 
 LEDGER_ENV = "EGBE_TURN_CHECKS"
@@ -80,9 +81,13 @@ def warn(text):
     say(text, sys.stderr)
 
 
+def usage():
+    print(USAGE, file=sys.stderr)
+    return 2
+
+
 def ledger_path(directory=None):
-    configured = os.environ.get(LEDGER_ENV)
-    if configured:
+    if configured := os.environ.get(LEDGER_ENV):
         return configured
     workspace = workspace_root(directory or os.getcwd())
     digest = hashlib.sha256(workspace.encode()).hexdigest()[:16]
@@ -95,11 +100,15 @@ def ledger_directory():
 
 
 def claude_setup_path(session):
-    """The Claude session's setup marker, apart from the ledger."""
+    """The session's setup marker."""
     if not isinstance(session, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", session):
         return None
     digest = hashlib.sha256(session.encode()).hexdigest()[:32]
     return os.path.join(ledger_directory(), f"claude-setup-{digest}.jsonl")
+
+
+def session_path():
+    return claude_setup_path(os.environ.get(CLAUDE_SESSION_ENV))
 
 
 def marker(folder, guard=False):  # lookups follow the volume's letter case
@@ -125,7 +134,6 @@ def workspace_root(directory):
 
 
 def redact(text):
-    """text without credentials or URL queries, shortened."""
     text = URL_QUERY.sub(lambda match: match[1] + "?…", text)
     text = SECRET_VALUE.sub(lambda match: (match[1] or match[2] or match[3]) + "…", text)
     return text if len(text) <= MAX_COMMAND else text[:MAX_COMMAND - 1] + "…"
@@ -143,7 +151,7 @@ def record(key, command, code, detail=None, path=None):
         if not os.environ.get(LEDGER_ENV) and not private_directory(directory):
             return False
         with open(path, "a+b") as stream:
-            data = (json.dumps(entry) + "\n").encode("utf-8")
+            data = (json.dumps(entry) + "\n").encode()
             if stream.seek(0, os.SEEK_END):
                 stream.seek(-1, os.SEEK_END)
                 if stream.read(1) != b"\n":
@@ -209,8 +217,19 @@ def remind_offer(entries):
 
 
 def open_setup_handoff(path=None):
-    path = path or claude_setup_path(os.environ.get(CLAUDE_SESSION_ENV))
+    path = path or session_path()
     return record(SETUP_HANDOFF, SETUP_HANDOFF, 1, SETUP_HANDOFF_DUE, path)
+
+
+def handoff_exit(entries):  # None if not recorded
+    return next((entry["exit"] for entry in entries if entry["key"] == SETUP_HANDOFF), None)
+
+
+def owe_reply(path, parts):  # at the next Stop
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
+    with suppress(OSError), open(os.open(path + HANDOFF_REPLY, flags, 0o600), "w") as stream:
+        json.dump(parts, stream)
+        return True
 
 
 def handoff_words(text):
@@ -262,7 +281,7 @@ def latest(path=None, strict=False):
 
 def local_checks(path=None, strict=False):
     entries = without_running_parents(latest(path, strict=strict))
-    if path is None and (setup := claude_setup_path(os.environ.get(CLAUDE_SESSION_ENV))):
+    if path is None and (setup := session_path()):
         entries.extend(latest(setup, strict=strict))
     return entries
 
@@ -353,7 +372,7 @@ def read_private(path):
 
 
 def pending(path):
-    entries = latest_entries(read_private(path).decode("utf-8").splitlines(), strict=True)
+    entries = latest_entries(read_private(path).decode().splitlines(), strict=True)
     return [entry for entry in without_running_parents(entries) if entry["exit"]]
 
 
@@ -377,7 +396,7 @@ def pending_reminder(path=None, current=None, result=""):
     mine = current and redact(current)
     try:
         failing = pending(path or ledger_path())
-        if path is None and (setup := claude_setup_path(os.environ.get(CLAUDE_SESSION_ENV))):
+        if path is None and (setup := session_path()):
             failing.extend(pending(setup))
     except (OSError, ValueError):
         return (result + "Egbe could not verify the local check ledger. Run `turn_checks.py status` "
@@ -412,7 +431,7 @@ def pending_reminder(path=None, current=None, result=""):
         instructions += " " + DENIED_REMINDER + " " + DENIED_NEXT_STEP_POINTER
     if any(map(is_pending, failing)):
         instructions += " " + PENDING_REMINDER
-    if any(entry["key"] == SETUP_HANDOFF for entry in failing):
+    if handoff_exit(failing):
         instructions += f" Setup-handoff is {SETUP_HANDOFF_DUE}."
     if any(entry["key"].startswith(PAYMENT_READBACK) for entry in failing):
         instructions += " " + PAYMENT_READBACK_DUE
@@ -432,6 +451,12 @@ def read_hook_event():
     return event if isinstance(event, dict) else {}
 
 
+def block(reason):
+    if reason:
+        print(json.dumps({"decision": "block", "reason": reason}))
+    return 0
+
+
 def codex_stop():
     event = read_hook_event()
     if event.get("hook_event_name") != "Stop":
@@ -440,13 +465,10 @@ def codex_stop():
     if not isinstance(directory, str) or "\0" in directory or not os.path.isabs(directory):
         return 0
     path = ledger_path(directory)
-    active = event.get("stop_hook_active")
     # Even in a continuation: the handoff is often resolved after a reminder.
     gap = handoff_gap(path, event.get("last_assistant_message"))
-    reason = gap if active else " ".join(filter(None, (pending_reminder(path), gap)))
-    if reason:
-        print(json.dumps({"decision": "block", "reason": reason}))
-    return 0
+    reason = gap if event.get("stop_hook_active") else " ".join(filter(None, (pending_reminder(path), gap)))
+    return block(reason)
 
 
 def claude_hook():
@@ -458,27 +480,23 @@ def claude_hook():
     name = event.get("hook_event_name")
     if name in ("UserPromptSubmit", "SessionEnd"):
         for stale in path, path + HANDOFF_REPLY:
-            try:
+            with suppress(OSError):
                 if private_directory(os.path.dirname(stale)):
                     os.unlink(stale)
-            except OSError:
-                pass
     elif name == "PreToolUse" and event.get("tool_name") in CLAUDE_LOCAL_SETUP_TOOLS:
         open_setup_handoff(path)
     elif name == "Stop":
-        active = event.get("stop_hook_active")
-        gap = handoff_gap(path, event.get("last_assistant_message"))
+        reason = handoff_gap(path, event.get("last_assistant_message"))
         try:
-            handoff_open = not active and any(entry["key"] == SETUP_HANDOFF for entry in pending(path))
+            handoff_open = not event.get("stop_hook_active") and handoff_exit(pending(path))
         except (OSError, ValueError):
             return 0
         if handoff_open:
-            print(json.dumps({"decision": "block", "reason": f"Egbe setup-handoff is {SETUP_HANDOFF_DUE}. "
-                              "Run `turn_checks.py status` for local checks and include failed connector calls. "
-                              "Keep this reminder and its resolution out of the reply; closing the local handoff "
-                              "needs no remote setup write."}))
-        elif gap:
-            print(json.dumps({"decision": "block", "reason": gap}))
+            reason = (f"Egbe setup-handoff is {SETUP_HANDOFF_DUE}. "
+                      "Run `turn_checks.py status` for local checks and include failed connector calls. "
+                      "Keep this reminder and its resolution out of the reply; closing the local handoff "
+                      "needs no remote setup write.")
+        return block(reason)
     return 0
 
 
@@ -608,10 +626,7 @@ def run_command(arguments):
     except OSError:
         return subprocess.run(arguments).returncode, False
 
-    trailing = b""
-    denied = False
-    drain_deadline = None
-    can_handoff = True
+    trailing, denied, drain_deadline, can_handoff = b"", False, None, True
     with selector, subprocess.Popen(arguments, stderr=subprocess.PIPE) as process:
         selector.register(process.stderr, selectors.EVENT_READ)
         while True:
@@ -624,7 +639,6 @@ def run_command(arguments):
                     subprocess.Popen([STDERR_FORWARDER, "-u"], stdin=process.stderr, stdout=sys.stderr,
                                      stderr=subprocess.DEVNULL, start_new_session=True)
                 except OSError:
-                    # Keep reading if the relay cannot start.
                     can_handoff = False
                     drain_deadline = None
                 else:
@@ -659,14 +673,14 @@ def run(arguments):
     if arguments[:1] == ["--"]:
         arguments = arguments[1:]
     if not arguments:
-        print(USAGE, file=sys.stderr)
-        return 2
+        return usage()
     command = " ".join(arguments)
-    if reserved(name or command):
+    key = name or command
+    if reserved(key):
         return 2
     # A session dying mid-command leaves it PENDING; nested commands learn their parent.
-    record(name or command, command, 1, PENDING_DETAIL)
-    os.environ[RUNNING_ENV] = json.dumps(running_parents() + [redact(name or command)])
+    record(key, command, 1, PENDING_DETAIL)
+    os.environ[RUNNING_ENV] = json.dumps(running_parents() + [redact(key)])
     try:
         code, denied = run_command(arguments)
     except OSError as error:
@@ -674,10 +688,10 @@ def run(arguments):
         code = 127 if isinstance(error, FileNotFoundError) else 126
         denied = error.errno in {errno.EACCES, errno.EPERM, errno.EROFS}
     detail = DENIAL_MARKER if code and denied else None
-    record(name or command, command, code, detail)
+    record(key, command, code, detail)
     if code:
         warn(f"recorded as failing (exit {code}).")
-    finish(code, name or command)
+    finish(code, key)
     if detail:
         warn(PERMISSION_RECOVERY)
     return code
@@ -686,13 +700,11 @@ def run(arguments):
 def loopback_url(url):
     try:
         parts = urllib.parse.urlsplit(url)
-        host = parts.hostname
-        _ = parts.port  # rejects a malformed port
+        host, _ = parts.hostname, parts.port  # rejects a malformed port
     except ValueError:
         return False
-    if parts.scheme not in ("http", "https") or not host:
-        return False
-    return host in ("localhost", "::1") or re.fullmatch(r"127(?:\.\d{1,3}){3}", host) is not None
+    return parts.scheme in ("http", "https") and (
+        host in ("localhost", "::1") or re.fullmatch(r"127(?:\.\d{1,3}){3}", host or "") is not None)
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -730,17 +742,15 @@ def probe(arguments):
         if arguments[0] == "--name":
             name = arguments[1]
         else:
-            try:
+            wait = -1
+            with suppress(ValueError):
                 wait = float(arguments[1])
-            except ValueError:
-                wait = -1
             if not 0 <= wait <= PROBE_MAX_WAIT:
                 warn(f"--wait takes 0 to {PROBE_MAX_WAIT} seconds.")
                 return 2
         arguments = arguments[2:]
     if len(arguments) != 1:
-        print(USAGE, file=sys.stderr)
-        return 2
+        return usage()
     url = arguments[0]
     if not loopback_url(url):
         warn("probe takes an http(s) URL on localhost, 127.x or [::1]. Check a deployed site "
@@ -762,12 +772,8 @@ def probe(arguments):
         record(key, command, 0)
         say(f"{shown} answered HTTP {status_code}; probe passed.")
         return finish(0, key)
-    if status_code is not None:
-        answer = f"HTTP {status_code}"
-    elif final:
-        answer = f"no HTTP answer: {reason}"
-    else:
-        answer = f"no answer within {wait:g}s: {reason}"
+    answer = (f"HTTP {status_code}" if status_code is not None else
+              f"no HTTP answer: {reason}" if final else f"no answer within {wait:g}s: {reason}")
     denied = status_code is None and bool(PERMISSION_DENIAL.search(reason.encode() + b"\n"))
     record(key, command, 1, f"{DENIAL_MARKER} {answer}" if denied else answer)
     recovery = f"turn-checks: {PERMISSION_RECOVERY}" if denied else PROBE_RECOVERY
@@ -802,43 +808,48 @@ def main(argv=None):
             return 0
         warn("could not record setup-handoff. Give the handoff in your reply.")
         return 1
-    if action == "codex-stop" and not arguments:
-        return codex_stop()
-    if action == "claude-hook" and not arguments:
-        return claude_hook()
+    if argv in (["codex-stop"], ["claude-hook"]):
+        return codex_stop() if action == "codex-stop" else claude_hook()
     if action == "resolve" and len(arguments) in (2, 3):
         key, parts = arguments[0], [redact(" ".join(part.split())) for part in arguments[1:]]
         if key.startswith(PAYMENT_READBACK):
             warn(PAYMENT_READBACK_DUE)
             return 2
-        path = None
+        path, both, closed, note = None, None, True, "resolved: " + "; ".join(parts)
         if key == SETUP_HANDOFF:
             if len(parts) < 2 or not all(parts) or parts[0].casefold() == parts[1].casefold():
                 warn("setup-handoff needs two parts; setup state alone does not resolve it. "
                      "Before sending, " + SETUP_HANDOFF_DUE.split("Before sending, ")[1])
                 return 2
-            scoped = claude_setup_path(os.environ.get(CLAUDE_SESSION_ENV))
-            if scoped and any(entry["key"] == key for entry in latest(scoped)):
+            scoped = session_path()
+            if scoped and handoff_exit(latest(scoped)) is not None:
                 path = scoped
+                try:  # the workspace's too
+                    if both := handoff_exit(latest()):
+                        closed = owe_reply(path, parts) and record(key, key, 0, note)
+                except OSError:
+                    closed = False
         elif len(parts) > 1:
-            print(USAGE, file=sys.stderr)
-            return 2
+            return usage()
         commands = {entry["key"]: entry["command"] for entry in latest(path)}
         if key not in commands:
             warn(f"no recorded check named {key!r}; `status` lists them.")
             return 2
-        recorded = record(key, commands[key], 0, "resolved: " + "; ".join(parts), path)
-        if key == SETUP_HANDOFF and recorded:
-            try:
-                flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
-                with open(os.open((path or ledger_path()) + HANDOFF_REPLY, flags, 0o600), "w") as stream:
-                    json.dump(parts, stream)
-            except OSError:
-                pass
+        closed = closed and record(key, commands[key], 0, note, path)
+        if key == SETUP_HANDOFF:
+            if not closed:
+                if both:
+                    open_setup_handoff(ledger_path())
+                warn("could not close setup-handoff. Name both parts in your reply.")
+                return 1
+            if both:  # one Stop checks the reply
+                handoff_gap(ledger_path(), None)
+            else:
+                owe_reply(path or ledger_path(), parts)
             say("setup-handoff resolved. Name both in your reply: " + "; ".join(parts))
         if key.startswith(LOOP_OFFER):
             remind_offer(latest()[-1:])
-        return 1 if key == SETUP_HANDOFF and not recorded else 0
+        return 0
     if action == "clear" and arguments in ([], ["--reported"]):
         path = ledger_path()
         try:
@@ -848,7 +859,7 @@ def main(argv=None):
             warn(f"could not read the ledger at {path!r}, so it was kept. Run `status` for recovery guidance.")
             return 1
         failing = [entry for entry in entries if entry["exit"]]
-        if any(entry["key"] == SETUP_HANDOFF for entry in failing):
+        if handoff_exit(failing):
             warn(f"setup-handoff is {SETUP_HANDOFF_DUE}.")
             return 1
         if any(map(is_offer, failing)):
@@ -857,15 +868,12 @@ def main(argv=None):
         if failing and not arguments:
             warn("open checks kept. Resolve them or use `clear --reported` after reporting them.")
             return 1
-        try:
+        with suppress(FileNotFoundError):
             os.unlink(path)
-        except FileNotFoundError:
-            pass
         say("ledger cleared.")
         remind_offer(entries)
         return 0
-    print(USAGE, file=sys.stderr)
-    return 2
+    return usage()
 
 
 if __name__ == "__main__":
