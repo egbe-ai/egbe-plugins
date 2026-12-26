@@ -835,7 +835,7 @@ def main(argv=None):
                     json.dump(parts, stream)
             except OSError:
                 pass
-            say("name both in your reply to the founder: " + "; ".join(parts))
+            say("setup-handoff resolved. Name both in your reply: " + "; ".join(parts))
         if key.startswith(LOOP_OFFER):
             remind_offer(latest()[-1:])
         return 1 if key == SETUP_HANDOFF and not recorded else 0
