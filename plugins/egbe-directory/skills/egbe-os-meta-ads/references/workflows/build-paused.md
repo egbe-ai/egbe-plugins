@@ -77,6 +77,7 @@ Per-operation budget guards and wallet reserves are server-owned. Do not impose
 a local daily cap or bypass a rejected budget via raw calls.
 Apply compensation is best-effort, not proof of an empty account.
 After a 409 or 422 from apply, stop and report; do not change the spec, re-plan
-or re-apply to get past it. After timeout or `apply_rolled_back`, use
+or re-apply to get past it. After timeout, `data.error: apply_outcome_unknown`
+(any status, including 409) or `apply_rolled_back`, use
 [recovery](recovery.md) before its same-spec retry. The tree stays PAUSED;
 building does not activate it.

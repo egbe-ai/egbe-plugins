@@ -1,7 +1,12 @@
 # Meta uncertain-write recovery
 
 Preserve exact request/spec, original plan token, IDs, timestamps, error and
-last readback. An uncertain write is not a failed write.
+last readback. An uncertain write is not a failed write. Apply answers
+`data.error: apply_outcome_unknown` when it cannot tell whether the build
+happened; follow its `data.next_step`. Until
+`GET /ads/meta/campaigns/{id}/state?expect=PAUSED` returns the tree, tell the
+founder only that the answer was lost and is being checked, not that the
+campaign is built, paused, not live or failed.
 
 After timeout or `409 apply_rolled_back`, do not re-plan first: OS derives
 apply idempotency from the token and a new token can build a duplicate.

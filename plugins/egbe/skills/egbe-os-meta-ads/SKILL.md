@@ -132,7 +132,7 @@ Before approval, fix a plan's 422 request shape or returned blockers and re-plan
 without changing values the founder set. After a 409 or 422 from apply, stop and
 report the error. Do not change the spec, re-plan or re-apply to get past it,
 except the same-spec retry that [recovery](references/workflows/recovery.md)
-allows after a timeout or `apply_rolled_back`. A changed spec, budget,
+allows after a timeout, `apply_outcome_unknown` or `apply_rolled_back`. A changed spec, budget,
 targeting, creative or destination needs the founder's fresh approval.
 
 Use `POST /ads/meta/plan` for no-write validation, then `POST /ads/meta/apply`
