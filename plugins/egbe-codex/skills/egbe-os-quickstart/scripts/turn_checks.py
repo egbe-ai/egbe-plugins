@@ -43,34 +43,38 @@ URL_QUERY = re.compile(r"(https?://[^\s?#'\"]+)[?#][^\s'\"]*")
 PERMISSION_DENIAL = re.compile(
     rb"\b(?:operation not permitted|permission denied|read-only file system|eperm|eacces|erofs)(?=\W)", re.I)
 DENIAL_MARKER = "Possible environment permission denial."
-PERMISSION_RECOVERY = (DENIAL_MARKER + " Confirm the cause and report the check to the founder as open with its "
-                       "command and exit status. If the harness offers approval, ask the founder to approve that "
-                       "exact operation before retrying; in a managed runner without it, ask its operator for the "
-                       "prerequisite through supported setup. Do not switch to another route for the denied operation.")
-DENIED_REMINDER = ("Confirm the cause and report each DENIED check as open with its command and exit status. "
-                   "Use exact-operation approval where the harness offers it. In a managed runner without "
-                   "approval, request supported setup from the runner operator.")
-DENIED_NEXT_STEP_POINTER = ("Use the NEXT STEP listed by `turn_checks.py status` for each DENIED check "
-                            "in your final reply.")
-SAME_BLOCKER = ("In a scheduled run, a blocker the founder already knows follows product-routines' "
-                "Same blocker again rule, not a repeated request.")
+PERMISSION_RECOVERY = (
+    DENIAL_MARKER + " Confirm the cause and report the check to the founder as open with its command and exit status. "
+    "If the harness offers approval, ask the founder to approve that exact operation before retrying; in a managed "
+    "runner without it, ask its operator for the prerequisite through supported setup. Do not switch to another route "
+    "for the denied operation.")
+DENIED_REMINDER = (
+    "Confirm the cause and report each DENIED check as open with its command and exit status. Use exact-operation "
+    "approval where the harness offers it. In a managed runner without approval, request supported setup from the "
+    "runner operator.")
+DENIED_NEXT_STEP_POINTER = (
+    "Use the NEXT STEP listed by `turn_checks.py status` for each DENIED check in your final reply.")
+SAME_BLOCKER = (
+    "In a scheduled run, a blocker the founder already knows follows product-routines' Same blocker again rule, not a "
+    "repeated request.")
 PENDING_MARKER = "Started without a recorded result."
 PENDING_DETAIL = PENDING_MARKER + " It is still running, or its session ended first."
-PENDING_REMINDER = ("Each PENDING check started but recorded no result: it may still be running in another session, or "
-                    "its interactive session timed out (write_stdin TimeoutError) or closed. Do not reattach to a "
-                    "timed-out session, wait on it again or resubmit it because of the timeout. In a fresh tool "
-                    "call, make one bounded read of its status, receipt or saved log. If that read shows it "
-                    "succeeded, close the check with `turn_checks.py resolve <check> <verified outcome>`. If it "
-                    "failed, keep it open: fix the cause and re-run it with `turn_checks.py run`, or report it as "
-                    "open with what the read showed. Re-run a test or build only after a read shows the first run "
-                    "ended. Until verified, report it as pending, not done.")
+PENDING_REMINDER = (
+    "Each PENDING check started but recorded no result: it may still be running in another session, or its interactive "
+    "session timed out (write_stdin TimeoutError) or closed. Do not reattach to a timed-out session, wait on it again "
+    "or resubmit it because of the timeout. In a fresh tool call, make one bounded read of its status, receipt or "
+    "saved log. If that read shows it succeeded, close the check with `turn_checks.py resolve <check> <verified "
+    "outcome>`. If it failed, keep it open: fix the cause and re-run it with `turn_checks.py run`, or report it as "
+    "open with what the read showed. Re-run a test or build only after a read shows the first run ended. Until "
+    "verified, report it as pending, not done.")
 STDERR_FORWARDER = "/bin/cat"
 PROBE_PREFIX = "probe GET "
 PROBE_WAIT = 30
 PROBE_MAX_WAIT = 120
-PROBE_RECOVERY = ("The local server did not pass this probe. Read its saved log or process status, fix the cause "
-                  "(start or restart the server, correct the port or route) and re-run the same `turn_checks.py probe`; only "
-                  "a passing probe closes it. Until then report it as open, not working.")
+PROBE_RECOVERY = (
+    "The local server did not pass this probe. Read its saved log or process status, fix the cause (start or restart "
+    "the server, correct the port or route) and re-run the same `turn_checks.py probe`; only a passing probe closes "
+    "it. Until then report it as open, not working.")
 
 
 def say(text, file=None):
@@ -163,38 +167,48 @@ def record(key, command, code, detail=None, path=None):
 
 
 SETUP_HANDOFF = "setup-handoff"
-SETUP_HANDOFF_DUE = ("owed: give verified setup state and open items. State the grounded goal or ask one goal "
-                     "question and say what you will prepare. Give a concrete next step and deliverable. If access "
-                     "blocks setup, give the recovery step. Before sending, resolve it with both as the reply names "
-                     "them (if the founder declined questions, the step's purpose as the priority): "
-                     "`resolve setup-handoff \"<priority or goal question>\" \"<next step and deliverable>\"`")
+SETUP_HANDOFF_DUE = (
+    "owed: give verified setup state and open items. State the grounded goal or ask one goal question and say what "
+    "you will prepare. Give a concrete next step and deliverable. If access blocks setup, give the recovery step. "
+    "Before sending, resolve it with both as the reply names them (if the founder declined questions, the step's "
+    "purpose as the priority): "
+    '`resolve setup-handoff "<priority or goal question>" "<next step and deliverable>"`')
 # Beside the ledger, which `clear` may delete before Stop. Words compare by 5-letter stems.
 HANDOFF_REPLY = ".handoff-reply.json"
 HANDOFF_FILLER = {"about", "after", "befor", "deliv", "first", "prepa", "prior", "quest", "their", "which", "would"}
 # A part counts in a sentence that hands it off now: a forward cue, no past or negated framing (English, Russian).
 # Russian cues are present or future forms; "existing" is history unless the sentence says next or will.
-HANDOFF_NOW = re.compile(r"\b(?:next|will|now|start|priority|goals?|focus|plan|recommend|сейчас|теперь|дальше|"
-                         r"далее|затем|следующ\w*|приоритет\w*|цел[ьи]|план(?:а|ы|ирую|ируем)?|начн(?:у|[её]м)|"
-                         r"предлага(?:ю|ем)|рекоменду(?:ю|ем)|буд(?:у|ем|ет)|я\s+\w+[ую]|мы\s+\w+[её]м)\b|['’]ll\b|\?")
-HANDOFF_NOT_NOW = re.compile(r"\b(?:not?|never|neither|nor|prior|previous|earlier|already|records?|was|were|had|"
-                             r"нет|ни|никогда|ранее|раньше|прежн\w*|прошл\w*|уже|был\w*|"
-                             r"не\s+(?:план|буд|стан|нуж|собир)\w*)\b|n['’]t\b|"
-                             r"^(?!.*(?:\b(?:next|will|дальше|затем)\b|['’]ll\b)).*\bexisting\b")
+HANDOFF_NOW = re.compile(
+    r"\b(?:next|will|now|start|priority|goals?|focus|plan|recommend|сейчас|теперь|дальше|"
+    r"далее|затем|следующ\w*|приоритет\w*|цел[ьи]|план(?:а|ы|ирую|ируем)?|начн(?:у|[её]м)|"
+    r"предлага(?:ю|ем)|рекоменду(?:ю|ем)|буд(?:у|ем|ет)|я\s+\w+[ую]|мы\s+\w+[её]м)\b|['’]ll\b|\?")
+HANDOFF_NOT_NOW = re.compile(
+    r"\b(?:not?|never|neither|nor|prior|previous|earlier|already|records?|was|were|had|"
+    r"нет|ни|никогда|ранее|раньше|прежн\w*|прошл\w*|уже|был\w*|не\s+(?:план|буд|стан|нуж|собир)\w*)\b|n['’]t\b|"
+    r"^(?!.*(?:\b(?:next|will|дальше|затем)\b|['’]ll\b)).*\bexisting\b")
 CLAUDE_LOCAL_SETUP_TOOLS = ("mcp__egbe__egbe_local_setup", "mcp__plugin_egbe_egbe__egbe_local_setup")
 PAYMENT_READBACK = "payment-readback:"
 PAYMENT_SNAPSHOT = "Payment provider snapshot"
-PAYMENT_READBACK_DUE = ("Fetch GET /payments/evidence for the same project before reporting provider state. "
-                        "Check that result before repeating a payment action. "
-                        "If that readback is unavailable, report the gap; readiness stays unconfirmed.")
-PAYMENT_SNAPSHOT_LIMIT = ("A fetched snapshot is a current, bounded provider read. Check the relevant objects "
-                          "and coverage, compare the matching before and after snapshots for validate-only QA, "
-                          "and check the deployed checkout before reporting readiness.")
+PAYMENT_READBACK_DUE = (
+    "Fetch GET /payments/evidence for the same project before reporting provider state. Check that result before "
+    "repeating a payment action. If that readback is unavailable, report the gap; readiness stays unconfirmed.")
+PAYMENT_SNAPSHOT_LIMIT = (
+    "A fetched snapshot is a current, bounded provider read. Check the relevant objects and coverage, compare the "
+    "matching before and after snapshots for validate-only QA, and check the deployed checkout before reporting "
+    "readiness.")
 LOOP_OFFER = "loop-offer:"
-LOOP_OFFER_DUE = ("Business Loop offer decision open: for a verified milestone, offer per \"Offer a Business Loop\" "
-                  "(product-routines references/run-preset.md), then `turn_checks.py resolve <check> "
-                  "\"<loop offered>\"` or `\"none: <why>\"`.")
+LOOP_OFFER_DUE = (
+    'Business Loop offer decision open: for a verified milestone, offer per "Offer a Business Loop" (product-routines '
+    'references/run-preset.md), then `turn_checks.py resolve <check> "<loop offered>"`, or `"none: <why>"` for no new '
+    "milestone or useful signal, a loop that covers it, an unattended run, or a founder who refused loops or "
+    "suggestions.")
+NO_OFFER_DUE = (
+    "The founder sees only your reply: say in one sentence why you offer no loop yet and which first step or result "
+    "would change that. It asks nothing, so it suits a founder who wants only blocking questions. Skip it only if "
+    "unattended, no new milestone was reached, the founder refused or paused loops, reports or suggestions, or a reply "
+    "names a loop or already says it.")
 OFFER_FRESH = 6 * 3600  # do not remind later sessions
-NO_OFFER = re.compile(r"(?i)none\b|no (loop|offer|fit)|$")
+NO_OFFER = re.compile(r"(?i)none\b|not offered|no[ -]((new|useful) )?(loop|offer|fit|signal|mile)|$")
 
 
 def open_loop_offer(business, release):  # may raise OSError
@@ -207,13 +221,15 @@ def is_offer(entry):
 
 
 def remind_offer(entries):
-    """Name recently decided offers: the founder sees only the reply."""
-    reasons = dict.fromkeys(str(entry.get("detail"))[10:170] for entry in entries  # after "resolved: "
-                            if entry["key"].startswith(LOOP_OFFER) and not entry["exit"]
-                            and entry.get("at", 0) > time.time() - OFFER_FRESH)
-    if offers := "; ".join(reason for reason in reasons if not NO_OFFER.match(reason)):
-        say(f"Business Loop decision recorded: {offers}. The founder sees only your reply: if this names an offer "
-            "no reply has made yet, make it the next step of this one.")
+    fresh = time.time() - OFFER_FRESH
+    reasons = dict.fromkeys(
+        str(entry.get("detail"))[10:170].rstrip(".") for entry in entries  # after "resolved: "
+        if entry["key"].startswith(LOOP_OFFER) and not entry["exit"] and entry.get("at", 0) > fresh)
+    if refused := [reason for reason in reasons if NO_OFFER.match(reason)]:
+        say(f"No Business Loop offer recorded: {'; '.join(filter(None, refused)) or 'none'}. {NO_OFFER_DUE}")
+    if offers := "; ".join(reason for reason in reasons if reason not in refused):
+        say(f"Business Loop decision recorded: {offers}. The founder sees only your reply: if this names an offer no "
+            "reply has made yet, make it the next step of this one.")
 
 
 def open_setup_handoff(path=None):
@@ -399,8 +415,8 @@ def pending_reminder(path=None, current=None, result=""):
         if path is None and (setup := session_path()):
             failing.extend(pending(setup))
     except (OSError, ValueError):
-        return (result + "Egbe could not verify the local check ledger. Run `turn_checks.py status` "
-                "before reporting completion. Report any verification still missing.")
+        return (result + "Egbe could not verify the local check ledger. Run `turn_checks.py status` before "
+                "reporting completion. Report any verification still missing.")
     if not failing:
         return ""
     failing.sort(key=lambda entry: entry["key"] != mine)
@@ -421,26 +437,24 @@ def pending_reminder(path=None, current=None, result=""):
         checks.append(f"{number}. {kind} ({exit_text(entry)})")
     if len(failing) > MAX_LISTED_CHECKS:
         checks.append(f"… {len(failing) - MAX_LISTED_CHECKS} more open checks")
-    instructions = "" if all(map(is_offer, failing)) else (
-        "Run `turn_checks.py status` to identify the OPEN, DENIED and PENDING checks in this order. "
-        "Re-run the OPEN checks relevant to this task, resolve an expected outcome with "
-        "`turn_checks.py resolve <check> <reason>`, or report to the founder what remains open. "
-        "Base completion claims on verified results."
-    )
+    notes = [] if all(map(is_offer, failing)) else [
+        "Run `turn_checks.py status` to identify the OPEN, DENIED and PENDING checks in this order. Re-run the OPEN "
+        "checks relevant to this task, resolve an expected outcome with `turn_checks.py resolve <check> <reason>`, "
+        "or report to the founder what remains open. Base completion claims on verified results."]
     if any(map(is_denied, failing)):
-        instructions += " " + DENIED_REMINDER + " " + DENIED_NEXT_STEP_POINTER
+        notes += [DENIED_REMINDER, DENIED_NEXT_STEP_POINTER]
     if any(map(is_pending, failing)):
-        instructions += " " + PENDING_REMINDER
+        notes += [PENDING_REMINDER]
     if handoff_exit(failing):
-        instructions += f" Setup-handoff is {SETUP_HANDOFF_DUE}."
+        notes += [f"Setup-handoff is {SETUP_HANDOFF_DUE}."]
     if any(entry["key"].startswith(PAYMENT_READBACK) for entry in failing):
-        instructions += " " + PAYMENT_READBACK_DUE
+        notes += [PAYMENT_READBACK_DUE]
     if any(map(is_offer, failing)):
-        instructions += " " + LOOP_OFFER_DUE
+        notes += [LOOP_OFFER_DUE]
     where = "in this workspace"
     if result:
         where += f", {len(failing) - (failing[0]['key'] == mine)} besides this command"
-    return f"{result}Egbe has {len(failing)} open check(s) {where}.\n" + "\n".join(checks) + "\n" + instructions.strip()
+    return f"{result}Egbe has {len(failing)} open check(s) {where}.\n" + "\n".join(checks) + "\n" + " ".join(notes)
 
 
 def read_hook_event():
@@ -492,10 +506,10 @@ def claude_hook():
         except (OSError, ValueError):
             return 0
         if handoff_open:
-            reason = (f"Egbe setup-handoff is {SETUP_HANDOFF_DUE}. "
-                      "Run `turn_checks.py status` for local checks and include failed connector calls. "
-                      "Keep this reminder and its resolution out of the reply; closing the local handoff "
-                      "needs no remote setup write.")
+            reason = (
+                f"Egbe setup-handoff is {SETUP_HANDOFF_DUE}. Run `turn_checks.py status` for local checks and include "
+                "failed connector calls. Keep this reminder and its resolution out of the reply; closing the local "
+                "handoff needs no remote setup write.")
         return block(reason)
     return 0
 
@@ -503,14 +517,14 @@ def claude_hook():
 def denied_next_step(entry):
     shown = " ".join(entry["command"].split())
     label = " ".join(check_label(entry).split())
-    return (f"NEXT STEP for DENIED check {label} ({exit_text(entry)}): In your final reply, report the open "
-            f"check and the refused operation `{shown}`, and say what verification you will repeat. "
-            "If the harness offers approval for this exact operation, ask the founder to approve it through "
-            "that mechanism before retrying. If the managed runner has no such approval, ask its operator to "
-            "provide the specific missing prerequisite through supported setup. Keep the runner's permissions in "
-            "place. Once the prerequisite is available, repeat the blocked verification. If evidence shows "
-            "another cause, such as a missing SSH key or file ownership, give its next step. "
-            f"The quoted command omits shell quoting, credentials, query strings and long tails. {SAME_BLOCKER}")
+    return (
+        f"NEXT STEP for DENIED check {label} ({exit_text(entry)}): In your final reply, report the open check and the "
+        f"refused operation `{shown}`, and say what verification you will repeat. If the harness offers approval for "
+        "this exact operation, ask the founder to approve it through that mechanism before retrying. If the managed "
+        "runner has no such approval, ask its operator to provide the specific missing prerequisite through supported "
+        "setup. Keep the runner's permissions in place. Once the prerequisite is available, repeat the blocked "
+        "verification. If evidence shows another cause, such as a missing SSH key or file ownership, give its next "
+        f"step. The quoted command omits shell quoting, credentials, query strings and long tails. {SAME_BLOCKER}")
 
 
 def status(path=None):

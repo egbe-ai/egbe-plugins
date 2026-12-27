@@ -65,6 +65,15 @@ Otherwise:
 - If the private loop list is unavailable, use the local records and mention the
   missing lookup only if it affects the choice.
 
+When a milestone reached in a conversation gets no offer, say why in the reply:
+one sentence on why you offer no loop yet (none fits, or an earlier offer still
+awaits their answer) and which first step or result would change that. The
+reason in a turn check or a file does not reach the founder. This sentence asks
+nothing, so give it also when the founder wants only blocking questions. Leave
+it out when you must wait until they ask, or when the reply continues a loop
+that covers the milestone. A release that reaches none of the milestones above
+needs no such sentence.
+
 ### Choose the loop
 
 Read the published `references/presets/index.json` from
