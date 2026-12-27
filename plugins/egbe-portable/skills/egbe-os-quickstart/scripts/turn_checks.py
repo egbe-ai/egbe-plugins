@@ -226,7 +226,7 @@ def remind_offer(entries):
         str(entry.get("detail"))[10:170].rstrip(".") for entry in entries  # after "resolved: "
         if entry["key"].startswith(LOOP_OFFER) and not entry["exit"] and entry.get("at", 0) > fresh)
     if refused := [reason for reason in reasons if NO_OFFER.match(reason)]:
-        say(f"No Business Loop offer recorded: {'; '.join(filter(None, refused)) or 'none'}. {NO_OFFER_DUE}")
+        say(f"Business Loop decision saved, no offer made: {'; '.join(filter(None, refused)) or 'none'}. {NO_OFFER_DUE}")
     if offers := "; ".join(reason for reason in reasons if reason not in refused):
         say(f"Business Loop decision recorded: {offers}. The founder sees only your reply: if this names an offer no "
             "reply has made yet, make it the next step of this one.")
