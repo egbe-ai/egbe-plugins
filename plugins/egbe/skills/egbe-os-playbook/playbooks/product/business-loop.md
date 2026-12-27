@@ -101,7 +101,9 @@ offer or product step), cover these six fields in the proposal. Once it is
 accepted, write them into the work's existing plan, also when the founder defers
 building, launching, spending or contacting people. Fill each from what was
 discussed. If one is not known yet, write `unknown` with the check that would
-resolve it and who can run it, rather than leaving it out:
+resolve it and who can run it, rather than leaving it out. When you take over a
+saved plan that leaves some of them for later, propose those in your first reply;
+a review the plan lists still comes first and stays the only question. The fields:
 
 1. **Evidence basis**: the research, records or founder statements the plan
    relies on, where they are kept, and what is still an assumption.

@@ -667,9 +667,9 @@ Does: Research TikTok and Instagram Reels evidence, compare formats and audience
 
 #### egbe-os-quiz-funnel
 
-When: Use when implementing an agreed quiz or inspecting reference funnels to resolve a specific UX question.
+When: Use when planning, taking over or building a quiz, or inspecting reference funnels for a UX question.
 
-Does: Implement and verify an accepted interactive quiz, its answer-dependent results, conversion handoffs and measurement.
+Does: Plan, implement and verify an interactive quiz, its answer-dependent results, conversion handoffs and measurement.
 
 #### egbe-os-reddit-ads
 

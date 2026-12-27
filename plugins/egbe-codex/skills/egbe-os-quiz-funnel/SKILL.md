@@ -1,8 +1,8 @@
 ---
 name: egbe-os-quiz-funnel
-description: Implement and verify an accepted interactive quiz, its answer-dependent results, conversion handoffs and measurement.
+description: Plan, implement and verify an interactive quiz, its answer-dependent results, conversion handoffs and measurement.
 metadata:
-  egbe-when: "Use when implementing an agreed quiz or inspecting reference funnels to resolve a specific UX question."
+  egbe-when: "Use when planning, taking over or building a quiz, or inspecting reference funnels for a UX question."
   egbe-visible: "true"
   egbe-title: "Quiz funnels"
   egbe-description: "Build an interactive quiz with personalized results, booking, signup or payment handoffs and reliable measurement."
@@ -84,7 +84,7 @@ is the plugin's `skills/egbe-os-quickstart` folder.
 
 # Quiz Funnel
 
-Implement the accepted experience in the product's application. This skill owns
+Plan a quiz, or implement the accepted one in the product's application. This skill owns
 the executable specification, quiz runtime, integration and technical checks;
 it does not choose whether the product needs a quiz or prescribe its UX method.
 
@@ -119,6 +119,25 @@ the plan does not list. Write the questions, answers, results and next action
 out in your reply, not only a link, and ask only whether they approve that
 design. Ask to lift the build hold once the design is approved, unless the
 founder already said that approval lifts it.
+
+A quiz plan also says how its results will change the next action, even when
+the founder asks only for questions or defers the build. Before you propose a
+quiz, or take over a plan that leaves this open, read "Turn the decision into
+work" in the project's `egbe-docs/playbooks/product/business-loop.md` (without a
+workspace, `GET /playbooks/resources/product/business-loop.md`). Write out the
+fields it lists in your reply as a proposal, a line for each, not only in the
+file. By default: evidence basis; visitor access and who checks it;
+observations, their window and the action each result leads to; who assesses and
+who decides; the next trigger and its first step; holds. Do not leave them as
+"later" or to a future document: propose a value, or write `unknown` with the
+check and its owner.
+
+Save a new plan once the founder accepts it. If it must be saved sooner, mark it
+proposed, and on acceptance update or move that file so no older draft remains.
+In an existing plan, mark the values you add as proposed until the founder
+accepts them; approving only the design does not. Accepted terms and holds keep
+their status. An open design review the plan lists comes first and stays your
+only question; an approved design needs no second approval. A plan lifts no hold.
 
 For a focused reference investigation, use the optional
 [competitor teardown](references/competitor-teardown.md) and its local
