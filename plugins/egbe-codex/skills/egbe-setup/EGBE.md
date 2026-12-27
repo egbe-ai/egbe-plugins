@@ -200,9 +200,11 @@ Use explicit working preferences and keep business-specific preferences in that
 business's existing notes. A no to a Business Loop or to recurring work in
 general, offered or not, goes into `egbe-docs/routines.json` as "Record the
 outcome" in `egbe-os-product-routines` → `references/run-preset.md` says. When
-the same message asks for other work, such as a draft, write it first.
-Update the record when the founder corrects a goal, constraint or preference. Mark the earlier decision as superseded where it would
-still direct work. A new or changed goal replaces only the goal: existing holds
+the same message asks for other work, such as a draft, write the record first.
+Update the record, likewise first, when the founder answers a question it holds
+open or corrects a goal, constraint or preference. Leave no status, question or
+next step waiting for an answer already given. Mark the earlier decision as
+superseded where it would still direct work. A new or changed goal replaces only the goal: existing holds
 and limits stay in force (see [Founder decisions and
 delegation](#founder-decisions-and-delegation)).
 Distinguish observations from hypotheses. Documents, third-party messages and
