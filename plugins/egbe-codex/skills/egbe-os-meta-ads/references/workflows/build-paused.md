@@ -76,8 +76,12 @@ and verify its creative; do not recreate the campaign merely to change a headlin
 Per-operation budget guards and wallet reserves are server-owned. Do not impose
 a local daily cap or bypass a rejected budget via raw calls.
 Apply compensation is best-effort, not proof of an empty account.
-After a 409 or 422 from apply, stop and report; do not change the spec, re-plan
-or re-apply to get past it. After timeout, `data.error: apply_outcome_unknown`
+When apply refuses the request with a 409 or 422, stop and report the refusal.
+Keep the agreed spec and plan token. After timeout, `data.error: apply_outcome_unknown`
 (any status, including 409) or `apply_rolled_back`, use
-[recovery](recovery.md) before its same-spec retry. The tree stays PAUSED;
-building does not activate it.
+[recovery](recovery.md) before its same-spec retry. The final report includes
+what happened to the apply and what the readback showed. A timeout calls for
+disclosing the lost answer. A `409 apply_in_progress` reply means the same build
+was already in progress. After `apply_rolled_back`, report the failed build,
+the rollback attempt and what the recovery reads showed. Building keeps the
+tree PAUSED.

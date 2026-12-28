@@ -3,10 +3,14 @@
 Preserve exact request/spec, original plan token, IDs, timestamps, error and
 last readback. An uncertain write is not a failed write. Apply answers
 `data.error: apply_outcome_unknown` when it cannot tell whether the build
-happened; follow its `data.next_step`. Until
-`GET /ads/meta/campaigns/{id}/state?expect=PAUSED` returns the tree, tell the
-founder only that the answer was lost and is being checked, not that the
-campaign is built, paused, not live or failed.
+happened. Follow its `data.next_step` and report what happened to the apply.
+After a timeout or connection loss without a reply, say the build's answer was
+lost. For `409 apply_in_progress`, say the gateway replied that the same build
+was already in progress. For another upstream error, report the error received.
+Until `GET /ads/meta/campaigns/{id}/state?expect=PAUSED` returns the tree, say the
+outcome is still being checked. Avoid claims that the campaign is built, paused,
+not live or failed. Once the tree is read, include both the apply result and what
+the read showed in the founder's report.
 
 After timeout or `409 apply_rolled_back`, do not re-plan first: OS derives
 apply idempotency from the token and a new token can build a duplicate.
