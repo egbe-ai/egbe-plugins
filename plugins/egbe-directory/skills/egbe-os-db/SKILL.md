@@ -154,7 +154,8 @@ requests do not share a snapshot; concurrent changes may affect an export.
 
 The repository normally describes the schema. If needed, the owner's key can
 inspect `information_schema.columns` or PostgreSQL catalogs using `/db/query`;
-there is no separate schema-discovery endpoint.
+there is no separate schema-discovery endpoint. Filter it with
+`WHERE table_schema = current_schema()`, or system rows can fill the row limit.
 
 ### Read-only keys
 
@@ -178,15 +179,18 @@ Schema discovery is limited to reduced `information_schema.tables`
 tables this check rejects.
 
 A rejected query returns 403 `database_read_query_unsupported` without running
-it. Rewrite it with plain tables and built-in expressions. If the needed data
-lives only in an ineligible table or view, report that data as unavailable and
-its value as unknown, not as zero or absent. Do not look for another key or
-admin credentials, and do not write or copy data to work around the check.
+it. Rewrite it with plain tables and built-in expressions. If a table stays
+refused, read the other tables that can help answer the question and use what
+they show. If the needed data lives only in an ineligible table or view, report
+that data as unavailable and its value as unknown, not as zero or absent. Do not
+look for another key or admin credentials, and do not write or copy data to work
+around the check.
 
 ### When a read is unavailable
 
 An empty result is a 200 with `rows: []` (or `documents: []`); a restriction is
 a 403 such as `database_read_query_unsupported` or `database_operation_denied`.
+It covers that query, not the whole database; follow its `next_step`.
 A 5xx read is neither: the value is unknown. Its `data` names the failed
 boundary and a recovery:
 
