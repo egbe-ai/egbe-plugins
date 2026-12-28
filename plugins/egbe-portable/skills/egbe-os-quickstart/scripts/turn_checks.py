@@ -203,10 +203,10 @@ LOOP_OFFER_DUE = (
     "milestone or useful signal, a loop that covers it, an unattended run, or a founder who refused loops or "
     "suggestions.")
 NO_OFFER_DUE = (
-    "The founder sees only your reply: say in one sentence why you offer no loop yet and which first step or result "
-    "would change that. It asks nothing, so it suits a founder who wants only blocking questions. Skip it only if "
-    "unattended, no new milestone was reached, the founder refused or paused loops, reports or suggestions, or a reply "
-    "names a loop or already says it.")
+    "The founder sees only your reply: say in one sentence why you offer no loop yet and which first step, result "
+    "or answer would change that. It asks nothing, so it suits a founder who wants only blocking questions. Skip it "
+    "only if unattended, no new milestone was reached, the founder refused or paused loops, reports or suggestions, "
+    "or a reply names a loop or already says it.")
 OFFER_FRESH = 6 * 3600  # do not remind later sessions
 NO_OFFER = re.compile(r"(?i)none\b|not offered|no[ -]((new|useful) )?(loop|offer|fit|signal|mile)|$")
 

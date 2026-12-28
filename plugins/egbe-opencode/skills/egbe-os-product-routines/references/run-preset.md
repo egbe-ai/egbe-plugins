@@ -58,8 +58,10 @@ Otherwise:
   can save loops, save it first; the acceptance needs no new agreement.
 - If the founder declined or paused this loop, don't offer it again unless they
   ask. A different loop that fits a new milestone can still be offered.
-- An unanswered offer stays open. Don't repeat it; you can mention it once when
-  a later milestone makes it more useful.
+- An unanswered offer stays open. Don't repeat it: no new description of its
+  cycle, plan or baseline. When you reach a later milestone, say in one sentence
+  of that reply that it still awaits their answer and which answer continues it,
+  such as "say yes to it whenever you want me to set it up".
 - A `no-signal` entry means the loop was set aside because no useful signal
   existed yet. Offer it once the milestone provides that signal.
 - If the private loop list is unavailable, use the local records and mention the
@@ -67,12 +69,12 @@ Otherwise:
 
 When a milestone reached in a conversation gets no offer, say why in the reply:
 one sentence on why you offer no loop yet (none fits, or an earlier offer still
-awaits their answer) and which first step or result would change that. The
-reason in a turn check or a file does not reach the founder. This sentence asks
-nothing, so give it also when the founder wants only blocking questions. Leave
-it out when you must wait until they ask, or when the reply continues a loop
-that covers the milestone. A release that reaches none of the milestones above
-needs no such sentence.
+awaits their answer) and which first step, result or answer would change that.
+The reason in a turn check or a file does not reach the founder. This sentence
+asks nothing, so give it also when the founder wants only blocking questions.
+Leave it out when you must wait until they ask, or when the reply continues a
+loop that covers the milestone. A release that reaches none of the milestones
+above needs no such sentence.
 
 ### Choose the loop
 
