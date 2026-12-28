@@ -77,7 +77,11 @@ When using a shell, submit each Egbe request in its own tool call. See
 
 Low-level external capabilities behind one endpoint. Call
 `/tools/{provider}/{path}` with `Authorization: Bearer $OS_API_KEY`; we forward
-to the right provider. List providers with `GET /tools`.
+to the right provider. List providers with `GET /tools`, then a provider's
+routes with `GET /tools/{provider}`, which calls no provider and costs nothing.
+Call only a provider route it lists. A `404` or `405` for a path or method the provider
+does not offer names its routes in `data.routes` and what to do in
+`data.next_step`: do not try another path.
 
 Prefer higher-level OS capabilities when they exist:
 
@@ -185,6 +189,36 @@ list answer is cut to the rows left and says `limited_by_quota: true`, and
 `domain-stats` answers 429 instead of a shorter history. `has_more` tells
 whether another page exists. `found: false` from `domain-stats` means SpyFu
 has no data for the domain, not zero spend.
+
+## Keyword, SERP and YouTube data
+
+`POST /tools/dataforseo/<operation>` is billed to the Wallet per call. Set
+`location_code` and `language_code` for any market other than the United States
+in English: they default to `2840` and `en`, and an unknown field such as
+`location_name` is ignored, so the call bills and returns US data.
+
+| Operation | Body, besides `location_code` and `language_code` |
+| --- | --- |
+| `search-volume` | `keywords` (1-1000) |
+| `keywords-for-keywords` | `keywords` (1-20) |
+| `keywords-for-site` | `target` (domain or page URL) |
+| `ad-traffic` | `keywords` (1-1000), `bid` (whole dollars, 1-500), optional `match` (`exact`, `broad`, `phrase`) |
+| `serp` | `keyword` (one string), optional `depth` (1-100) |
+| `ranked-keywords` | `target`, optional `limit` (1-1000) and `item_types` |
+| `competitors-domain` | `target`, optional `limit` (1-1000) |
+
+`POST /tools/youtube/search` takes `query`, optional `max_results` (1-25),
+`order` and `published_after`; `/tools/youtube/videos` takes `video_ids` (1-50
+unique IDs); `/tools/youtube/comment-threads` takes one `video_id`, optional
+`max_results` (1-100) and `order`.
+
+## Ad creative files
+
+`POST /tools/render/html` takes `html`, `width`, `height` (CSS pixels, up to 4096)
+and optional `device_scale` (1-3), and returns a stored PNG's `url`. JavaScript
+does not run and only `data:` URIs load, so embed images and fonts.
+`POST /tools/ad-assets/upload` takes a multipart `file` or JSON
+`{"source_url": "https://..."}`.
 
 ## When a call answers 422
 
