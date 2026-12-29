@@ -19,7 +19,6 @@ roles (substitute the actual versions, future deadline and agreed limits):
   "plan": "Draft and verify posts for founder review using egbe-docs/marketing/content-plan.md. No publication or spending.",
   "until": "2027-03-01T00:00:00Z",
   "timeoutSeconds": 1800,
-  "logging": false,
   "bindings": [
     {"role":"writer",
      "schedule":{"localTime":"09:00","timezone":"Europe/Lisbon","weekdays":[1]}},
@@ -31,6 +30,7 @@ roles (substitute the actual versions, future deadline and agreed limits):
 
 - `baseRevision` is 0 for creation, otherwise the routine's latest draft revision. `loopRevision` pins the separately saved business method, not the working files. Omit it for a simple task. Bind each declared role once. A task without named roles has one default binding: omit `bindings` for manual work or use e.g. `"bindings":[{"schedule":{"everyMinutes":5}}]`.
 - `plan` is the standing assignment: agreed scope, limits and paths to the current working records. Keep changing next steps, results and evidence in the project, not in this field. Do not copy the method or chat here.
+- Omit `logging` by default. New routines log session messages and tool calls to Egbe's Langfuse; edits keep the saved choice. If the founder opted out, send `"logging": false`. This includes the project's local `EGBE_SESSION_LOGGING=off` with `EGBE_SESSION_LOGGING_OFF_BY=founder`: the cloud cannot read the founder's local settings. Verify `logging` in the preview before activation.
 - Select `model` and `effort` per binding from `GET /routines/options`, or accept defaults. Each check can cost money, even without new work. `timeoutSeconds` is a technical per-turn ceiling (30–14400, default 1800), not a cost cap.
 - Set `until` for a time-limited agreement. Omit only with approval to continue until stopped. Use a one-time schedule for one check. For a conditional stop, agree which role can pause the entire assignment and what evidence is sufficient.
 - Schedule: local 24-hour time plus IANA timezone and optional ISO weekdays 1–7; or `{"at":"2027-02-01T10:00:00Z"}`; or `{"everyMinutes":5}`. Omission means manual only. Each scheduled role checks the project independently; a file change does not wake it. The example uses two turns per Monday, even when there is no draft to review.
