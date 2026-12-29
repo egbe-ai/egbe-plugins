@@ -373,7 +373,9 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
 For a regular app, use `GET /deploy/<slug>` for current status and release
 history. Track a build with the request in `data.poll` of the `POST /deploy`
 response, `GET /deploy/<slug>/deploys/<deployId>`. A release ID cannot be used as a
-deploy ticket. There is no `GET /deploy/<slug>/deploys` collection.
+deploy ticket. There is no `GET /deploy/<slug>/deploys` collection. No route
+returns an app's settings or environment variables: `env` is set when you
+deploy, and a settings page inside the app is part of its own code.
 
 The status reads, the app list (`GET /deploy`) and the logs read
 (`GET /deploy/<slug>/logs`) already retry a brief Site Gateway outage. A 502,
