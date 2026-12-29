@@ -328,6 +328,21 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
 
 Returns `202` with the deploy info; the app builds in the background.
 
+A 502, 503 or 504 with `data.error: "upstream_unavailable"` means Site Gateway did
+not confirm the deploy. Do not resend it blindly: every accepted `POST /deploy`
+starts another build. Wait briefly and make the read in `data.poll` first.
+
+- `data.outcome: "not_started"`: once that read answers, repeat the deploy. A 404 is
+  an answer: it is normal before an app's first build succeeds.
+- `data.outcome: "unknown"`: a build may be running. Poll a queued or running build
+  the read names, but any build it names may be from an earlier deploy. When it
+  succeeds, compare its release's `source_commit` with the full SHA you deployed;
+  repeat the deploy only if they differ (`null` means a branch or tag was built,
+  so verify the change at the live URL). A live app shows a new release only when
+  its build finishes, so allow several minutes for one newer than your request. If
+  neither a build nor a new release appears, including a 404 that names no build,
+  repeat the deploy once.
+
 ### Build-time public configuration
 
 `env` is applied to the running container, not to the Docker build. Frameworks
