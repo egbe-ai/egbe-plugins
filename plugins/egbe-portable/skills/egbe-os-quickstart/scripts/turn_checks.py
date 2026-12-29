@@ -207,6 +207,12 @@ NO_OFFER_DUE = (
     "or answer would change that. It asks nothing, so it suits a founder who wants only blocking questions. Skip it "
     "only if unattended, no new milestone was reached, the founder refused or paused loops, reports or suggestions, "
     "or a reply names a loop or already says it.")
+# A short copy of "Make the offer" (product-routines references/run-preset.md), as in os/app/milestone_offer.py.
+OFFER_REPLY_DUE = (
+    "The founder sees only your reply. If this names a new loop offer no reply has made yet, make it the next step of "
+    "this one and say there: what the loop does each cycle, why now (the verified result), when its first result can "
+    'be checked, what stays with the founder, and one question asking whether to set it up. Naming a loop or saying '
+    '"nothing is scheduled" is not an offer.')
 OFFER_FRESH = 6 * 3600  # do not remind later sessions
 NO_OFFER = re.compile(r"(?i)none\b|not offered|no[ -]((new|useful) )?(loop|offer|fit|signal|mile)|$")
 
@@ -228,8 +234,7 @@ def remind_offer(entries):
     if refused := [reason for reason in reasons if NO_OFFER.match(reason)]:
         say(f"Business Loop decision saved, no offer made: {'; '.join(filter(None, refused)) or 'none'}. {NO_OFFER_DUE}")
     if offers := "; ".join(reason for reason in reasons if reason not in refused):
-        say(f"Business Loop decision recorded: {offers}. The founder sees only your reply: if this names an offer no "
-            "reply has made yet, make it the next step of this one.")
+        say(f"Business Loop decision recorded: {offers}. {OFFER_REPLY_DUE}")
 
 
 def open_setup_handoff(path=None):
