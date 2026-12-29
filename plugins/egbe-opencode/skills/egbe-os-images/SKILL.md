@@ -145,13 +145,15 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
 
 - `gpt-image-2.6-flare` — default and fast model for agent image generation via CLI Proxy
 - `gpt-image-2.6-sunburst` — detailed visual work via CLI Proxy
-- `gemini-nano-banana-3` — automatic OpenRouter fallback for OpenAI image routes
-- `gemini-flash-image` — legacy Gemini 2.5 Flash choice via OpenRouter
+- `gemini-nano-banana-3` — Google Nano Banana 3 via Antigravity in CLI Proxy,
+  also used as the automatic fallback for OpenAI image routes
 - `gpt-image-2.5-flare`, `gpt-image-2.5-sunburst` — previous versions; fall back to
   the matching 2.6 variant, then Nano Banana 3
 - `gpt-image-2`, `gpt-image-mini`, `gpt-image`, `dall-e-3` — compatibility aliases
   for GPT Image 2.6 Flare; `dall-e-3` does not invoke the retired DALL·E model
-- `gemini-3-pro-image-preview` — Gemini via OpenRouter, high quality
+- `gemini-flash-image`, `gemini-3-pro-image`, `gemini-3-pro-image-preview`,
+  `gemini-3.1-flash-image`, `gemini-3.1-flash-image-preview` and
+  `gemini-3.1-flash-lite-image` — compatibility aliases for Nano Banana 3
 
 Use GPT Image first. Omit `model` for Flare, or select Sunburst for detailed
 visual work. `fast:true` also selects Flare. LiteLLM automatically uses Nano
@@ -160,7 +162,8 @@ Select Nano Banana 3 explicitly when the founder specifically asks for it.
 All requests keep the same OS account authentication and quota controls.
 
 This endpoint generates raster images from text with optional `size` and
-`aspect_ratio`. It does not expose
+`aspect_ratio`. On Nano Banana 3, `aspect_ratio` controls composition and
+`size` selects a native resolution bucket when supplied. It does not expose
 the providers' editing, layers, SVG/GIF, transparency or complexity controls.
 
 ```bash
