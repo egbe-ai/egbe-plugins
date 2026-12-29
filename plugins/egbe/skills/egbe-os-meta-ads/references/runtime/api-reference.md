@@ -215,9 +215,10 @@ When the notes or an earlier upload record a hash, put that hash in
 
 `POST /ads/meta/plan` blocks a creative without `image_ref`
 (`IMAGE_REF_MISSING`); Meta itself checks the hash when apply creates the ad.
-A clean plan is enough to continue. To confirm what the image shows, ask the
-founder, who holds the original, when you present the plan for approval; say
-which hash and note you used rather than claiming you viewed the image.
+A clean plan does not verify what the image shows. For a required review,
+use the original tied to this hash by its upload record or a still-applicable
+approval of that exact image. If neither is available, ask the founder to
+confirm the image, citing the hash and note. Don't claim you viewed it.
 
 ## Upload Video
 
@@ -273,9 +274,10 @@ Instagram linkage was missing as a launch limitation when relevant.
 
 ## Update Existing Ad
 
-Use this when the launch state already has an ad ID and the founder has
-authorized a creative/copy change or targeted repair. Read its current creative
-and preserve fields outside that approved change:
+Read the exact ad, delivery state and current creative before editing. For an
+active ad, check that the agreement covers putting this change live. Under a
+standing rule, check the trigger and the replacement against the agreed criteria,
+record the decision and update only the authorized fields. Preserve the rest:
 
 ```bash
 POST $OS_URL/ads/meta/raw/ads/{ad_id}

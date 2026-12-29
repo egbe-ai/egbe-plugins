@@ -229,9 +229,12 @@ Approval covers the exact write it describes. After a failed or rejected write,
 reconcile an unknown outcome first, then retry without asking only with the same
 approved inputs and as the operation's retry rules allow. If the fix changes the
 target, payload, amount, keywords, ad text, status or another substantive input,
-show the founder the failure and the proposed changed write and wait for fresh
-explicit approval before sending it; a fix to request syntax alone is not a
-substantive change.
+it is a new write, not a retry. If the founder expressly delegated review
+and execution of this kind of correction after failure, check and record a
+fresh decision on the new values within those limits. Otherwise show the
+founder the failure and proposed change and wait for fresh explicit approval
+before sending it. Never change inputs to bypass a rejection. A syntax-only
+fix is not a substantive change.
 
 Read back changed objects before reporting completion and preserve the useful
 facts for continuation. Simple reads need no new artifacts; missing historical

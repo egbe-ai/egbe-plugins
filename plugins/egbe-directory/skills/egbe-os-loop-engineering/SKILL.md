@@ -1,8 +1,8 @@
 ---
 name: egbe-os-loop-engineering
-description: Save and improve a business's own loops in its Dashboard. Use when the founder describes recurring work, the agent identifies a repeatable decision in project work, or a loop's decision method needs to change.
+description: Design, save or revise the business’s decision method and role responsibilities.
 metadata:
-  egbe-when: "Use when project work reveals a recurring decision or the founder wants to design or adapt a loop. Use product-routines to run a loop already chosen."
+  egbe-when: "Use for a repeatable decision. Run an existing loop via product-routines."
   egbe-visible: "true"
   egbe-title: "Design your own loop"
   egbe-description: "Turn a recurring decision into a loop for your business and improve it as results come in."
@@ -84,9 +84,32 @@ Look for a match in the business's saved loops (`GET /loops`) and in `egbe-os-pr
 - Link each outcome to the step it actually leads to, including across stage boundaries. Point a return to the step that should run again. When revising a loop, check whether a new decision introduces a distinct result that deserves its own stage.
 - Give each visible step a short action and each decision card a useful response. Founders read `label`, `description`, `bullets` and `example` on the diagram, so address them as “you”. Say what they can observe and what changes for the business. Put procedures for the agent, queries and evidence checks in `agentInstructions`.
 - Use `terms.budget` for the scope the founder agrees to, such as work covered, time available or a spending cap. Write a short statement in the founder’s language and name whoever makes a decision. For example, “Raising the spending cap requires your approval.”
-- Mark a material limit or decision still under discussion as proposed or open. Describe a value as agreed only after the founder confirms it. Put instructions for carrying out the agreement in `agentInstructions`.
+- Show who chooses, who checks and approves each future result against which criteria, and who may act on it. Walk through one case the agent could complete alone and one that would go back to the founder. These can be duties of a single role.
+- Mark unsettled terms as proposals. Put repeatable checks in `agentInstructions`; keep the founder's actual delegation and limits in the project's plan. Saving or improving a method never grants its proposed permissions.
 - Distinguish the end of a run from a recoverable failure. For a failure, show which activity pauses, where diagnosis and repair happen, and what evidence allows it to resume under the agreed limits.
 - Use the [storage contract](references/save-loop.md) as soon as the first usable definition is ready. Read back the saved revision, share its Dashboard link and explain one concrete branch. Record open launch decisions as proposals. Starting work, enabling a schedule and spending money require the applicable founder agreement.
+
+## Split work only when it helps
+
+One executor needs no role fields. For an independent check, distinct authority
+or a separate recurring duty, define optional `roles` in the same method. Give
+each a stable `id`, `instructions`, optional `steps` (step IDs) and, if useful,
+a human-readable `suggestedSchedule`. Describe how the role finds eligible work
+in the shared project records, verifies what has already happened, decides
+what to do and leaves the result and next step for others. A role must be
+able to start without a message or the previous role's chat. Distinguish
+no new work from missing inputs. Neither is completion of the whole loop.
+
+For example, the author links a ready draft and its revision in the shared
+plan. The editor checks only an unreviewed revision, records a discrepancy
+for the author or marks that revision ready for the founder. The author picks
+up feedback on the next pass. Neither publishes. Check both branches and
+define what ends a round of revisions.
+
+These are instructions, not active jobs. For cloud delivery, have
+**egbe-os-product-routines** coordinate **egbe-os-cloud-routines** to bind
+those roles to a single approved plan. Changing cadence alone does not change
+the method. A new diagram does not supersede an active agreement.
 
 ## Improve a working loop
 

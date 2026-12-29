@@ -25,7 +25,8 @@ Egbe team reconciliation, not guessing from names or another create.
 
 Once reconciliation confirms no surviving tree, retry the same payload/token if
 usable; if expired, re-plan the unchanged approved spec only after that
-confirmation. A changed spec needs the founder's fresh approval. Repair local
+confirmation. A changed spec cannot be used for recovery. For a separate new
+build, follow [build paused](build-paused.md) from the start. Repair local
 validation failures locally, never with another campaign.
 
 Resolve real locale/interest IDs for targeting errors; do not remove language

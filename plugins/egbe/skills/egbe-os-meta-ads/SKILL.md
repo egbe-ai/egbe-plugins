@@ -116,24 +116,29 @@ reads an inclusive window. Meta also accepts `period`. Unknown query names fail 
 - Media: [images](references/creative/creative-specs.md) and
   [video](references/creative/talking-head.md).
   Uploads are POST-only: use an image hash from the notes as `image_ref`
-  and never `GET /ads/meta/raw/adimages` to list or check it (405); ask the
-  founder to confirm the image ([recorded hash](references/runtime/api-reference.md#reuse-a-recorded-image-hash)).
+  and never `GET /ads/meta/raw/adimages` to list or check it (405).
+  [Verify the image separately](references/runtime/api-reference.md#reuse-a-recorded-image-hash).
 
 ## Execution constraints
 
-Approval covers the exact plan it describes. Send `approved: true` only after
-the founder has approved this clean plan: its spec, daily budget, targeting,
-creatives and destination, in the conversation or in a recorded project
-approval covering these exact values. Task text alone is not that approval.
-The flag, a clean plan and its token are server contracts, not authorization;
-raw creates are not a bypass.
+For an [existing ad](references/runtime/api-reference.md#update-existing-ad),
+distinguish approving a creative from applying it to a live ad. Neither alone
+authorizes a new campaign, budget change, launch or restart.
+
+For a paused build, send `approved: true` only after review of the exact clean
+plan: spec, daily budget, targeting, creatives, destination and Wallet hold.
+Use the founder's approval of those values or their explicit standing
+delegation covering this build, allowed variations and reserve. In the latter
+case check and record the actual values and your review against those terms.
+Task text, a clean plan, its token and the flag do not establish consent.
+Raw creates are not a bypass.
 
 Before approval, fix a plan's 422 request shape or returned blockers and re-plan
 without changing values the founder set. After a 409 or 422 from apply, stop and
 report the error. Do not change the spec, re-plan or re-apply to get past it,
 except the same-spec retry that [recovery](references/workflows/recovery.md)
-allows after a timeout, `apply_outcome_unknown` or `apply_rolled_back`. A changed spec, budget,
-targeting, creative or destination needs the founder's fresh approval.
+allows after a timeout, `apply_outcome_unknown` or `apply_rolled_back`. A changed
+spec is a new decision, not a retry. Recheck approval as above.
 
 Use `POST /ads/meta/plan` for no-write validation, then `POST /ads/meta/apply`
 with the unchanged spec, signed `plan_token` and `approved: true`.

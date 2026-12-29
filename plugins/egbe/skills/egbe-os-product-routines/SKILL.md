@@ -1,8 +1,8 @@
 ---
 name: egbe-os-product-routines
-description: Handle “Run Egbe Loop” commands from the Dashboard, offer a fitting Business Loop after a project milestone, and configure recurring Business Loops, reports, product-health checks and campaign oversight.
+description: Handle Run Egbe Loop, milestone offers, recurring checks, reports and campaign oversight.
 metadata:
-  egbe-when: "Use when the founder names or opens a Dashboard loop to discuss, try, start or resume it, after verified or founder-confirmed work reaches a milestone a loop could carry forward (a live product, working payments or analytics, a built campaign, delivered research, first signups or sales), or for recurring work. A bare preset ID selects the shared method; mine/<id> selects the business method."
+  egbe-when: "Use for a named loop (preset or mine/<id>), confirmed project milestones or recurring work."
   egbe-visible: "true"
   egbe-title: "Keep your product moving"
   egbe-description: "Keep agreed work moving with a recurring Business Loop, product checks and reports in your agent."
@@ -73,8 +73,8 @@ doesn't need it and say what waits on that permission. While `egbe_skill` works,
 # Useful recurring work
 
 Configure agreed recurring work and keep its execution, context and delivery reliable.
-Execution and scheduling belong to the user's harness; Egbe supplies capabilities
-and guidance, not a managed scheduler.
+For a **new** responsibility offer Egbe Cloud first when it can do the work.
+Keep existing jobs with their current owner unless the founder agrees to a transfer.
 
 ## Choose the entry
 
@@ -89,9 +89,9 @@ saved-loop lookup in "Check what already exists" before offering.
 For a named preset, a Dashboard card, `Run Egbe Loop <preset-id>`, `Run Egbe Loop mine/<id>` or a saved title, follow
 [Start or resume a Dashboard loop](references/run-preset.md#start-or-resume-a-dashboard-loop). Read a bare ID directly from this skill's `references/presets/<id>.md`. The OS `/loops` API serves private definitions and title discovery.
 
-A saved plan's holds stay until the founder lifts them. When the founder
-approves a held stage, your first write is that approval, with its date and
-scope, in the saved plan; then start the stage and keep the other holds
+A saved hold stays until the founder lifts it or their stated release
+condition is verified. Record the approval or evidence, date and scope in
+the saved plan before starting the released stage. Keep the other holds
 (`egbe-os-quickstart` → `resources/EGBE.md`, "Founder decisions and delegation").
 
 When recurring work has a decision of its own (for example, choosing which part
@@ -125,6 +125,15 @@ including declines. Do not activate an additional routine from a recommendation
 alone; quickstart and milestone offers have no automatic scheduling exception.
 
 ## Configure the agreed work
+
+Check cloud availability, required sources and the existing owner through
+**egbe-os-cloud-routines**. If suitable, propose it so the founder need not
+keep a laptop awake. Use that skill for cloud registration, changes, status
+and stops. A cloud offer or saved method never enables a schedule. If local
+access is essential, cloud isn't available or the founder prefers their own
+agent, offer a local or manual alternative; never silently install a fallback.
+
+### Local execution
 
 Use the scheduling mechanism actually available in this agent's environment and
 its native setup instructions. If unavailable, explain the limitation and offer a
@@ -191,7 +200,7 @@ previous write before retrying it, and avoid duplicate reports or fixes. Retain 
 agreed scope when proposing a new task; return decisions outside it to the founder.
 
 When the caller changes the checkpoint or ends this responsibility, update or
-disable its existing native job and saved record, then verify the actual state.
+disable its existing job and saved record, then verify the actual state.
 
 ### Overlapping runs
 

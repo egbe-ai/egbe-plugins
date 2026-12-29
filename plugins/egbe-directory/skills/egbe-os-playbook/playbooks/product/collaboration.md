@@ -5,6 +5,9 @@ next dependent step. Show the recommendation, why it fits, material uncertainty
 and the decision needed. Review related materials together, not every tool call;
 reuse unchanged approvals with their scope. Do not save every decision for one
 final approval or ask again to perform an already agreed bounded repair.
+When the founder delegated a review, have the named reviewer check the actual
+version and record the result. Bring back only exceptions. Follow EGBE for
+whether that reviewer may also put the result into use.
 
 Agreeing on a goal, or taking ownership of it, does not clear an outstanding
 review or lift an explicit hold. Finish that review before asking for approval of

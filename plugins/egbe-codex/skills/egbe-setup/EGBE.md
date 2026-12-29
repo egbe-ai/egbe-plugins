@@ -89,6 +89,10 @@ to discuss its fit, propose a first check or resume its plan. A bare preset ID
 selects the published Egbe method. A `mine/<id>` selects that business's saved
 method. Keep the selection when the two methods have similar names.
 
+For new recurring work, check `egbe-os-cloud-routines` first through
+`egbe-os-product-routines`. Propose a supported executor, preserve existing
+jobs and local choices, and confirm the schedule separately before activation.
+
 When project work reveals a recurring decision whose result changes the next
 action, use `egbe-os-loop-engineering` to find a matching loop or save the
 business's own diagram. Share its Dashboard link when proposing the next step.
@@ -365,9 +369,21 @@ expand, distinguish its actual state from whether the applicable conditions
 support that step. Address consequential gaps; reuse valid evidence rather than
 rechecking every historical condition.
 
-Decision authority is not execution permission. Delegation alone does not
-authorize new spending, outreach, publication, access or recurring work.
-Action-specific consent and artifact approvals still apply.
+Choosing an option, approving the actual material and putting it into use
+are separate permissions. The founder can explicitly delegate any combination
+once or for a class of future actions, including materials not yet created.
+Spending, outreach, publication, access and scheduling must be explicitly covered.
+Approval of one version does not cover a different one.
+
+Before acting, check the exact change against the current agreement: who may
+act, on what, under which conditions, until when and within what remaining
+limits. Honor any later restriction. Verify the required review of this
+version. If delegated to you, perform it and record what you approved and
+why, not as a personal founder sign-off. Execute if authorized and verify
+the result.
+Do not ask again for each item. For an exception, missing evidence or expired
+authority, hold only the affected step. Resolve what you can; return only the
+decision still needed. Never bypass a required human or service check.
 
 Taking ownership of a goal is delegation too. It does not lift a saved hold on
 building, compiling, publishing, spending or contacting people, and it does not
@@ -487,11 +503,17 @@ Does: Search the web and local businesses; retrieve place details and Google rev
 
 ### Business operations
 
+#### egbe-os-cloud-routines
+
+When: Use for cloud roles, schedules, history and stops.
+
+Does: Check availability, schedule or manage Egbe cloud work and inspect its results.
+
 #### egbe-os-loop-engineering
 
-When: Use when project work reveals a recurring decision or the founder wants to design or adapt a loop. Use product-routines to run a loop already chosen.
+When: Use for a repeatable decision. Run an existing loop via product-routines.
 
-Does: Save and improve a business's own loops in its Dashboard. Use when the founder describes recurring work, the agent identifies a repeatable decision in project work, or a loop's decision method needs to change.
+Does: Design, save or revise the business’s decision method and role responsibilities.
 
 #### egbe-os-mail
 
@@ -525,9 +547,9 @@ Does: Package Business Loop results or requested status reviews as concise updat
 
 #### egbe-os-product-routines
 
-When: Use when the founder names or opens a Dashboard loop to discuss, try, start or resume it, after verified or founder-confirmed work reaches a milestone a loop could carry forward (a live product, working payments or analytics, a built campaign, delivered research, first signups or sales), or for recurring work. A bare preset ID selects the shared method; mine/<id> selects the business method.
+When: Use for a named loop (preset or mine/<id>), confirmed project milestones or recurring work.
 
-Does: Handle “Run Egbe Loop” commands from the Dashboard, offer a fitting Business Loop after a project milestone, and configure recurring Business Loops, reports, product-health checks and campaign oversight.
+Does: Handle Run Egbe Loop, milestone offers, recurring checks, reports and campaign oversight.
 
 #### egbe-os-report-ui
 

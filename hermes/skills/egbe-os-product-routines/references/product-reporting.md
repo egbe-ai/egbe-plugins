@@ -1,9 +1,12 @@
 # Business Loop and reporting schedules
 
-Configure the agreed responsibility through the harness's persistent scheduler.
+Use “Configure the agreed work” in the parent skill to select one executor.
+For cloud work, follow **egbe-os-cloud-routines** after reconciling existing jobs;
+Registry holds live settings. Native job and desktop instructions below apply
+only to the local path. Never activate both for the same responsibility.
 The project method `egbe-docs/playbooks/product/business-loop.md` owns the loop's
 decisions and continuation; this reference owns registration, ownership and
-delivery. It does not introduce a daemon or require a hosted Egbe agent.
+delivery.
 
 ## Agree and reconcile
 

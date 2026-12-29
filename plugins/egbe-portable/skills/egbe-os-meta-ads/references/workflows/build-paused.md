@@ -36,12 +36,12 @@ and verify its creative; do not recreate the campaign merely to change a headlin
    establish consent. A clean plan verifies configuration; its conversion
    eligibility does not prove live event matching. Use the
    [pixel checks](../runtime/pixel-install.md#verification) for tracking evidence.
-3. Stop before apply: show the founder this clean plan (spec, daily budget,
-   targeting, creatives, destination) and wait for their explicit approval of
-   it, unless a recorded project approval covers these exact values. Show any
-   headline or primary text you drafted or changed verbatim and get its
-   approval before apply; approval of earlier or different copy does not cover
-   it. Before quoting any cost, read `GET /wallet/policy` and
+3. Before apply, check [execution constraints](../../SKILL.md#execution-constraints)
+   for this exact clean plan. If not covered, show the founder the spec,
+   daily budget, targeting, creatives, destination and hold, quote new or
+   changed copy verbatim and wait for the missing approval. Under delegated
+   review, record the exact copy and why it passes instead. Earlier approval
+   of a different text does not transfer. Before quoting any cost, read `GET /wallet/policy` and
    `GET /wallet/balance` (`egbe-os-wallet`, "Read the operating policy")
    and take the usage fee from `commercial_pricing`; state daily spend
    including that fee, never the bare budget. Say that apply holds Wallet funds

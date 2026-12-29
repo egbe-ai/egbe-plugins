@@ -88,6 +88,14 @@ and dependent approvals. Carry forward their current scope; distinguish
 approval, correction, rejection and an unanswered proposal. Do not reopen an
 unchanged approval or treat silence as one.
 
+For a repeating decision, propose what can happen without another conversation
+and show where you would stop. For example: “For the next two weeks, when an
+ad meets our replacement criteria, I can check new headlines against the
+approved claims and put the ones that pass on that live ad. I'll report each
+change. A new offer, audience or budget comes back to you. Does that work?”
+Keep the founder's answer and its limits in the existing plan. Put reusable
+review criteria in the method or project playbook; they do not grant permission.
+
 Keep the concrete result, owner, scope, significant limits, evidence and next
 checkpoint in the work's existing plan. For experiments, retain the hypothesis
 and evaluation criteria established before execution. Even in a planning-only
@@ -170,8 +178,9 @@ not merely repeat an offer to begin it.
 For founder-owned work, agree the needed result and a useful follow-up point.
 Help remove blockers and continue independent authorized work while waiting.
 Preserve an outstanding decision without repeatedly sending the same request.
-A recurring review is not authorization for new spending, outreach, publication
-or changes to the product.
+Scheduling a review alone does not authorize spending, outreach, publication
+or product changes. Use any explicit standing authority under EGBE's
+“Founder decisions and delegation”.
 
 A harness denial (`operation not permitted`, `EPERM`, a sandbox or approval
 refusal, a denied command or interactive input step such as `write_stdin`, a
