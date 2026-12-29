@@ -20,6 +20,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from contextlib import suppress
+from itertools import takewhile
 from uuid import uuid4
 
 LEDGER_ENV = "EGBE_TURN_CHECKS"
@@ -30,10 +31,19 @@ MAX_COMMAND = 300
 MAX_LEDGER_BYTES = 1024 * 1024
 MAX_STOP_INPUT = 4 * 1024 * 1024
 MAX_LISTED_CHECKS = 8
-USAGE = ("usage: turn_checks.py run [--name <label>] -- <command> [arguments...] | "
-         "probe [--name <label>] [--wait <seconds>] <local URL> | setup-start | status [--remove <file>...] | "
-         "resolve <check> <reason> | resolve setup-handoff <priority> <deliverable> | clear [--reported]\n"
+FORMS = {
+    "run": "run [--name <label>] -- <command> [arguments...]",
+    "probe": "probe [--name <label>] [--wait <seconds>] <local URL>",
+    "setup-start": "setup-start",
+    "status": "status [--remove <file>...]",
+    "resolve": "resolve <check> <reason> | resolve setup-handoff <priority> <deliverable>",
+    "clear": "clear [--reported]",
+}
+USAGE = ("usage: turn_checks.py " + " | ".join(FORMS.values()) + "\n"
          "Run each Egbe request or verification script in its own shell tool call.")
+HELP = ("-h", "--help")
+RUN_OPTIONS = ("--name",)
+PROBE_OPTIONS = ("--name", "--wait")
 SECRET_VALUE = re.compile(
     r"(?i)((?:authorization|x-api-key|cookie)\s*:\s*)[^'\"\n]+"
     r"|((?:api[_-]?key|token|secret|password|signature|sig)=)[^\s&'\"]+"
@@ -87,6 +97,44 @@ def warn(text):
 
 def usage():
     print(USAGE, file=sys.stderr)
+    return 2
+
+
+def leading_options(arguments, names, limit=None):
+    """([[option, value], ...], the other arguments)."""
+    pairs = []
+    while len(arguments) > 1 and arguments[0] in names and len(pairs) != limit:
+        pairs.append(arguments[:2])
+        arguments = arguments[2:]
+    return pairs, arguments
+
+
+def misplaced_options(action, arguments):
+    """Options this action does not take, where the helper reads its own: not a wrapped command's, value or reason."""
+    if action == "run":  # one --name, then the command, which starts at `--` or the first other word
+        _, rest = leading_options(arguments, RUN_OPTIONS, 1)
+        arguments = list(takewhile(lambda word: word != "--" and word.startswith("-"), rest))
+    elif action == "probe":
+        _, arguments = leading_options(arguments, PROBE_OPTIONS)
+    elif action == "resolve":
+        # A check can be named after an option. A reason can mention one, but is never only an option.
+        check = arguments[:1] if len(arguments) != 2 else []
+        return [word for word in check + arguments[1:] if re.fullmatch(r"-\S*", word)]
+    elif action == "status" and arguments[:1] == ["--remove"] and len(arguments) > 1:  # it needs a file
+        arguments = arguments[1:]
+    elif action == "clear" and arguments[:1] == ["--reported"]:
+        arguments = arguments[1:]
+    return [word for word in arguments if word.startswith("-") and word.strip("-")]
+
+
+def refuse_option(action, option):
+    if action not in FORMS:
+        warn(f"`{redact(option)}` is not accepted here, so nothing was done.")
+        return usage()
+    note = {"run": " Options before the command belong to this helper; put the command after `--`.",
+            "status": " It has no machine-readable form: the text it prints is the list to report."}.get(action, "")
+    warn(f"{action} does not take `{redact(option)}` here, so nothing was done. "
+         f"Valid form: turn_checks.py {FORMS[action]}.{note}")
     return 2
 
 
@@ -686,9 +734,8 @@ def reserved(key):
 
 
 def run(arguments):
-    name = None
-    if arguments[:1] == ["--name"] and len(arguments) > 1:
-        name, arguments = arguments[1], arguments[2:]
+    options, arguments = leading_options(arguments, RUN_OPTIONS, 1)
+    name = options[0][1] if options else None
     if arguments[:1] == ["--"]:
         arguments = arguments[1:]
     if not arguments:
@@ -757,17 +804,17 @@ def probe_once(url, timeout):
 
 def probe(arguments):
     name, wait = None, PROBE_WAIT
-    while arguments[:1] in (["--name"], ["--wait"]) and len(arguments) > 1:
-        if arguments[0] == "--name":
-            name = arguments[1]
+    options, arguments = leading_options(arguments, PROBE_OPTIONS)
+    for option, value in options:
+        if option == "--name":
+            name = value
         else:
             wait = -1
             with suppress(ValueError):
-                wait = float(arguments[1])
+                wait = float(value)
             if not 0 <= wait <= PROBE_MAX_WAIT:
                 warn(f"--wait takes 0 to {PROBE_MAX_WAIT} seconds.")
                 return 2
-        arguments = arguments[2:]
     if len(arguments) != 1:
         return usage()
     url = arguments[0]
@@ -809,10 +856,13 @@ def finish(code, key):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
-    if argv in (["-h"], ["--help"]):
+    action, arguments = (argv[0], argv[1:]) if argv else ("status", [])
+    options = [action] if action.startswith("-") else misplaced_options(action, arguments)
+    if any(option in HELP for option in options):
         print(USAGE)
         return 0
-    action, arguments = (argv[0], argv[1:]) if argv else ("status", [])
+    if options:
+        return refuse_option(action, options[0])
     if action == "run":
         return run(arguments)
     if action == "probe":
