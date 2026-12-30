@@ -87,7 +87,11 @@ wait for a tool request. Technical capability is not the business method.
 When the founder names or opens a Dashboard loop, use `egbe-os-product-routines`
 to discuss its fit, propose a first check or resume its plan. A bare preset ID
 selects the published Egbe method. A `mine/<id>` selects that business's saved
-method. Keep the selection when the two methods have similar names.
+method. Keep the selection when the two methods have similar names. When the
+founder asks for a new plan from a saved loop, such as next month's posts, read "Plan
+new work from a saved loop" in that skill's `references/run-preset.md` first,
+even when the project's files seem enough: a saved loop can lack a decision the
+shared method makes.
 
 For new recurring work, check `egbe-os-cloud-routines` first through
 `egbe-os-product-routines`. Propose a supported executor, preserve existing

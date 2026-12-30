@@ -261,3 +261,19 @@ For a new launch, use **Scope and limits** to propose the work, time and budget.
 Save the agreement and checkpoint in the existing plan. Include what the project's `egbe-docs/playbooks/product/business-loop.md` asks an accepted plan to keep, also when the founder defers the build. For new plans use `egbe-docs/loops/<preset-id>.md` for a shared preset and `egbe-docs/loops/mine/<id>.md` for a private loop. Keep the full command, business ID, title and shared preset version or business revision. After an authorized action, record its result or the pending founder action. If results call for improving or adapting the definition, use **egbe-os-loop-engineering**.
 
 For scheduled continuation use [Business Loop and reporting schedules](product-reporting.md) with the actual plan path. Identify the responsibility by both business and full loop command. Record and reconcile its actual executor and job, pause state, last occurrence and next check in that loop's plan. Repeating the command reuses the same job. Two different loops can run on different cadences.
+
+### Plan new work from a saved loop
+
+Use this when the founder asks for a new plan. A scheduled or Egbe Cloud run, or a resumed checkpoint, follows its agreed method and revision; note a missing decision there for the next conversation.
+
+Before you write the plan, read the shared preset with the same goal: the loop's `sourcePreset` if it has one, otherwise the closest `summary` in `references/presets/index.json`, checked against **Goal** in its `references/presets/<id>.md`. Compare the step that decides what gets made and for whom. If no preset shares the goal, plan from the saved loop.
+
+- If the preset makes a decision that the saved loop lacks, make it in the plan, or keep the saved loop's way and give the reason from the project's records. A creative theme or a wish for variety is not such a reason; it can still set the look.
+- If the founder already decided to differ, or the recorded results support it, keep that choice and name its reason. Don't reopen it.
+- Tell the founder in one sentence what the plan adds to or changes in the saved loop's way of choosing, and why.
+
+For example, a bakery's saved loop starts each post from a seasonal theme, while `content-to-signups` starts from a question customers already ask:
+
+> Post 1 answers "Can I freeze the sourdough?", which five customers asked last month. The winter theme sets the photo. Your saved loop picks a theme first; I added the question so that each post helps someone who might order.
+
+The comparison changes only this plan. The agreed audience, channel, limits and the founder's authority to publish stay, and it approves no paid asset, post or schedule. Edit the saved loop only when the founder wants that.
