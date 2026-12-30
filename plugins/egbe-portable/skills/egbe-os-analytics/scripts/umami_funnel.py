@@ -500,6 +500,14 @@ def snapshot_rows(rows):
     return result
 
 
+FUNNEL_EVENT_TYPES = (1, 2)  # Umami pageviews and custom events.
+
+
+def non_funnel_event_types(rows):
+    return dict(collections.Counter(
+        str(row["eventType"]) for row in rows if row["eventType"] not in FUNNEL_EVENT_TYPES))
+
+
 def make_snapshot(rows, args, event_data_status):
     return {
         "format": SNAPSHOT_FORMAT,
@@ -507,8 +515,7 @@ def make_snapshot(rows, args, event_data_status):
         "website": args.website, "window": args.window,
         "analysis_options": {key: getattr(args, key) for key in ANALYSIS_OPTIONS},
         "coverage": {"base_events": "complete", "downloaded_rows": len(rows),
-                     "non_funnel_event_types": dict(collections.Counter(
-                         str(row["eventType"]) for row in rows if row["eventType"] not in (1, 2))),
+                     "non_funnel_event_types": non_funnel_event_types(rows),
                      "event_data": event_data_status},
         "redaction": "Safe categorical fields/properties and UTM source/medium/campaign/content only; "
                      "identities and distinct paths use per-snapshot pseudonyms. "
@@ -623,9 +630,12 @@ def build_timeline(evs, max_entries):
 
 def analyze(rows, args, event_data_status=None):
     rows.sort(key=lambda r: r["createdAt"])
+    ignored_types = non_funnel_event_types(rows)
     sessions = collections.defaultdict(list)
     for r in rows:
-        sessions[r["sessionId"]].append(r)
+        # Other types must not create a session or set its first touch, exclusion or timing.
+        if r["eventType"] in FUNNEL_EVENT_TYPES:
+            sessions[r["sessionId"]].append(r)
 
     included, internal, suspected = {}, {}, set()
     exclusion_reasons = collections.Counter()
@@ -784,6 +794,8 @@ def analyze(rows, args, event_data_status=None):
           f"excluded_by_reason={dict(exclusion_reasons)}")
     print("  included = not excluded by configured rules; not verified humans/customers")
     print(f"event data: {event_data_status}")
+    if ignored_types:
+        print(f"non-funnel event types (not counted): {ignored_types}")
     print(f"traffic (first touch): {dict(mix.most_common(10))}")
     print(f"observed arrivals by source (suspects included): {dict(arrivals_by_source)}")
     arrivals = funnel["arrival"]
@@ -812,8 +824,7 @@ def analyze(rows, args, event_data_status=None):
         print("  " + line)
     if args.json:
         out = {**run, "included_sessions": len(included), "internal": len(internal), "mix": dict(mix),
-               "non_funnel_event_types": dict(collections.Counter(
-                   str(row["eventType"]) for row in rows if row["eventType"] not in (1, 2))),
+               "non_funnel_event_types": ignored_types,
                "exclusion_reasons": dict(exclusion_reasons),
                "arrivals_by_source": dict(arrivals_by_source),
                "suspected_internal": len(suspected),

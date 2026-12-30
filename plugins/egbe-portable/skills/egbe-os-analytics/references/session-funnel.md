@@ -61,8 +61,11 @@ python3 <analytics-skill>/scripts/umami_funnel.py \
 
 The saved configuration is replayed without a network request. Other event types
 remain in the snapshot, but only pageviews (1) and custom events (2) supply stage
-observations and timelines. Filter **before** grouping, counting or taking time
-extrema, with the same window/internal-activity exclusions:
+observations and timelines. The helper drops other types before grouping, so they
+neither create a session nor set its source, exclusion or timing; it reports them
+as `non_funnel_event_types`. In a custom calculation, also filter **before**
+grouping, counting or taking time extrema, with the same window/internal-activity
+exclusions:
 
 ```python
 funnel_rows = [r for r in snapshot["rows"] if r["eventType"] in (1, 2)]
@@ -88,8 +91,8 @@ page. Continue to the next `page` until you have `.data.count` rows. Stop and
 report the coverage as incomplete on an empty page before `count` or a page that
 repeats earlier event `id`s, and narrow the window when `count` is too large to
 read. Read `/analytics/<appSlug>/event-data` the same way and join `eventId` to
-event `id`. Then count per `sessionId` with the counting rules below, applying
-the same exclusions.
+event `id`. Then keep only `eventType` 1 and 2 and count per `sessionId` with the
+counting rules below, applying the same exclusions.
 
 Keep the window, event names, filters, coverage and derived counts with the
 analysis, without credentials, raw private paths or identifiers (in Egbe's
