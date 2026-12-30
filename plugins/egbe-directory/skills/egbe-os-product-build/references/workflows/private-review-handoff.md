@@ -52,6 +52,15 @@ workflows. Leave a supported way for the reviewer to repeat the relevant checks
 with their actual access after the builder finishes. A written walkthrough,
 local test output or old payment receipt alone does not provide that ability.
 
+Hand over the review identity in the state your written steps start from. Run
+your own simulated purchase, unlock or other state-changing check on a separate
+builder-only identity, or give the reviewer a supported reset they can repeat. A
+review account your own check already moved past the step (unlocked, paid,
+consumed) leaves the reviewer nothing to press, so its steps cannot be tried.
+Before you finish, sign in as the reviewer on the final deployed product and
+follow your own steps on the page: every control and message they name must
+exist. Name any step that cannot be repeated instead of reporting it as checked.
+
 Payments owns validate-only requests and receipt verification. Repeat validation
 to obtain fresh short-lived receipts when needed; do not extend receipt validity,
 persist receipts as reusable credentials or create real charges as probes.
