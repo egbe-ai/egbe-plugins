@@ -1,6 +1,6 @@
 ---
 name: egbe-os-images
-description: Generate images or find stock photography and illustrations.
+description: Generate or edit images, keep a character consistent across them, or find stock photography and illustrations.
 metadata:
   egbe-when: "Use when a product, website or campaign needs visuals."
   egbe-visible: "true"
@@ -88,7 +88,8 @@ introduce `IMAGE_API_KEY` for this OS capability.
 
 ## Through the Egbe connector
 
-The connector refuses image generation (`/images/generations`). Through it, use
+The connector refuses image generation and editing (`/images/generations`,
+`/images/edits`). Through it, use
 [stock image search](references/stock-images.md) or an image the founder
 supplies at a public HTTPS URL. Generating an image needs a project workspace
 connected with the business's Egbe key: in a persistent project workspace not
@@ -98,6 +99,8 @@ image and say that generation needs such a workspace.
 Available options:
 
 - [Image generation](#generate) from a text prompt.
+- [Editing and reference images](#edit-or-keep-a-character-consistent): change an
+  image, or keep the same character, product or logo across several.
 - [Stock image search](references/stock-images.md) through Pixabay.
 
 ## Generate
@@ -139,6 +142,34 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
 | python3 -c 'import sys,json,base64; d=json.load(sys.stdin)["data"]; open("out.png","wb").write(base64.b64decode(d["images"][0]["b64_json"]))'
 ```
 
+## Edit or keep a character consistent
+
+`POST /images/edits` takes the same fields as generation plus `images`: 1–4
+PNG, JPEG or WebP references, at most 10 MiB each and 20 MiB together. Give each
+as `content_url` (a public HTTPS URL, such as a stored image's `url`) or
+`content_base64`. The response, quota and charge are the same as for generation.
+
+```bash
+OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/images/edits" -s -X POST  \
+ -H 'Content-Type: application/json' \
+  -d '{"model":"gpt-image-2.6-sunburst","prompt":"The same fox mascot: identical fur colours, face and green backpack. New scene: it waves from a mountain top.","images":[{"content_url":"https://<your stored image>.png"}]}'
+```
+
+For a series with one character or product:
+
+1. Settle one master image with the founder first.
+2. Send that same master with every request, not the previous result: drift adds up.
+3. Use `gpt-image-2.6-sunburst`, and name in the prompt what must not change.
+4. Compare each result with the master. Small details can still drift. When the
+   subject must be identical, generate only the backgrounds and place one cutout
+   of it on each.
+
+GPT Image can ignore `size` on edits and copy the reference's shape instead. Name
+the shape in the prompt too (`Wide landscape 3:2 image.`) and check the result.
+
+A reference is sent to the image provider. Use only images the business may use.
+There is no mask: describe the area to change in the prompt.
+
 ## Models
 
 `model` is optional — omit it for the default (`gpt-image-2.6-flare`). Aliases:
@@ -161,10 +192,9 @@ Banana 3 if 2.6 fails; agents do not need to switch providers.
 Select Nano Banana 3 explicitly when the founder specifically asks for it.
 All requests keep the same OS account authentication and quota controls.
 
-This endpoint generates raster images from text with optional `size` and
-`aspect_ratio`. On Nano Banana 3, `aspect_ratio` controls composition and
+Both endpoints return raster images with optional `size` and `aspect_ratio`. On Nano Banana 3, `aspect_ratio` controls composition and
 `size` selects a native resolution bucket when supplied. It does not expose
-the providers' editing, layers, SVG/GIF, transparency or complexity controls.
+the providers' masks, layers, SVG/GIF, transparency or complexity controls.
 
 ```bash
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/images/generations" -s -X POST  \

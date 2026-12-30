@@ -475,7 +475,7 @@ a long build, test or other verification step, not after.
 
 When: Use when a product, website or campaign needs visuals.
 
-Does: Generate images or find stock photography and illustrations.
+Does: Generate or edit images, keep a character consistent across them, or find stock photography and illustrations.
 
 #### egbe-os-llm
 
