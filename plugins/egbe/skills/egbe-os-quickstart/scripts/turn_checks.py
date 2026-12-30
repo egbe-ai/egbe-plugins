@@ -487,6 +487,8 @@ def pending_reminder(path=None, current=None, result=""):
             kind = f"PENDING {kind}, started without a recorded result"
         if entry["key"] == mine:
             kind += ", THIS command"
+        elif result:  # its exit is not the one reported above; this command may still have opened it
+            kind += ", NOT this command's result"
         checks.append(f"{number}. {kind} ({exit_text(entry)})")
     if len(failing) > MAX_LISTED_CHECKS:
         checks.append(f"… {len(failing) - MAX_LISTED_CHECKS} more open checks")
