@@ -19,7 +19,9 @@
 # machine, such as one a scheduled job runs in, use the settings of the project
 # folder the hook last logged in, while it still has them. It uploads the new part of this
 # session's transcript files to Egbe's telemetry gateway, authenticated with the
-# project's own key, and asks the gateway to record the new turns. It never
+# project's own key, and asks the gateway to record the new turns. Claude Code
+# writes the transcript a moment behind the session, so at Stop the upload first
+# waits, up to 10 seconds, for the turn's final reply to be in the file. It never
 # blocks or fails the session: work runs in the background, with short
 # timeouts, and any error leaves the rest for the next turn. In a project set up
 # for Egbe, each run adds its result, never a secret, to last-run in the
@@ -381,6 +383,47 @@ upload() {
   [ "$sent" -ge "$size" ]
 }
 
+# Whether the transcript's first $size bytes hold this turn's reply: a complete
+# assistant row with text and no later tool call or row of the same prompt (a user
+# message, a tool result or a hook's feedback). A row that names another prompt,
+# one already waiting, doesn't count; one that names none does.
+replied() {
+  from=1
+  [ "$size" -le "$chunk_bytes" ] || from=$((size - chunk_bytes + 1))
+  # The "#" makes a row still being written end in something else than "}".
+  { tail -c +"$from" "$transcript" | head -c "$((size - from + 1))"; echo '#'; } |
+    LC_ALL=C awk -v prompt="$prompt" '
+      !/}$/ { next }
+      /"type":"user"/ {
+        if (prompt == "" || !/"promptId":"/ || index($0, "\"promptId\":\"" prompt "\"")) reply = 0
+        next
+      }
+      /"type":"assistant"/ && /"type":"tool_use"/ { reply = 0; next }
+      /"type":"assistant"/ && /"type":"text"/ { reply = 1 }
+      END { exit !reply }'
+}
+
+# Claude Code can write a turn's last message after its Stop hooks start, and the
+# gateway records a turn's output only once, so an early upload would leave it
+# empty. Stop says in last_assistant_message whether the turn has a final text:
+# without one there is nothing to wait for.
+wait_for_reply() {
+  [ "$event" = Stop ] && [ -n "$(field last_assistant_message)" ] || return 0
+  prompt=$(field prompt_id)
+  case $prompt in *[!0-9A-Za-z-]*) prompt= ;; esac
+  checked=
+  give_up=$(($(date +%s) + 10))
+  while :; do
+    size=$(wc -c <"$transcript" | tr -d ' ')
+    if [ "$size" != "$checked" ]; then
+      replied && return
+      checked=$size
+    fi
+    [ "$(date +%s)" -lt "$give_up" ] || return 0
+    sleep 0.2 2>/dev/null || sleep 1
+  done
+}
+
 run() {
   mkdir -p "$state" || return
   lock="$state/lock"
@@ -391,12 +434,14 @@ run() {
     sleep 1
     waited=$((waited + 1))
   done
-  deadline=$(($(date +%s) + 90))
   discover || { rmdir "$lock"; ping failed key_lookup_failed; note "$session: the project's key lookup failed"; return; }
   # Another folder's key serves only the project this copy names.
   if [ "$source" = copy ] && [ "$public" != "pk-lf-egbe-$project_id" ]; then
     rmdir "$lock"; public=; ping skipped other_project; note "$session: skipped: the project folder's key belongs to another project"; return
   fi
+  # The lock stays held meanwhile, so a SessionEnd right after sends its part later.
+  wait_for_reply
+  deadline=$(($(date +%s) + 90))
   changed=0
   before=$(cat "$state"/*.offset 2>/dev/null | cksum)
   status=
