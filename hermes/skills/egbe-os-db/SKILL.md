@@ -191,18 +191,27 @@ around the check.
 An empty result is a 200 with `rows: []` (or `documents: []`); a restriction is
 a 403 such as `database_read_query_unsupported` or `database_operation_denied`.
 It covers that query, not the whole database; follow its `next_step`.
-A 5xx read is neither: the value is unknown. Its `data` names the failed
-boundary and a recovery:
+Any 5xx, 408 `database_timeout` or 429 `database_busy` read is neither: the
+value is unknown. Its `data` names the failed boundary and a recovery:
 
 - `error`: for example `database_connection_failed` (the database host refused
   or did not answer), `database_credentials_rejected` (it refused the account's
   stored login), `database_credential_lookup_failed`, `database_identity_invalid`,
   `database_unavailable`, `database_api_unavailable`, `database_gateway_auth_failed`
-  (the gateway did not accept the platform credential), or a `convex_*` code.
-- `stage`: `credentials`, `prepare`, `connect`, `query`, `backend` or `gateway`;
-  `null` when the gateway did not name one.
-- `retryable` and `next_step`: retry once later only when `retryable` is true;
-  otherwise report the code and stage to the Egbe team.
+  (the gateway did not accept the platform credential), `database_timeout` (the
+  query passed its time or lock limit), `database_busy` (too many requests at
+  once), or a `convex_*` code.
+- `stage`: `authentication` (the gateway could not check the platform
+  credential), `credentials`, `prepare`, `connect`, `query`, `backend` or
+  `gateway`; `null` when the gateway did not name one.
+- `failure`, when the call to the gateway itself failed: `not_reached`,
+  `no_response` (connected, but no complete answer) or `http_error`.
+- `retryable` and `next_step`: follow `next_step`, and retry once only when
+  `retryable` is true; otherwise report the code and stage to the Egbe team.
+
+When no HTTP response arrives at all (for example curl exit 28 after a short
+`--max-time`), a read is still safe to run once more, including
+`POST /db/query`. Allow it 60 seconds. This does not apply to row changes.
 
 Report the requested value as unknown with that code and stage. Do not switch
 keys or credentials, and do not write data to work around the failure.
