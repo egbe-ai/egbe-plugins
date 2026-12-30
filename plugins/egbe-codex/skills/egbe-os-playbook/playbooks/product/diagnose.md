@@ -94,7 +94,8 @@ planning, without being presented as the cause of this loss.
 
 The observation that tells them apart is often a read of records you can already
 access, such as analytics, attempt and result records, payments, errors or saved
-feedback for the affected cohort. Before making customer research, recruited
+feedback for the affected cohort. When two of them disagree, such as payments
+and analytics, start from that mismatch. Before making customer research, recruited
 tests, added tracking or a founder report a condition of the recommendation, use
 what those records show, or give the reason they cannot distinguish the changes.
 Read only what could change the choice; propose the new observation directly

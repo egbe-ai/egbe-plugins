@@ -53,7 +53,8 @@ Before making a new observation a condition of the recommendation, such as
 asking users or the founder, recruiting testers, adding tracking or waiting for
 more traffic, check the accessible records that could already answer the same
 question: product analytics, application records, payments, errors, feedback
-and saved results for the period. Use what they show in the first
+and saved results for the period. When two of them disagree, such as payments
+and analytics, start from that mismatch. Use what they show in the first
 recommendation, or give the reason they cannot answer this decision, for
 example they start after the run or cover too few people. A missing source is
 not such a reason while a comparison with the period before the run can still
@@ -61,6 +62,21 @@ inform the decision. Do not ask the founder for what you can read. Read only
 what could change the decision, not a full audit. When no accessible record can
 answer the question in time, propose the new observation directly. Until the records show where people stopped, unresolved attribution
 is a measurement gap, not evidence of product friction.
+
+When a source is unavailable, state in the first recommendation what regaining
+access could show and what could stay unknown, not that it will settle the
+question. Check the schema in the repository, saved notes or earlier tests, and separate:
+
+- **Product use:** what the records show directly, such as new accounts and what
+  they did.
+- **Campaign linkage:** whether those accounts can be tied to the test. This
+  holds only if the acquisition link was saved with each account. If that was
+  verified, plan to use it. If not, say that which accounts came from the test
+  may stay unknown even with access; more accounts than usual, or accounts with
+  no source, do not identify them.
+- **Cause:** why people stopped, or whether they would have come without the
+  test. A missing next step shows neither, and records of completed actions
+  cannot explain it.
 
 Exclude known-invalid measurements from conclusions and forecast baselines.
 A tracking repair does not validate earlier faulty data; distinguish the verified

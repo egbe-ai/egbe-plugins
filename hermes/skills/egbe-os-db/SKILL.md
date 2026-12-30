@@ -216,6 +216,9 @@ When no HTTP response arrives at all (for example curl exit 28 after a short
 Report the requested value as unknown with that code and stage. Do not switch
 keys or credentials, and do not write data to work around the failure.
 
+Do not promise that a restored read will answer the question; state the limits
+that `next_step` names.
+
 ## Correct one record
 
 Read the target record first. Supply every primary-key column in `key`.
