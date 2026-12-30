@@ -282,6 +282,11 @@ receipt is not a reusable handoff. Preserve the existing non-mutating contract
 and receipt lifetime. A successful checkout validation does not by itself prove
 signed lifecycle processing, durable paid access or delivery.
 
+Hand the reviewer an identity that starts before the buying step and can press
+it again after the first try, a practice unlock included. Follow
+[private review](../../../egbe-os-product-build/references/workflows/private-review-handoff.md#leave-a-repeatable-customer-journey)
+for the starting state, the repeat and the check of your own written steps.
+
 ## OS Calls
 
 Use snake_case payloads:
