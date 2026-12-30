@@ -82,7 +82,8 @@ Read the published `references/presets/index.json` from
 `egbe-os-product-routines` with `egbe_skill(name="egbe-os-product-routines",
 resource="references/presets/index.json")`, or with
 `GET /skills/egbe-os-product-routines/resources/references/presets/index.json`
-on the connected OS. An installed copy of the skill also works. Each preset's
+on the connected OS. The Egbe plugin's copy of the skill leaves these files out;
+a skill catalog installed in the project has them. Each preset's
 `offerWhen` lists the project states it fits. Compare them with what was just
 verified and with the founder's goal; the milestone alone does not decide it.
 Consider evidence from outside Egbe too: an existing website may already have
@@ -245,7 +246,7 @@ An exact ID or card URL selects the method even during an informal discussion. A
   - If the founder explicitly withdraws or replaces this step, record it as withdrawn or superseded. Track the result of any approved replacement as its own task. Preserve the last applied revision, pause state, and limits on spending, outreach and scheduling.
 
   Before replying, read back the current named checkpoint. A completion claim for that step requires obtaining and applying the selected private definition. Use the verified status in the reply and in any report.
-- **`Run Egbe Loop <preset-id>`** opens the published preset. Resume the matching shared plan even if the shared preset changed or left the catalog. For a new launch, read `references/presets/index.md` in `egbe-os-product-routines` and its linked `references/presets/<id>.md`. Use `egbe_skill(name="egbe-os-product-routines", resource=<path>)` or `GET /skills/egbe-os-product-routines/resources/<path>`; the installed copy also works offline.
+- **`Run Egbe Loop <preset-id>`** opens the published preset. Resume the matching shared plan even if the shared preset changed or left the catalog. For a new launch, read `references/presets/index.md` in `egbe-os-product-routines` and its linked `references/presets/<id>.md`. Use `egbe_skill(name="egbe-os-product-routines", resource=<path>)` or `GET /skills/egbe-os-product-routines/resources/<path>`; the Egbe plugin's copy of the skill leaves these files out.
 - **A title** may match a saved plan, a business loop from `GET /loops`, or a shared preset. If distinct matches share a name, offer their commands and let the founder choose. If a catalog could not be read, say which one needs checking.
 
 ### Agree the launch

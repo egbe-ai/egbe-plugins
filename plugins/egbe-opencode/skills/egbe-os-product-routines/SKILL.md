@@ -87,7 +87,7 @@ offer contains and how to record the answer, a decline included. Run the
 saved-loop lookup in "Check what already exists" before offering.
 
 For a named preset, a Dashboard card, `Run Egbe Loop <preset-id>`, `Run Egbe Loop mine/<id>` or a saved title, follow
-[Start or resume a Dashboard loop](references/run-preset.md#start-or-resume-a-dashboard-loop). Read a bare ID directly from this skill's `references/presets/<id>.md`. The OS `/loops` API serves private definitions and title discovery.
+[Start or resume a Dashboard loop](references/run-preset.md#start-or-resume-a-dashboard-loop). Read a bare ID directly from this skill's `references/presets/<id>.md`; with the Egbe plugin, use `egbe_skill(name="egbe-os-product-routines", resource="references/presets/<id>.md")`. The OS `/loops` API serves private definitions and title discovery.
 
 When the founder asks for a new plan based on a saved loop, first compare it with the shared preset as
 [Plan new work from a saved loop](references/run-preset.md#plan-new-work-from-a-saved-loop) describes.
