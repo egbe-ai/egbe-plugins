@@ -445,7 +445,9 @@ tracking:
   missing or invalid field, or says the body is not valid JSON. Fix the
   app or domain and register again.
 - **404 on `/analytics/<app>/tracking`** means no site is registered for that
-  slug yet. Register it with the POST above first; do not retry the tracking read.
+  slug. Check the slug against [the list of sites](#list-and-inspect-sites). If
+  the app is listed under another slug, use that slug. If it is not listed,
+  register it with the POST above first; do not retry the tracking read.
 
 **Always pass `domain` = the host your customers open.** Umami only counts pageviews
 whose hostname matches the site's registered `domain`; if you omit it the domain
@@ -592,6 +594,10 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
 The response carries `shareUrl`.
 
 ## List and Inspect Sites
+
+`GET /analytics` lists the registered sites with their app slugs;
+`GET /analytics/<app>` reads one of them. There is no `/analytics/sites` list:
+`sites` there is taken as an app slug.
 
 ```bash
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/analytics" -s
