@@ -131,6 +131,21 @@ message; it does not prove final delivery. If a `MAILER-DAEMON` bounce appears
 after the test, the recipient is invalid and must not be used for operational
 notifications.
 
+## Choose a public mailbox address
+
+The founder can claim one readable `@egbe.app` address from **Business inbox** in
+Dashboard. When the founder asks you to claim it, use `POST /mail/alias` with
+`{"localpart":"letters-from-example"}`. The name uses 2–40 ASCII letters, digits
+or hyphens, beginning and ending with a letter or digit. The claim is free.
+
+`GET /mail/account` lists the confirmed address in `data.alias` and an unfinished
+claim in `data.pending_alias`. Both are nullable. If the name is taken or
+reserved, show the founder the result so they can choose another name. If the
+result is uncertain, check the account and retry the same name when needed.
+Once confirmed, mail to either address arrives in the same inbox. Share the
+chosen address for public correspondence and keep using the original
+`operational_recipient` for internal notifications.
+
 ## Send
 
 ```bash
@@ -141,8 +156,10 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
 
 Without `from_name`, recipients see the business name, or the product name
 for an unnamed business. Optional `from_name` sets another display name, for example
-`"from_name":"Acme Team"` gives `Acme Team <you@egbe.app>`. The address is always
-your mailbox. Use the business's or product's name, or a real person's name only with
+`"from_name":"Acme Team"` gives `Acme Team <you@egbe.app>`. Omit `from_address`
+to send from the original address. Set `from_address` to the confirmed `data.alias`
+to make that address the sender and reply destination. Use the business's or product's name,
+or a real person's name only with
 their consent; never invent a person or claim to be another
 company, including Egbe itself unless the business belongs to the Egbe team. Up to 64 characters, without `@`, `<`, `>`, quotes or line breaks.
 
@@ -197,9 +214,8 @@ Returns the most recent messages (`uid`, `from`, `to`, `delivered_to`, `subject`
 The `uid` is a stable handle — pass it to read the full message.
 
 The founder can read this same mailbox without you, in the Dashboard's **Business
-inbox** (`/businesses/<ref>/inbox`, "Inbox" in the project sidebar). It
-lists the same messages and opens each one, read-only: there is no reply or
-compose control, so replies and sends still go through this skill. When you tell a
+inbox** (`/businesses/<ref>/inbox`, "Inbox" in the project sidebar). Use this skill to
+send replies or new messages. When you tell a
 founder who reads customer or support mail, say they can read it there, and ask
 before you send a reply on their behalf. Do not tell them the mailbox is
 unreadable to them.
