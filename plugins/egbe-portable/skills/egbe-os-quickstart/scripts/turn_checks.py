@@ -9,7 +9,9 @@ import http.client
 import json
 import os
 import re
+import runpy
 import selectors
+import shlex
 import ssl
 import stat
 import subprocess
@@ -261,13 +263,41 @@ OFFER_REPLY_DUE = (
     "this one and say there: what the loop does each cycle, why now (the verified result), when its first result can "
     'be checked, what stays with the founder, and one question asking whether to set it up. Naming a loop or saying '
     '"nothing is scheduled" is not an offer.')
+# Offer checks this turn opened: ledger, project folder.
+TURN_OFFERS = ".offers"
+OFFER_STOP = (
+    "If the release reached no new milestone, the founder refused, or this reply already covers it, only resolve, then "
+    "end with one short sentence on the result that does not mention loops. If an earlier offer still awaits the "
+    "founder's answer at a new milestone, say so in one sentence. Otherwise add only the offer or the "
+    "one-sentence reason for none, not the whole reply again. Unattended: send the full reply again. After a later release, resolve before you reply. Keep this reminder out of the reply.")
 OFFER_FRESH = 6 * 3600  # do not remind later sessions
 NO_OFFER = re.compile(r"(?i)none\b|not offered|no[ -]((new|useful) )?(loop|offer|fit|signal|mile)|$")
 
 
 def open_loop_offer(business, release):  # may raise OSError
     key = f"{LOOP_OFFER}{business}:{release}"
-    return key in {entry["key"] for entry in latest()} or record(key, "Business Loop offer", 1)
+    if key in {entry["key"] for entry in latest()}:
+        return True
+    opened = record(key, "Business Loop offer", 1)
+    if opened and (session := session_path()):
+        record(key, os.path.abspath(ledger_path()), 1, os.getcwd(), session + TURN_OFFERS)
+    return opened
+
+
+def turn_offer_reason(session):
+    """Offer checks left open, unless the founder refused by now; read once."""
+    try:
+        if not (opened := pending(session + TURN_OFFERS)):
+            return ""
+        os.unlink(session + TURN_OFFERS)
+        due = runpy.run_path(os.path.join(os.path.dirname(__file__), "egbe-curl.py"))["offers_due"]
+        keys = list(map(shlex.quote, due(opened)))
+    except (OSError, ValueError):
+        return ""
+    helper = shlex.join(["python3", "-I", os.path.abspath(__file__)])
+    return keys and (
+        f"{LOOP_OFFER_DUE} Opened this turn: {', '.join(keys[-MAX_LISTED_CHECKS:])}. In the project folder, run "
+        f"`{helper} resolve <check> \"<decision>\"`. {OFFER_STOP}")
 
 
 def is_offer(entry):
@@ -541,14 +571,14 @@ def codex_stop():
 
 
 def claude_hook():
-    """Arm, check or expire this Claude session's local handoff."""
+    """Arm, check or expire this Claude session's local handoff; ask for open loop offers."""
     event = read_hook_event()
     path = claude_setup_path(event.get("session_id"))
     if path is None or event.get("agent_id"):
         return 0
     name = event.get("hook_event_name")
     if name in ("UserPromptSubmit", "SessionEnd"):
-        for stale in path, path + HANDOFF_REPLY:
+        for stale in path, path + HANDOFF_REPLY, path + TURN_OFFERS:
             with suppress(OSError):
                 if private_directory(os.path.dirname(stale)):
                     os.unlink(stale)
@@ -559,13 +589,15 @@ def claude_hook():
         try:
             handoff_open = not event.get("stop_hook_active") and handoff_exit(pending(path))
         except (OSError, ValueError):
-            return 0
+            reason = handoff_open = None
         if handoff_open:
             reason = (
                 f"Egbe setup-handoff is {SETUP_HANDOFF_DUE}. Run `turn_checks.py status` for local checks and include "
                 "failed connector calls. Keep this reminder and its resolution out of the reply; closing the local "
                 "handoff needs no remote setup write.")
-        return block(reason)
+        offers = "" if event.get("stop_hook_active") else turn_offer_reason(path)
+        both = reason and offers and "The setup-handoff request above still applies in full."
+        return block(" ".join(filter(None, (reason, both, offers))))
     return 0
 
 

@@ -5,8 +5,10 @@ See Quickstart's references/connection.md for request tracing, HTTP exit
 codes, saved settings and recovery. Trace output excludes credentials and
 query strings. Recorded failures and due payment readbacks reach turn_checks.
 """
+from contextlib import suppress
 import os
 import json
+from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 import re
 from runpy import run_path
@@ -21,9 +23,11 @@ from uuid import UUID
 # Keep the installed catalog as published, even if the caller drops PYTHONDONTWRITEBYTECODE.
 sys.dont_write_bytecode = True
 
-try:
-    import turn_checks  # beside this script when installed
-except ImportError:  # a copy saved alone
+try:  # by path: `python3 -I` leaves this script's folder off the import path
+    turn_checks_spec = spec_from_file_location("turn_checks", Path(__file__).with_name("turn_checks.py"))
+    turn_checks = module_from_spec(turn_checks_spec)
+    turn_checks_spec.loader.exec_module(turn_checks)
+except (ImportError, OSError):  # a copy saved alone
     turn_checks = None
 
 try:
@@ -406,17 +410,21 @@ def loop_list(environment, business):
         return LOOKUP_UNAVAILABLE
 
 
+def routine_records(docs):
+    path = docs / "routines.json"
+    if not stat.S_ISREG(path.lstat().st_mode):
+        raise ValueError("not a regular file")
+    with path.open("rb") as stream:
+        body = stream.read(LOOKUP_MAX_BYTES + 1)
+    if len(body) > LOOKUP_MAX_BYTES:
+        raise ValueError("too large")
+    return json.loads(body)
+
+
 def project_loop_offers(docs, business):
     """Show the selected business's decision fields, without printing the source record."""
     try:
-        path = docs / "routines.json"
-        if not stat.S_ISREG(path.lstat().st_mode):
-            return LOOKUP_UNAVAILABLE
-        with path.open("rb") as stream:
-            body = stream.read(LOOKUP_MAX_BYTES + 1)
-        if len(body) > LOOKUP_MAX_BYTES:
-            return LOOKUP_UNAVAILABLE
-        records = json.loads(body)
+        records = routine_records(docs)
         offers = records.get("loop_offers", {}).get(business, {})
         reporting = records.get("product_reporting", {}).get(business, {})
         if len(offers) > LOOKUP_MAX_ITEMS:
@@ -444,6 +452,28 @@ def project_loop_offers(docs, business):
         return {"state": "missing"}
     except (OSError, ValueError, AttributeError, KeyError, TypeError, RecursionError):
         return LOOKUP_UNAVAILABLE
+
+
+def loops_refused(folder, business):
+    """The founder's saved answer forbids an offer."""
+    try:
+        records = routine_records(Path(folder, "egbe-docs"))
+    except (OSError, ValueError, RecursionError):
+        return False
+
+    def saved(record, field):  # one damaged record does not hide the other
+        with suppress(AttributeError):
+            return records.get(record, {}).get(business, {}).get(field)
+
+    return saved("recurring_work", "status") in ("declined", "paused") or saved("product_reporting", "enabled") is False
+
+
+def offers_due(opened):
+    """The offer checks turn_checks.py asks about at Stop: still open, and not refused by the founder as saved now."""
+    return [entry["key"] for entry in opened
+            if entry["key"] in {check["key"] for check in turn_checks.pending(entry["command"])}
+            and os.path.isdir(entry["detail"])  # the ledger shortens a long path; stay silent then
+            and not loops_refused(entry["detail"], entry["key"].split(":")[1])]
 
 
 def project_loop_plans(docs):

@@ -60,6 +60,10 @@ If you don't have an Egbe account yet, signing in creates one. Manage or disconn
   page, first sales or customer interviews you ran, and if so to suggest one
   fitting Business Loop. It adds a few lines to Claude's context, nothing else,
   and sends nothing anywhere.
+- **An end-of-turn check** (in `hooks/hooks.json`). If Claude is about to finish
+  without giving you the setup summary, or without deciding whether a new
+  release calls for a Business Loop, it is asked once to do so first. The check
+  runs on your computer and sends nothing anywhere.
 
 **In a project folder** in Claude Code, Claude also sets the project up for
 Egbe, which plain chats skip. It saves your project's Egbe key in the folder's
