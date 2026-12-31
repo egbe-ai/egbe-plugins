@@ -76,6 +76,16 @@ unverified, follow the cache-only replay in `egbe-os-product-market-research`
 or explain the gap and use individually verified examples. A dated sample's
 coverage cannot establish whether a competitor advertises today.
 
+When a creative idea builds on analytics, saved or new, give the measured
+finding with its population, period, filters and event definition, and label
+the idea as a hypothesis the numbers do not prove. In the same reply, state
+each of these limits that applies:
+
+- A crawler or internal-traffic filter does not show that the sessions it kept
+  are real people.
+- A session with no recorded activation does not show that the visitor did not
+  use the product.
+
 Explain significant choices through evidence, reasoning, uncertainty and their
 expected benefit. When data cannot settle a choice, expose the assumption and
 propose a proportionate check. Keep concrete decisions and outcomes in the task's

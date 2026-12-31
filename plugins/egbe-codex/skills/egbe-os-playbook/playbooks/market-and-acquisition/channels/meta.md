@@ -9,7 +9,9 @@ for targeting/creative contracts, construction and operation records.
 Explain who should notice the ad while browsing and why the problem or benefit
 matters now. A pain, desired outcome, identity or contrast can frame a creative
 hypothesis; choose the framing for the audience rather than treating these as
-a compulsory set of variants.
+a compulsory set of variants. When the hypothesis comes from analytics, state
+[what the numbers do and do not show](../../market-and-acquisition.md#work-from-the-projects-evidence)
+with it.
 
 Make the visual and opening message communicate a relevant reason to stop
 scrolling, then carry that promise into the destination. Adapt the composition

@@ -104,7 +104,8 @@ be reproduced offline.
 
 - A session may span visits. Per-session observations are unordered; cross-visit
   purchases require appropriate identity. Completion is a technical proxy, not
-  proof of useful quality. Reconcile signup with account records and payments
+  proof of useful quality; a missing completion event is not proof of non-use.
+  Reconcile signup with account records and payments
   with provider-confirmed records using the owning capabilities.
 - Only signup-completion events count as signup proxies; account-page visits and
   signup-page visits without intent events are separate. Keep users, attempts,

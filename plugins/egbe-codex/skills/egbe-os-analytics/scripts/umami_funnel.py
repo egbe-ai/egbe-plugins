@@ -815,7 +815,7 @@ def analyze(rows, args, event_data_status=None):
     for k in order:
         print(f"  {k:22s} {funnel.get(k, 0):6d}  ({funnel.get(k, 0) * 100 / n:.1f}%)")
     print("  * execution/signup completion events are technical proxies; "
-          "reconcile with domain outcome and ground truth")
+          "reconcile with domain outcome and ground truth; a missing one is not proof of non-use")
     print("  engaged = another distinct page, non-ambient custom event, or scroll+time "
           "beacons; activity proxy, not purchase intent")
     print(f"repeat execution-completion sessions: {repeat_completions or '{}'}")
@@ -840,6 +840,7 @@ def analyze(rows, args, event_data_status=None):
                    "execution_completed*": {
                        "kind": "technical_proxy",
                        "reconcile_with": "domain_outcome",
+                       "absence_proves_non_use": False,
                    },
                    "signup_completed*": {
                        "kind": "completion_event_proxy",
