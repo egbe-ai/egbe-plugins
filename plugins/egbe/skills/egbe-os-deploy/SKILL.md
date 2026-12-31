@@ -194,9 +194,21 @@ Every DB-backed route must ship an idempotent schema initializer or migration wi
   lookups target the intended schema. Start with an empty project schema for a
   first deploy or the schema and migration state you are upgrading from.
   Verify the expected schema changes and that rerunning preserves the test rows.
-  If you lack a representative test database, record this check as unverified
-  and use the [deploy ticket](#check-status-list-logs) to follow any authorized
-  deployment.
+  Do not install PostgreSQL or another system package (`apt-get`, `brew`,
+  `sudo`) for this check, and never test against the attached database: your
+  account's apps share it. Without a test server already available, use PGlite
+  (Postgres inside Node): add dev dependencies `@electric-sql/pglite` and
+  `@electric-sql/pglite-socket`, then run
+  `node_modules/.bin/pglite-server --port=<free port> --max-connections=10 --include-database-url --exit-after-run --run "<setup> && <migrate> && <migrate>"`.
+  The commands share one empty in-memory database through `DATABASE_URL`.
+  PGlite ignores the login user and stays superuser, so `<setup>` must create
+  the role and schema, then run `SET ROLE` and `SET search_path`; both carry
+  over to later connections. Confirm them with
+  `select current_user, current_schema()`.
+  If you still lack a representative test database (for example, the npm
+  install is refused too), tell the founder once what is missing, record this
+  check as unverified, continue, and use the
+  [deploy ticket](#check-status-list-logs) to follow any authorized deployment.
 - Keep schema setup in the deployable product repo, not only in local notes or
   one-off terminal history.
 - Let routes degrade gracefully when optional demo, activation, onboarding, or

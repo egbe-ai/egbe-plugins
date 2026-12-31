@@ -133,6 +133,8 @@ only when password recovery or separate email verification is required.
 ## Sources Of Truth
 
 - Use the Egbe OS `egbe-os-deploy` skill for attached Postgres and deployment.
+  To test migrations, follow its “Product schema contract”; do not install
+  PostgreSQL or other system packages.
 - Use the live Egbe OS `auth` capability skill for Google identity. Products
   keep no Google client secret and browser code never receives `OS_API_KEY`.
 - Use the Egbe OS `egbe-os-mail` skill for email delivery when the selected auth flow
