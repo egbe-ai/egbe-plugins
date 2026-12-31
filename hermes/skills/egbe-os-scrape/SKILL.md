@@ -213,7 +213,7 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
   -H 'Idempotency-Key: places-ramen-tokyo-v1' \
   -H 'Content-Type: application/json' \
   -d '{"actor":"compass/crawler-google-places","input":{"searchStringsArray":["ramen Tokyo"],"maxCrawledPlacesPerSearch":50},"sync":false,"timeout_seconds":600,"max_charge_usd":0.40}'
-# -> data: {run_id, status, dataset_id}
+# -> data: {run_id, status, dataset_id, next_step}
 
 # 2. poll
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/scrape/apify/runs/<run_id>" -s
@@ -221,6 +221,11 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
 # 3. read rows once SUCCEEDED
 OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-curl.py" --egbe-request "/scrape/apify/datasets/<dataset_id>?limit=50" -s
 ```
+
+For the next rows, raise `offset` by `limit` (`?limit=50&offset=50`) until two
+pages in a row are empty: empty rows are skipped, so one short or empty page may
+not be the last. To keep a wide dataset small, name the row fields you need, one
+of them present in every row: `&fields=title,url`.
 
 ## Run limits
 
