@@ -52,8 +52,10 @@ business's `recurring_work` entry is `declined` or `paused` or its
 `product_reporting` entry has `enabled: false`. Wait until they ask.
 Otherwise:
 
-- If an active or `accepted` loop covers the goal, don't offer a new one. Record
-  the milestone in that loop's plan and offer to continue it at its next
+- If an active or `accepted` loop covers the goal, don't offer a new one. Read
+  its plan and newest saved results; the definition does not show what was
+  already run. Record the milestone in that plan and offer to continue from the
+  latest result: a prerequisite it left open comes first, otherwise the next
   checkpoint. If its entry still has `"save": "pending"` and this connection
   can save loops, save it first; the acceptance needs no new agreement.
 - If the founder declined or paused this loop, don't offer it again unless they

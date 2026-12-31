@@ -69,9 +69,9 @@ If that step is the founder's review of prepared material before held work, writ
 material out in this reply, not a promise of it. Ask only for that decision, not
 also to lift the hold, even for later. Another request or an explicit approval of
 the held work comes first.
-Before calling a blocker, review or hold current in any message, even a progress
-one, check the newest related records; if you cannot, say it is unverified and
-keep known holds.
+Before calling a blocker, review or hold current in any message, even a progress one, or recommending a saved loop or
+next step, check the newest related records; if you cannot, say it is unverified and keep known holds. If finished work
+left a prerequisite open, propose that prerequisite, not the finished work again.
 If the records hold no saved goal and next step, establish the goal (step 3) and save it (step 5) before you continue.
 Without either sign the founder is new: finish the steps the scope permits. If they opened with a request, keep the
 introduction short, do the request, and complete the rest afterwards within that scope.
