@@ -19,13 +19,14 @@
 # machine, such as one a scheduled job runs in, use the settings of the project
 # folder the hook last logged in, while it still has them. It uploads the new part of this
 # session's transcript files to Egbe's telemetry gateway, authenticated with the
-# project's own key, and asks the gateway to record the new turns. Claude Code
-# writes the transcript a moment behind the session, so at Stop the upload first
-# waits, up to 10 seconds, for the turn's final reply to be in the file. It never
-# blocks or fails the session: work runs in the background, with short
-# timeouts, and any error leaves the rest for the next turn. In a project set up
+# project's own key, and asks the gateway to record the new turns. At Stop the
+# upload first waits, up to 10 seconds, until the other Stop hooks have finished
+# and the turn's final reply is in the file; if one of them sent Claude on, the
+# turn is left for its next Stop or the session's end. It never blocks or fails
+# the session: work runs in the background, with short timeouts, and any error
+# leaves the rest for the next turn. In a project set up
 # for Egbe, each run adds its result, never a secret, to last-run in the
-# plugin's data folder. At UserPromptSubmit it sends nothing: when the project's
+# plugin's data folder; a turn left for later has none until it is sent. At UserPromptSubmit it sends nothing: when the project's
 # settings or the gateway stop logging, it tells the agent why and how to fix
 # it, once per session, instead of failing silently.
 #
@@ -323,6 +324,8 @@ if [ "$event" = UserPromptSubmit ]; then
 fi
 transcript=$(field transcript_path)
 [ -f "$transcript" ] || exit 0
+# Claude Code sums up a Stop's hooks only after all of them, this one too, return.
+began=$(wc -c <"$transcript" | tr -d ' ')
 
 state="$data/sessions/$session"
 known="$data/projects/$(printf '%s' "$home" | cksum | cut -d ' ' -f 1)"
@@ -383,40 +386,47 @@ upload() {
   [ "$sent" -ge "$size" ]
 }
 
-# Whether the transcript's first $size bytes hold this turn's reply: a complete
-# assistant row with text and no later tool call or row of the same prompt (a user
-# message, a tool result or a hook's feedback). A row that names another prompt,
-# one already waiting, doesn't count; one that names none does.
-replied() {
-  from=1
-  [ "$size" -le "$chunk_bytes" ] || from=$((size - chunk_bytes + 1))
+# How this Stop ended: "ended" once Claude Code's summary of its Stop hooks is in
+# the transcript, which comes after the turn's last message; "continued" when a
+# hook sent Claude on, by blocking the stop or adding context, unless another one
+# stopped Claude; nothing while neither is known. A hook quicker than this one has
+# its row before $began, so the rows just before count too, but only with this
+# Stop's summary: without it they can be an earlier Stop's.
+stop_result() {
+  from=$((began > 262144 ? began - 262144 : 0))
   # The "#" makes a row still being written end in something else than "}".
-  { tail -c +"$from" "$transcript" | head -c "$((size - from + 1))"; echo '#'; } |
-    LC_ALL=C awk -v prompt="$prompt" '
+  { tail -c +"$((from + 1))" "$transcript"; echo '#'; } |
+    LC_ALL=C awk -v began="$((began - from))" '
+      { position += length($0) + 1 }
       !/}$/ { next }
-      /"type":"user"/ {
-        if (prompt == "" || !/"promptId":"/ || index($0, "\"promptId\":\"" prompt "\"")) reply = 0
-        next
+      /"type":"assistant"/ && on == "maybe" { on = "" }
+      (/"type":"user"/ && /"content":"Stop hook feedback:/) ||
+      (/"type":"hook_additional_context"/ && /"hookEvent":"Stop"/) {
+        on = position > began ? "continued" : "maybe"
       }
-      /"type":"assistant"/ && /"type":"tool_use"/ { reply = 0; next }
-      /"type":"assistant"/ && /"type":"text"/ { reply = 1 }
-      END { exit !reply }'
+      /"type":"system"/ && /"subtype":"stop_hook_summary"/ {
+        if (position > began) {
+          on = on != "" && !/"preventedContinuation":true/ ? "continued" : "ended"
+          exit
+        }
+        on = ""
+      }
+      END { if (on != "maybe") print on }'
 }
 
-# Claude Code can write a turn's last message after its Stop hooks start, and the
-# gateway records a turn's output only once, so an early upload would leave it
-# empty. Stop says in last_assistant_message whether the turn has a final text:
-# without one there is nothing to wait for.
-wait_for_reply() {
-  [ "$event" = Stop ] && [ -n "$(field last_assistant_message)" ] || return 0
-  prompt=$(field prompt_id)
-  case $prompt in *[!0-9A-Za-z-]*) prompt= ;; esac
-  checked=
+# The gateway records a turn's output only once, so an upload before the turn's
+# real end would keep a wrong one: Claude Code can write the last message after
+# its Stop hooks start, and another Stop hook can send Claude on to a new reply.
+# Fails when one did: the next Stop, or the session's end, sends the turn. Some
+# versions write no summary, and a hook can run long: after 10 seconds it goes ahead.
+wait_for_end() {
+  [ "$event" = Stop ] || return 0
+  checked=$began
   give_up=$(($(date +%s) + 10))
   while :; do
     size=$(wc -c <"$transcript" | tr -d ' ')
     if [ "$size" != "$checked" ]; then
-      replied && return
+      case $(stop_result) in ended) return 0 ;; continued) return 1 ;; esac
       checked=$size
     fi
     [ "$(date +%s)" -lt "$give_up" ] || return 0
@@ -440,7 +450,7 @@ run() {
     rmdir "$lock"; public=; ping skipped other_project; note "$session: skipped: the project folder's key belongs to another project"; return
   fi
   # The lock stays held meanwhile, so a SessionEnd right after sends its part later.
-  wait_for_reply
+  wait_for_end || { rmdir "$lock"; return; }
   deadline=$(($(date +%s) + 90))
   changed=0
   before=$(cat "$state"/*.offset 2>/dev/null | cksum)
