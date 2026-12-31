@@ -179,12 +179,15 @@ Schema discovery is limited to reduced `information_schema.tables`
 tables this check rejects.
 
 A rejected query returns 403 `database_read_query_unsupported` without running
-it. Rewrite it with plain tables and built-in expressions. If a table stays
-refused, read the other tables that can help answer the question and use what
-they show. If the needed data lives only in an ineligible table or view, report
-that data as unavailable and its value as unknown, not as zero or absent. Do not
-look for another key or admin credentials, and do not write or copy data to work
-around the check.
+it. When a table causes it, `refused_tables` names that table and
+`readable_tables` names the others in the same query that this key can read:
+query those next and use what they show. Read any `unchecked_tables` on their
+own. Without these fields follow the message: rewrite an unsupported expression
+with built-in ones, or leave out a table outside this project's schema. If the
+needed data lives only in an ineligible table or view, report that data as
+unavailable and its value as unknown, not as zero or absent. Do not look for
+another key or admin credentials, and do not write or copy data to work around
+the check.
 
 ### When a read is unavailable
 
