@@ -160,9 +160,11 @@ For a series with one character or product:
 1. Settle one master image with the founder first.
 2. Send that same master with every request, not the previous result: drift adds up.
 3. Use `gpt-image-2.6-sunburst`, and name in the prompt what must not change.
-4. Compare each result with the master. Small details can still drift. When the
-   subject must be identical, generate only the backgrounds and place one cutout
-   of it on each.
+4. Compare each result with the master before you call the series done. Small
+   details can still drift. If a required detail changed, redo that image from the
+   master, within the agreed number of images; otherwise tell the founder which
+   image differs and how. When the subject must be identical, generate only the
+   backgrounds and place one cutout of it on each.
 
 GPT Image can ignore `size` on edits and copy the reference's shape instead. Name
 the shape in the prompt too (`Wide landscape 3:2 image.`) and check the result.
