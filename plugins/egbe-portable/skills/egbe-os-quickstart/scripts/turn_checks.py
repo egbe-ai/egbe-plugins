@@ -219,15 +219,15 @@ def record(key, command, code, detail=None, path=None):
 SETUP_HANDOFF = "setup-handoff"
 SETUP_HANDOFF_DUE = (
     "owed: give verified setup state and open items. State the grounded goal or ask one goal question and say what "
-    "you will prepare. Give a concrete next step and deliverable. If access blocks setup, give the recovery step. "
-    "Before sending, resolve it with both as the reply names them (if the founder declined questions, the step's "
-    "purpose as the priority): "
+    "you will prepare. If saved results show finished work, say so separately with any founder decision. Give a concrete next "
+    "step and deliverable. If access blocks setup, give the recovery step. Before sending, resolve it with both as the "
+    "reply names them (if the founder declined questions, the step's purpose as the priority): "
     '`resolve setup-handoff "<priority or goal question>" "<next step and deliverable>"`')
-# Beside the ledger, which `clear` may delete before Stop. Words compare by 5-letter stems.
+# Beside the ledger, which `clear` may delete. Words compare by 5-letter stems.
 HANDOFF_REPLY = ".handoff-reply.json"
 HANDOFF_FILLER = {"about", "after", "befor", "deliv", "first", "prepa", "prior", "quest", "their", "which", "would"}
-# A part counts in a sentence that hands it off now: a forward cue, no past or negated framing (English, Russian).
-# Russian cues are present or future forms; "existing" is history unless the sentence says next or will.
+# A part counts in a sentence that gives it now: a forward cue, no past or negated framing.
+# Russian cues are present or future; "existing" is history unless it says next or will.
 HANDOFF_NOW = re.compile(
     r"\b(?:next|will|now|start|priority|goals?|focus|plan|recommend|сейчас|теперь|дальше|"
     r"далее|затем|следующ\w*|приоритет\w*|цел[ьи]|план(?:а|ы|ирую|ируем)?|начн(?:у|[её]м)|"
@@ -921,8 +921,8 @@ def main(argv=None):
         path, both, closed, note = None, None, True, "resolved: " + "; ".join(parts)
         if key == SETUP_HANDOFF:
             if len(parts) < 2 or not all(parts) or parts[0].casefold() == parts[1].casefold():
-                warn("setup-handoff needs two parts; setup state alone does not resolve it. "
-                     "Before sending, " + SETUP_HANDOFF_DUE.split("Before sending, ")[1])
+                warn("setup-handoff needs two parts; setup state alone does not resolve it. " +
+                     SETUP_HANDOFF_DUE[SETUP_HANDOFF_DUE.index("Before sending"):])
                 return 2
             scoped = session_path()
             if scoped and handoff_exit(latest(scoped)) is not None:

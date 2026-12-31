@@ -154,6 +154,8 @@ copies.
    - the verified connection state;
    - each failed or pending step, including any returned `open_steps`;
    - the grounded goal, or one easy goal question and what you will prepare;
+   - if saved results show finished earlier work, what finished and any
+     decision the founder recorded there;
    - one concrete next step and what it will deliver. If access blocks all
      further work, give the step that restores it.
 
