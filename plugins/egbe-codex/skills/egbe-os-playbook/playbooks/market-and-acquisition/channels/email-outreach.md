@@ -30,7 +30,9 @@ and evidence intact, and wait for approval before any contact or scheduling.
 ## Recipient and source coverage
 
 Identify whose role, situation and ability to act make the message relevant to
-the test. Reuse research and an existing suitable list. With
+the test. Qualify candidates as in
+[Choosing whom to contact](../../market-and-acquisition.md#choosing-whom-to-contact).
+Reuse research and an existing suitable list. With
 `egbe-os-apollo-lead-finder`, choose Apollo, Places or another available source
 for its actual coverage; a local business audience may be poorly represented in
 a B2B people database. Inspect a small sample for relevance before paying to

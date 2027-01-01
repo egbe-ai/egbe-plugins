@@ -771,7 +771,7 @@ Does: Collect and analyze product-market evidence for a bounded research assignm
 
 ### Market and acquisition
 
-When: Find a product direction, investigate customers and demand, prepare content for a chosen channel, choose or run an acquisition test, or decide what its results justify next.
+When: Find a product direction, investigate customers and demand, choose whom to contact, prepare content for a chosen channel, choose or run an acquisition test, or decide what its results justify next.
 
 Project copy: `egbe-docs/playbooks/market-and-acquisition.md`
 
