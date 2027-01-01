@@ -5,7 +5,9 @@ Use the usual authenticated OS client. Every write except preview needs a fresh
 **same** key and unchanged body. On 409 read current state before reconciling.
 Do not place credentials in a request body. Founder connection or workspace
 with `loops`, `routines`, `git` required. Only a founder connection can activate,
-resume, manually start or reconcile a turn. In paths replace `{id}` with the stable
+resume, manually start or reconcile a turn. A workspace's saved key gets 403: send
+the same request with `egbe_write`, or ask the founder to connect you from the Egbe
+Connect page. In paths replace `{id}` with the stable
 slug for the responsibility (not `mine/`, not `options`).
 
 ## Configure

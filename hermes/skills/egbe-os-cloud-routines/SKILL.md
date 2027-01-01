@@ -83,9 +83,10 @@ Use the verified business's authenticated OS connection or `egbe_read` / `egbe_w
 ## Agree and activate
 
 Check `canExecute` in the options. If false, use this connection for preparation
-only; ask the founder to switch to their authenticated owner connection for
-execution. Do not request a pasted key. The cloud agent uses the project's
-ordinary OS access, not a restricted copy of the local connection.
+only. Execute through `egbe_write` if `egbe_read` of the options shows
+`canExecute: true`; else ask the founder to connect you from the Egbe Connect page. Do not request a
+pasted key. The cloud agent uses the project's ordinary OS access, not a
+restricted copy of the local connection.
 
 Explain in founder language the outcome, evidence, when each role acts, what can change, limits and stop conditions, model/effort and likely cost, how to check results and whether session logging is enabled. Recommend a supported model and effort per role; justify a more expensive option. A recommendation, saved method, existing local logging or approval of a trial is not authorization for continuing cloud work. Ask only for missing decisions. Do not copy secrets into plans or evidence.
 
