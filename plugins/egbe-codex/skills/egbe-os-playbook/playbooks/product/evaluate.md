@@ -36,7 +36,7 @@ that would help judge later runs is a proposal for the founder to accept; it
 does not judge results already collected. When the founder accepted a milestone
 for such a run, check each of its parts as written: it is met only if all are.
 Report the real-customer goal separately; simulated or internal results do not
-count toward it. For example:
+count toward it, even when they exceed its number. For example:
 
 - No criterion agreed for an internal trial of a booking flow: "Eight of the ten
   team members booked a slot without help, so the flow works for people who

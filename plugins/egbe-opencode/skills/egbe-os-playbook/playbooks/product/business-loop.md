@@ -238,6 +238,14 @@ next transition forward in the same plan. Close the cycle when the goal is met,
 the hypothesis is deliberately revised, or stopping is agreed—not merely when
 implementation passes, and not by repeating work until a target happens to occur.
 
+Before you save a status or report a target as met, check whose results it
+counts. Results from simulated visitors, test payments or internal use do not
+meet a customer goal, even when they exceed its number, and that number is not
+their pass mark. Judge them only against a milestone the founder accepted for
+that run, apart from the customer goal. Give the same status in the plan and the
+reply, for example: "Test bookings: 12, no milestone agreed. Customer goal: 0 of
+10 paid bookings, open."
+
 Retain the focus while its reasons hold. Reconsider it when results, constraints,
 customer harm or a meaningful market change alter the choice; explain the reason
 and preserve the earlier hypothesis and interpretation. No new signal may mean
