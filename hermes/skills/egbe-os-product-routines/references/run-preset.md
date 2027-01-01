@@ -15,6 +15,16 @@ loop could carry forward. Examples of such milestones:
   the founder ran;
 - the first signups, replies or sales arrive.
 
+An order, signup or reply that the founder or you made is not a first one, but
+it can prove that payments or sign-in first work in the live product.
+A first sale needs a confirmed completed purchase. An order confirmation email
+confirms receipt of the order. Verify that the purchase completed before making
+the first-sale offer. A pending payment, an order canceled after a payment
+failure, or an unpaid draft invoice leaves the sale unverified regardless of
+who placed the order. Count a verified first purchase
+with an unnamed buyer as a customer sale unless the available evidence points
+to self-use or a test.
+
 A milestone counts once you have verified it or the founder confirms a result
 they observed, for example payments they saw in their Stripe dashboard. A plan
 or draft is not a milestone. A record that calls itself a test, sample or
