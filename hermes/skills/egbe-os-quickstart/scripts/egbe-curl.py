@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 from runpy import run_path
 import shlex
+import shutil
 import stat
 import subprocess
 import sys
@@ -670,6 +671,33 @@ def connection_headers(url, settings_file=None):
         return {}
 
 
+def missing_remote(remote, trace, arguments, environment):
+    """A recovery hint if Git's record of its failed run (`trace`) shows a remote name this repository lacks, else None.
+
+    Names only remotes that resolve to `remote`: others may hold credentials."""
+    failed = re.search(r"\"msg\":\"'([\w.-]+)' does not appear to be a git repository\"", trace)
+    verb = next((at for at, word in enumerate(arguments) if word in {"push", "fetch", "pull", "ls-remote"}), None)
+    if not failed or verb is None or failed[1] not in arguments:
+        return None
+
+    def git(*command):
+        result = subprocess.run(["git", *arguments[:verb], *command], env=environment, stdin=subprocess.DEVNULL,
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, errors="replace")
+        return None if result.returncode else result.stdout.splitlines()
+
+    configured = git("remote")
+    if configured is None or failed[1] in configured:
+        return None
+    matching = [name for name in configured if all(
+        git("remote", "get-url", *push, "--all", name) == [remote] for push in ((), ("--push",)))]
+    # Not the bare URL: Git may rewrite it (`insteadOf`), which the skill's destination check of a remote catches.
+    recovery = (f"rerun with '{matching[0]}', which points there" if matching else
+                "check the folder and its 'egbe' remote: its fetch and push URLs are not both that one" if "egbe" in configured else
+                "set up and check the 'egbe' remote as the Git skill shows, then rerun with it")
+    return (f"egbe-git: this repository has no remote named '{failed[1]}', and the URL after --egbe-git does not replace "
+            f"it. If this was meant for {remote}, {recovery}. Otherwise do not change its destination.")
+
+
 def start(program, arguments, environment, advice):
     """Run a program with the loaded settings and return its exit code; a failed start names itself, not the settings."""
     try:
@@ -707,8 +735,23 @@ def run_git(arguments):
         variable = f"EGBE_GIT_HEADER_{index}"
         git_environment[variable] = name + ": " + value
         options.append(f"--config-env=http.{remote}.extraHeader={variable}")
-    code = start("Git", ["git", *options, *git_arguments], git_environment,
-                 "check that Git 2.31 or later is installed and allowed to run here")
+    # A private folder: a background Git process that outlives this run cannot recreate the record in it.
+    try:
+        folder = tempfile.mkdtemp(prefix="egbe-git-")
+    except OSError:
+        folder = None  # no writable temporary folder: no record, so no hint
+    record, trace = Path(folder, "trace") if folder else Path(os.devnull), ""
+    try:
+        # A caller's own GIT_TRACE2_EVENT stays in force; then there is no hint either.
+        code = start("Git", ["git", *options, *git_arguments], {"GIT_TRACE2_EVENT": str(record), **git_environment},
+                     "check that Git 2.31 or later is installed and allowed to run here")
+        with suppress(OSError):
+            trace = record.read_text(encoding="utf-8", errors="replace") if code else ""
+    finally:
+        if folder:
+            shutil.rmtree(folder, ignore_errors=True)
+    if hint := missing_remote(remote, trace, git_arguments, git_environment):
+        print(hint, file=sys.stderr)
     while git_arguments[:1] == ["-C"]:
         git_arguments = git_arguments[2:]
     if code == 0 and git_arguments[:1] == ["push"] and not {"-n", "--dry-run"}.intersection(git_arguments):

@@ -163,10 +163,13 @@ OS_AGENT_NAME="<your agent name>" python3 "<installed-quickstart>/scripts/egbe-c
 git rev-parse HEAD
 ```
 
-`--egbe-git <remote> <git arguments>` loads `OS_URL` and `OS_API_KEY` from
-`.env.local` like `--egbe-request`, accepts only a remote under that URL's
+The URL after `--egbe-git` only selects where the key is sent. Git pushes to the
+remote named after `push`, so name the verified one; `origin` may not exist.
+
+`--egbe-git <URL> <git arguments>` loads `OS_URL` and `OS_API_KEY` from
+`.env.local` like `--egbe-request`, accepts only a URL under `OS_URL`'s
 `/git/http/`, and passes each header to Git with
-`--config-env="http.<remote>.extraHeader=<variable>"`: the bearer token plus the
+`--config-env="http.<URL>.extraHeader=<variable>"`: the bearer token plus the
 same connection headers as Egbe requests, so Dashboard keeps showing this agent.
 Without `OS_AGENT_NAME` or its saved connection ID it prints one `egbe-git:` notice
 and Git still runs as an unidentified connection; a saved ID or nickname that is
