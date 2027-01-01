@@ -64,6 +64,10 @@ If you don't have an Egbe account yet, signing in creates one. Manage or disconn
   without giving you the setup summary, or without deciding whether a new
   release calls for a Business Loop, it is asked once to do so first. The check
   runs on your computer and sends nothing anywhere.
+- **A missing-file hint** (in `hooks/hooks.json`). When a command or file read
+  names an Egbe skill file that the plugin doesn't install, Claude is told how to
+  read it through the connector (Claude Code 2.1.9 or later). It checks only
+  whether the file exists on your computer and sends nothing anywhere.
 
 **In a project folder** in Claude Code, Claude also sets the project up for
 Egbe, which plain chats skip. It saves your project's Egbe key in the folder's

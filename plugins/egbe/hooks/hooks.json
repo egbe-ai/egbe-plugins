@@ -10,6 +10,16 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "matcher": "Bash|Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "# Runs before every Bash and Read call, so leave at once unless the call names this plugin's skills.\ni=$(head -c 262144)\nroot=\"${CLAUDE_PLUGIN_ROOT}/skills/egbe-os-\"\ncase $i in *\"$root\"*) ;; *) exit 0 ;; esac\n# The call's skill paths, without the root. Where a shell expansion or the text after a closing\n# quote continues the name, only its folder is certain; a path cut by the size limit is dropped.\npaths=$(printf '%s' \"$i\" | root=$root LC_ALL=C awk '\n{ t = t $0 }\nEND {\n  r = ENVIRON[\"root\"]\n  while (k = index(t, r)) {\n    t = substr(t, k + length(r))\n    match(t, /^[A-Za-z0-9._\\/-]*/)\n    if (RLENGTH == length(t)) exit\n    p = substr(t, 1, RLENGTH)\n    if (substr(t, RLENGTH + 1) ~ /^([$`*?{[]|(\\047|\\\\\")[A-Za-z0-9._$`*?{[-])/) { if (!sub(/\\/[^\\/]*$/, \"/\", p)) p = \"\" }\n    sub(/[.\\/]+$/, \"\", p)\n    if (p != \"\" && length(p) < 200 && p !~ /\\.\\./ && !(p in seen)) { seen[p]; print p }\n    t = substr(t, RLENGTH + 1)\n  }\n}' 2>/dev/null)\n# Loops over lines without word splitting, which zsh doesn't do. No `case` inside $( ): macOS's bash 3.2\n# can't parse it, and a shell syntax error exits 2, which would block every call.\ncalls=\nn=0\nwhile read -r p && [ $n -lt 3 ]; do\n  [ -z \"$p\" ] || [ -e \"$root$p\" ] && continue\n  n=$((n + 1))\n  case $p in */*) file=${p#*/} ;; *) file=SKILL.md ;; esac\n  case ${file##*/} in *.*) ;; *) file=$file/ ;; esac\n  calls=\"$calls egbe_skill(name=\\\\\\\"egbe-os-${p%%/*}\\\\\\\", resource=\\\\\\\"$file\\\\\\\")\"\ndone <<EOF\n$paths\nEOF\n[ -n \"$calls\" ] || exit 0\nprintf '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"%s\"}}\\n' \"The Egbe plugin does not install every skill file, and this call names a path it does not have. To read it, use the Egbe connector instead of searching the disk:$calls. If Egbe does not know that name, pass an empty resource to list the skill's files. To run or copy a file instead, get it as its skill's instructions say.\"\nexit 0",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "Stop": [
