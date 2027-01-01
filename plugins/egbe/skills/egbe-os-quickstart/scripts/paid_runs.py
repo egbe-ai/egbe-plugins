@@ -5,10 +5,13 @@ metered calls, such as web search, are not checked here. egbe-curl.py loads this
 file by path, so the check also holds under `python3 -I`; it is a separate file
 because a connector workspace receives each file in one size-limited page. The
 connector's `egbe_write` (os/app/agent_mcp.py) loads this file too.
+
+`no_key_hint` is here for the same page limit: egbe-curl.py has no room left (#7406).
 """
+import os
 import re
 import sys
-from urllib.parse import unquote
+from urllib.parse import quote, unquote, urlsplit
 
 RUN = re.compile(r"/research|/scrape/[^/]+/(?:run|raw/run(?:-sync)?)|/tools/apify/run(?:-sync)?")
 # curl options whose value is the next word, or for a short one also the rest of its own word.
@@ -99,3 +102,34 @@ def spread(arguments):
         index += 1
     posts = any(word.upper() in {"POST", "--REQUEST=POST"} or word.partition("=")[0] in BODY_OPTIONS for word in split)
     return split + ["-X", "POST"] if posts and {"--next", "-:"} & set(split) else split
+
+
+# Headers that hold no credential, including an empty Authorization (an unset `$OS_API_KEY`). Any other one may, so a
+# request with it gets no hint.
+KEYLESS_HEADER = re.compile(r"(?i)(accept|content-type|idempotency-key|prefer|user-agent|x-egbe-(agent-name|business|"
+                            r"connection-id|payment-probe(-id)?|request-id|workspace-name))\s*:|"
+                            r"authorization\s*:\s*(bearer\s*)?$")
+CURL_CONFIGS = (".curlrc", "curlrc", "_curlrc", ".config/curlrc")
+
+
+def sent_no_key(args, arguments, url):
+    """Whether a traced request surely carried no credential.
+
+    `args` is the curl command that ran, `arguments` the caller's part of it. Options such as `-u` or `-K` are not
+    traced (`egbe_destinations` in egbe-curl.py), which leaves headers, the URL's user part and curl's own config."""
+    if args[1:2] != ["--disable"]:
+        folders = (os.environ.get("CURL_HOME"), os.environ.get("XDG_CONFIG_HOME"), os.path.expanduser("~"))
+        if any(os.path.lexists(os.path.join(folder, name)) for folder in folders if folder for name in CURL_CONFIGS):
+            return False
+    return "@" not in urlsplit(url).netloc and not any(
+        arg.startswith("--header=") or before in {"-H", "--header"} and not KEYLESS_HEADER.match(arg)
+        for before, arg in zip(["", *arguments], arguments))
+
+
+def no_key_hint(args, arguments, url, status, request_id, base):
+    """The line that explains Egbe's 401 to a request without a key and names the saved request, else ""."""
+    if status != "401" or request_id == "-" or not sent_no_key(args, arguments, url):
+        return ""
+    path = urlsplit(url).path[len(base.path) if base else 0:].lstrip("/")
+    return ("egbe-curl: no key was sent, so this 401 says nothing about the saved key. To send it: --egbe-request "
+            f"{quote('/' + path, safe='/%:@')} (add your query and options)\n")

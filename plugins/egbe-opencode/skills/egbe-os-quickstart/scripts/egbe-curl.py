@@ -611,7 +611,8 @@ def run_traced(args, arguments, url, release_connection=None, *, project_base=No
     except OSError:
         separate = True
     sys.stdout.flush()
-    line = trailer(status, request_id, method, url, catalog_release())
+    no_key = paid_runs.get("no_key_hint", lambda *_: "")(args, arguments, url, status, request_id, project_base)
+    line = no_key + trailer(status, request_id, method, url, catalog_release())
     if code in (0, 22) and request_id != "-" and advisory:
         line = (
             f"egbe-curl: {CATALOG_NOTICES[advisory]}. For a shell-installed catalog, run Quickstart's "
@@ -632,7 +633,7 @@ def run_traced(args, arguments, url, release_connection=None, *, project_base=No
         )
         payment_due = state == "due" and method == "POST"
         label = f"egbe-curl {method} {path}"
-        detail = f"HTTP {status}"
+        detail = f"HTTP {status}" + (no_key and ", no key sent")
         if payment_due and code != 0:
             detail += ". The payment action succeeded before the reply was interrupted. Read its result before retrying."
         turn_checks.record(label, label, code, detail)
