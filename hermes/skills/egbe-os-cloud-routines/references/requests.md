@@ -55,11 +55,11 @@ Under `/routines/{id}`:
   Funding alone does not resume a paused routine. Check the queue first.
   For scheduled work, `lateSeconds` measures delay from the first covered
   check until the worker claimed it, including time queued behind other roles.
-- `POST /runs` with active `revision` and `role` queues a real turn. `POST /runs/{run}/cancel` stops just that turn.
+- `POST /runs` with `{"revision":1,"role":"writer"}` queues a real turn. Take both from the active agreement (`active.revision`, `active.bindings`); the role is `default` only when it names none. `POST /runs/{run}/cancel` stops just that turn.
   Until `started` is set the worker is preparing. If setup failed, fix the cause and resume the approved revision; check the queue before
   requesting a new turn. If the agreed model is unavailable, propose a revision
   rather than silently switching models.
-- `POST /pause` **without a body** freezes pending work and requests termination of running work. Verify the stop and reconcile any interrupted activity. `POST /resume` takes the paused active revision. `DELETE` retires the routine, keeping audit history. Pausing cannot undo actions already sent.
+- `POST /pause` **without a body** freezes pending work and requests termination of running work. Verify the stop and reconcile any interrupted activity. `POST /resume` with `{"revision":1}` resumes the paused active revision (`active.revision` in `GET /routines/{id}`); start a run only after it succeeds. `DELETE` retires the routine, keeping audit history. Pausing cannot undo actions already sent.
 - **From the cloud role only**, when authorized and the whole assignment's stop condition is verified, first save and verify the evidence. Then `POST /pause` with `{"afterCurrentRun":true,"runId":"<current run ID>","reason":"<verified stop and evidence reference>"}`. Use the ID in this turn's assignment. `pausePending` is a request, not a confirmed stop. On rejection check status; never fall back to interrupting the run.
 - `pauseRequested` records the request even if interrupted. Only `result.pauseReason`
   confirms a normal stop after the turn: queued work was cancelled. If the
