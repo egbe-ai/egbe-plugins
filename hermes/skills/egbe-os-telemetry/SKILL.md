@@ -332,7 +332,8 @@ and check on the next normal turn; do not generate extra turns just to verify.
 - New receipts in `delivery.counts`/`last_result.updated` prove gateway acceptance;
   an increase in `delivery.delivered` proves upstream acknowledgement, not
   transcript completeness. `delivery.received` alone can refer to old records.
-  Another harness's deliveries or old counts do not verify this collector.
+  Another harness's or session's deliveries or old counts do not verify this
+  collector; the status's `next_step` says how to compare reads.
 - Where Langfuse read access is available to the Egbe team, check the corresponding
   session for test text, tool output and grouping. Report capture gaps separately.
 - `last_result` is the latest receipt and may be successful despite an earlier
