@@ -52,6 +52,11 @@ and explain whether it should continue, wait or be replaced, even when another
 action looks better now. Say which approvals are still needed to change or
 launch it.
 
+Before sending the first recommendation, go back over what your reads returned
+and what you calculated from them. Include each result that could change the
+choice, such as recorded product use beside low sign-ups, with its dates and,
+if there is one, a comparable period. Or say why it does not change the choice.
+
 When a paid offer or acquisition plan discusses what the founder keeps, payout
 timing or whether proceeds can fund the next step, use **Read payout terms** in
 `egbe-os-payments` before writing that part of the plan. Show expected net

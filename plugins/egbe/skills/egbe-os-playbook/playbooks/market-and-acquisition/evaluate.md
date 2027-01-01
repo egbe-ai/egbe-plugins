@@ -106,7 +106,8 @@ A campaign conclusion is not automatically a verdict on the whole product.
 
 Before recommending work on the offer, destination or product, check that the
 bottleneck it addresses still holds after downstream records were reconciled
-with missing attribution, as described above.
+with missing attribution, as described above. Account for the
+[results you have already read](../market-and-acquisition.md#work-from-the-projects-evidence).
 
 Recommend continuing to an agreed checkpoint, fixing a demonstrated problem,
 testing an explained change, stopping, or cautiously expanding. State why, the
