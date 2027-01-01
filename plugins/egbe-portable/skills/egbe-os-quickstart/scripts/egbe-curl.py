@@ -88,7 +88,7 @@ def project_environment(settings_file=None, *, saved_credentials=False):
 def saved_environment():
     values = project_environment(saved_credentials=True)
     if not values.get("OS_URL") or not values.get("OS_API_KEY"):
-        raise ValueError("Save OS_URL and OS_API_KEY in the project-local .env.local first")
+        raise ValueError("Save OS_URL and OS_API_KEY in the project-local .env.local first; see the Egbe quickstart")
     return values
 
 
@@ -258,6 +258,18 @@ def connection_variable(agent):
     return "OS_CONNECTION_ID_" + re.sub(r"[^A-Z0-9]+", "_", agent.upper()).strip("_")
 
 
+def unsaved_connection(agent, environment):
+    """The refusal of an agent name without a saved connection ID. It lists the saved names, never their IDs."""
+    saved = sorted(match[1] for key, value in environment.items()
+                   if value and (match := re.fullmatch(r"OS_CONNECTION_ID_([A-Z0-9_]{1,80})", key)))
+    register = "save a new UUID for your own name as the Egbe quickstart's references/connection.md describes"
+    return (f"No connection is saved for this OS_AGENT_NAME ({connection_variable(agent)} is not in .env.local). Use your "
+            "agent's own name, such as Claude Code or Codex, not a project or task name. " + (
+                f"Saved in this workspace: {', '.join(saved)}. If one of these is you, rerun with your readable name "
+                f"(Claude Code for CLAUDE_CODE); otherwise {register}. Never use another agent's connection" if saved else
+                f"This workspace has no saved connection: {register}"))
+
+
 def command(arguments, environment):
     result = ["curl"]
     base = egbe_base(environment)
@@ -274,17 +286,17 @@ def command(arguments, environment):
         # Ignore ambient curl config only for identified requests: it may add
         # extra destinations or redirects. Other curl commands stay unchanged.
         result.append("--disable")
-        connection = environment.get(connection_variable(agent))
-        if not connection:
-            raise ValueError("Run Egbe quickstart to save this agent's workspace connection ID first")
-        connection = str(UUID(connection))
         labels = [("X-Egbe-Agent-Name", agent)]
         workspace = environment.get("OS_WORKSPACE_NAME")
         if workspace:
             labels.append(("X-Egbe-Workspace-Name", workspace))
         for _, label in labels:
             if not re.fullmatch(r"[A-Za-z0-9_ .()+-]{1,80}", label) or not label.strip():
-                raise ValueError("Connection labels must be plain ASCII nicknames of 1–80 characters")
+                raise ValueError("OS_AGENT_NAME and OS_WORKSPACE_NAME must be plain ASCII names of 1–80 characters")
+        connection = environment.get(connection_variable(agent))
+        if not connection:
+            raise ValueError(unsaved_connection(agent, environment))
+        connection = str(UUID(connection))
         result += ["-H", "X-Egbe-Connection-Id: " + connection]
         for name, label in labels:
             result += ["-H", name + ": " + label]
@@ -658,6 +670,15 @@ def connection_headers(url, settings_file=None):
         return {}
 
 
+def start(program, arguments, environment, advice):
+    """Run a program with the loaded settings and return its exit code; a failed start names itself, not the settings."""
+    try:
+        return subprocess.run(arguments, env=environment).returncode
+    except OSError as error:
+        # EACCES can be a sandbox refusal or a missing execute bit, so the system's own reason is shown.
+        raise ValueError(f"Could not start {program} ({error.strerror}). The connection settings are not the cause: {advice}") from error
+
+
 def run_git(arguments):
     """Run native Git against an Egbe Git remote with the saved key and this agent's identity.
 
@@ -686,7 +707,8 @@ def run_git(arguments):
         variable = f"EGBE_GIT_HEADER_{index}"
         git_environment[variable] = name + ": " + value
         options.append(f"--config-env=http.{remote}.extraHeader={variable}")
-    code = subprocess.run(["git", *options, *git_arguments], env=git_environment).returncode
+    code = start("Git", ["git", *options, *git_arguments], git_environment,
+                 "check that Git 2.31 or later is installed and allowed to run here")
     while git_arguments[:1] == ["-C"]:
         git_arguments = git_arguments[2:]
     if code == 0 and git_arguments[:1] == ["push"] and not {"-n", "--dry-run"}.intersection(git_arguments):
@@ -702,11 +724,13 @@ def run_with_settings(arguments):
     and identity replace ambient ones, and the command's other environment is kept."""
     if not arguments:
         raise ValueError("--egbe-run requires a command")
-    return subprocess.run(arguments, env=saved_environment()).returncode
+    return start("the command", arguments, saved_environment(),
+                 "check that the program exists, is executable and is allowed to run here")
 
 
 def setup_failure(error, message):
-    """The setup failure to print. Only this script's own ValueError text is echoed: others may quote a value."""
+    """The setup failure to print: this script's own ValueError text, which names the cause and the next step,
+    or `message` for any other error, whose text may quote a value."""
     if isinstance(error, SettingsDenied):
         return (f"egbe-curl: this environment denied access to {error.filename or 'a file'} ({error.strerror}); "
                 "nothing was sent. Not invalid settings or an Egbe problem. " + (
@@ -716,7 +740,7 @@ def setup_failure(error, message):
     while trace and trace.tb_next:
         trace = trace.tb_next
     own = isinstance(error, ValueError) and trace and trace.tb_frame.f_code.co_filename == __file__
-    return (f"{error}. " if own else "") + message
+    return "egbe-curl: not sent. " + (f"{error}." if own else message)
 
 
 def main():
@@ -729,16 +753,15 @@ def main():
         try:
             return run_with_settings(sys.argv[2:])
         except (ValueError, OSError) as error:
-            print(setup_failure(error, "Could not load valid project connection settings or start the command. "
-                                "Check .env.local and the command."), file=sys.stderr)
+            print(setup_failure(error, "Could not load valid project connection settings. "
+                                "Check .env.local and the Egbe quickstart."), file=sys.stderr)
             return 2
     if len(sys.argv) >= 2 and sys.argv[1] == "--egbe-git":
         try:
             return run_git(sys.argv[2:])
         except (ValueError, OSError) as error:
-            print(setup_failure(error, "Could not load valid project connection settings or start Git. Check "
-                                ".env.local, the remote URL (under the saved OS_URL's /git/http/) and that Git "
-                                "2.31 or later is installed."), file=sys.stderr)
+            print(setup_failure(error, "Could not load valid project connection settings. Check .env.local "
+                                "and the remote URL (under the saved OS_URL's /git/http/)."), file=sys.stderr)
             return 2
     if sys.argv[1:2] == ["--identity-headers"] and (len(sys.argv) == 3 or len(sys.argv) == 5 and sys.argv[3] == "--env-file"):
         print(json.dumps(connection_headers(*sys.argv[2::2])))
