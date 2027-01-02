@@ -250,13 +250,13 @@ LOOP_OFFER = "loop-offer:"
 LOOP_OFFER_DUE = (
     'Business Loop offer decision open: for a verified milestone, offer per "Offer a Business Loop" (product-routines '
     'references/run-preset.md), then `turn_checks.py resolve <check> "<loop offered>"`, or `"none: <why>"` for no new '
-    "milestone or useful signal, a loop that covers it, an unattended run, or a founder who refused loops or "
+    "milestone or useful signal, a loop that covers it, a scheduled run, or a founder who refused loops or "
     "suggestions.")
 NO_OFFER_DUE = (
     "The founder sees only your reply: say in one sentence why you offer no loop yet and which first step, result "
     "or answer would change that. It asks nothing, so it suits a founder who wants only blocking questions. Skip it "
-    "only if unattended, no new milestone was reached, the founder refused or paused loops, reports or suggestions, "
-    "or a reply names a loop or already says it.")
+    "only in scheduled runs or if no new milestone was reached, the founder refused or paused loops, "
+    "reports or suggestions, or a reply names a loop or already says it.")
 # A short copy of "Make the offer" (product-routines references/run-preset.md), as in os/app/milestone_offer.py.
 OFFER_REPLY_DUE = (
     "The founder sees only your reply. If this names a new loop offer no reply has made yet, make it the next step of "

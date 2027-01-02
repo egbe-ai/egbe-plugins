@@ -40,8 +40,10 @@ The offer is the reply's next step, not an extra list of recommendations.
 Make it even when a one-off step should come first, such as asking the founder's
 own contacts to try the product: present that step as the loop's first cycle.
 Offer at most one loop per milestone. Offer only in a conversation with the
-founder: a scheduled or unattended run records the milestone in the existing
-plan for the next conversation instead.
+founder: a run that started on a schedule, without a new request, records the
+milestone in the existing plan for the next conversation instead. A founder's
+request is a conversation even when the process that handles it is headless or
+unattended.
 
 ### Check what already exists
 
