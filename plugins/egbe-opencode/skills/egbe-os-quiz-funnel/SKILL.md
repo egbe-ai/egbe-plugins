@@ -87,6 +87,10 @@ is the plugin's `skills/egbe-os-quickstart` folder.
 Plan a quiz, or implement the accepted one in the product's application. This skill owns
 the executable specification, quiz runtime, integration and technical checks;
 it does not choose whether the product needs a quiz or prescribe its UX method.
+To choose between a quiz and another page for visitors, use "Choosing where to
+send people" in `egbe-docs/playbooks/market-and-acquisition.md` (without a
+workspace, or if an older copy lacks it,
+`GET /playbooks/resources/market-and-acquisition.md`).
 
 ## Through the Egbe connector
 

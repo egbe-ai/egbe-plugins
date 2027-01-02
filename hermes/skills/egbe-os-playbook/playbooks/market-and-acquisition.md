@@ -2,7 +2,7 @@
 title: Market and acquisition
 description: Research customers and demand, choose channels, prepare paid or organic materials, run tests, and use their results to decide your next move with Egbe.
 category: Marketing & growth
-when: Find a product direction, investigate customers and demand, choose whom to contact, prepare content for a chosen channel, choose or run an acquisition test, or decide what its results justify next.
+when: Find a product direction, investigate customers and demand, choose whom to contact, choose which page or quiz to send people to, prepare content for a chosen channel, choose or run an acquisition test, or decide what its results justify next.
 ---
 
 # Market and acquisition
@@ -16,6 +16,7 @@ the whole process again.
 | A supported view of the customer, problem, offer or opportunity | [Understand the market](market-and-acquisition/market.md) |
 | A test worth running, with a reasoned channel and learning objective | [Choose a test](market-and-acquisition/choose-test.md) |
 | A shortlist of prospects, creators or partners | [Choosing whom to contact](#choosing-whom-to-contact) |
+| A choice of page, quiz or other destination for visitors | [Choosing where to send people](#choosing-where-to-send-people) |
 | An organic opportunity: what to offer, how people will find it and why it could bring customers | [Earn attention](market-and-acquisition/organic.md) |
 | Materials for an already chosen channel, including an organic post | The relevant channel method in `market-and-acquisition/channels/` |
 | A plan and materials, or readiness to launch, continue or resume with agreed observation | [Prepare and run](market-and-acquisition/run-test.md) |
@@ -118,6 +119,30 @@ Clear evidence of the signal qualifies a candidate even when its timing is open;
 say what the source leaves open. In the reply, give the number that qualify
 against the number requested, such as "2 of the 8 you asked for". Do not count
 unconfirmed candidates or fill the list with them.
+
+## Choosing where to send people
+
+Compare destinations on visitors from the same source. Searchers, group members
+and ad clickers arrive with different intent, so a page's visits or completion
+rate from search, or its total across sources, does not show that it works
+better than a page those people never reached. Linking elsewhere does not take
+a page out of search, so its search traffic is not a reason to send others there.
+
+In the reply, give each source that reached both destinations its own line, with
+visits, results and dates for each, say which one it favours, and name its
+limits, such as small counts or different weeks. If no source reached both, say
+the records cannot tell which works better. Then say what the recommendation
+rests on:
+
+- **The comparison**, for that source only.
+- **Practicality:** one page is simpler to explain or maintain. This is a valid
+  choice now. When the founder prefers it, support it, mention any source that
+  favours the other page, and offer a further comparison only as an option, not
+  something to wait for.
+- **Fit, only when no source reached both:** which destination better continues
+  what these visitors were promised and want to do. Call it a hypothesis.
+
+Finished steps and accounts do not show that either destination brings payment.
 
 ## Proposals that contact people
 

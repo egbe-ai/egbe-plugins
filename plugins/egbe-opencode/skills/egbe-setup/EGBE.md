@@ -231,6 +231,7 @@ require the complete playbook.
 | When the outcome spans several kinds of work | Start with | Use alongside it when useful |
 | --- | --- | --- |
 | An acquisition test brings visitors who drop out inside the product. | Market and acquisition → Evaluate and decide | Product → Diagnose. Use the channel skill and `egbe-os-analytics` for the relevant evidence. |
+| The founder asks which page, quiz or other destination to send people to. | Market and acquisition → Choosing where to send people, before answering. If an older project copy lacks that section, read it in `GET /playbooks/resources/market-and-acquisition.md`. | `egbe-os-analytics` event rows for visits and results by source and destination. |
 | A new acquisition test needs a way to learn what happened. | Market and acquisition → Prepare and run | Pair the channel skill with `egbe-os-analytics` when product outcomes determine the result. Use `egbe-os-product-routines` for an agreed recurring check. |
 | An agreed account or checkout repair needs planning and delivery. | Product → Plan and deliver | Use `egbe-os-product-build` with `egbe-os-product-auth` or `egbe-os-payments` for the affected journey. |
 
@@ -771,7 +772,7 @@ Does: Collect and analyze product-market evidence for a bounded research assignm
 
 ### Market and acquisition
 
-When: Find a product direction, investigate customers and demand, choose whom to contact, prepare content for a chosen channel, choose or run an acquisition test, or decide what its results justify next.
+When: Find a product direction, investigate customers and demand, choose whom to contact, choose which page or quiz to send people to, prepare content for a chosen channel, choose or run an acquisition test, or decide what its results justify next.
 
 Project copy: `egbe-docs/playbooks/market-and-acquisition.md`
 
